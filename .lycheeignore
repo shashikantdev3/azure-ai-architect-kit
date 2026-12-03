@@ -1,0 +1,15 @@
+# URLs lychee should not check. One regular expression per line.
+
+# Local examples: the app, Ollama and Foundry Local on your own machine.
+^https?://localhost
+^https?://127\.0\.0\.1
+
+# Placeholders in examples, such as https://<name>.openai.azure.com or github.com/<you>/...
+(<|%3C)
+
+# Microsoft Entra token scopes, such as https://search.azure.com/.default. Not web pages.
+/\.default$
+
+# This repo's GitHub Pages site. It goes live only after Settings > Pages > Source is set to
+# GitHub Actions and the "Docs site" workflow has run. Remove this line once the site is up.
+^https://shashikantdev3\.github\.io/azure-ai-architect-kit

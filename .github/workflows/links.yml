@@ -7,7 +7,7 @@ on:
     - cron: "0 6 * * 1"
   push:
     branches: [main]
-    paths: ["**/*.md"]
+    paths: ["**/*.md", ".lycheeignore"]
   workflow_dispatch:
 
 permissions:

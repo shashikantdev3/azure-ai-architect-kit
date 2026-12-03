@@ -220,7 +220,8 @@ module search 'modules/search.bicep' = if (deploySearch) {
     location: location
     tags: tags
     token: token
-    sku: effectiveSearchSku
+    // Never empty here (empty means "profile default" above), but Bicep cannot see that.
+    sku: any(effectiveSearchSku)
     replicaCount: effectiveReplicas
     partitionCount: effectivePartitions
     publicNetworkAccess: publicNetworkAccess

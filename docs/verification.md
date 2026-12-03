@@ -12,21 +12,25 @@ Rule: nothing is marked **Proven** without a run log (a CI run, a deploy-test ru
 | Cost labels, relative links, no keys | `scripts/check_*.py` | pass |
 | Docs site builds | `mkdocs build --strict` | pass |
 | API runs in stub mode | `scripts/run_local.py --mode stub`, then `/health` and `/api/chat` | pass |
+| Bicep compiles and lints | Bicep CLI 0.49.2: `bicep build infra/main.bicep` and `bicep lint` on main and every module | pass, no warnings (2026-12-03, after fixing the error the first CI run found) |
+| `azure.yaml` against the azd schema | `check-jsonschema` with the azd v1.0 schema | pass |
 
-The laptop has no az, azd, Bicep or Docker, so these were **not** run locally: Bicep build, azd schema check, container build, docker compose.
+The laptop has no az, azd or Docker, so these were **not** run locally: container build, docker compose, any Azure step. Compiling Bicep does not prove it deploys: only section 3 proves that.
 
 ## 2. Proven by CI on GitHub
 
-Not yet: the repo has not been pushed. After the first push, record the first green run here.
+First push (commit `cf4315b`): python, docs, security and container jobs passed. The infra job failed on a Bicep type error (search tier) and the weekly links job failed on placeholder, localhost and not-yet-live URLs; both are fixed in the next commit. The docs site deploy fails until GitHub Pages is turned on (Settings > Pages > Source: GitHub Actions).
 
 | Check | Workflow job | First green run |
 |---|---|---|
-| Lint, tests, stub eval gate | `ci.yml` / python | _pending_ |
+| Lint, tests, stub eval gate | `ci.yml` / python | `cf4315b` |
 | `bicep build` and `bicep lint` | `ci.yml` / infra | _pending_ |
 | `azure.yaml` against the azd schema | `ci.yml` / infra | _pending_ |
-| Markdown lint, links, cost labels, no keys, docs build | `ci.yml` / docs | _pending_ |
-| Secret scan | `ci.yml` / security | _pending_ |
-| Container builds and answers in stub mode; compose file valid | `ci.yml` / container | _pending_ |
+| Markdown lint, links, cost labels, no keys, docs build | `ci.yml` / docs | `cf4315b` |
+| Secret scan | `ci.yml` / security | `cf4315b` |
+| Container builds and answers in stub mode; compose file valid | `ci.yml` / container | `cf4315b` |
+| External links | `links.yml` / lychee | _pending_ |
+| Docs site published | `docs.yml` / deploy | _pending_ (needs Pages turned on) |
 
 ## 3. Proven by a real Azure deployment
 
@@ -134,7 +138,7 @@ Only if time allows; otherwise schedule it. Same as C with `DEPLOYMENT_PROFILE s
 
 These are the places most likely to fail, based on what could not be checked offline:
 
-1. **Bicep compile warnings or errors** (CI shows them first): conditional module outputs with `!`, the `union()` on model properties, budget `contactEmails` as an empty list, the cross-resource-group `existing-roles` module scope, and the `filter()` lambda in it.
+1. **Bicep that compiles but fails at deploy time**: conditional module outputs with `!`, the `union()` on model properties, budget `contactEmails` as an empty list, the cross-resource-group `existing-roles` module scope, and the `filter()` lambda in it. The compiler accepts all of these; only Azure can reject them.
 2. **Model version**: we leave the chat model version empty to get the default. If the API requires a version, set `AZURE_AI_CHAT_MODEL_VERSION`.
 3. **Search Free with local auth off**: if Free rejects `disableLocalAuth`, use Basic for the test and record it.
 4. **Token scope**: if Foundry returns 401, try `AZURE_AI_TOKEN_SCOPE=https://cognitiveservices.azure.com/.default` as an app setting and record which works.

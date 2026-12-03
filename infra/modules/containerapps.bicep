@@ -3,7 +3,11 @@
 
 param location string
 param tags object
+
+@description('Unique suffix for names (13 characters from uniqueString).')
+@minLength(3)
 param token string
+
 param logAnalyticsName string
 param envVars array
 
