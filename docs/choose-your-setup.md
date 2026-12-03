@@ -22,16 +22,16 @@ Notes:
 
 ## Which modules each path supports
 
-Legend: **Yes** = the whole module. **Most** = all tasks except the Azure-only ones, which are marked in the module. **Read** = you can read and design, but not run it. Modules 01 to 03 and 05 to 16 are still being written; their column shows the plan.
+Legend: **Yes** = the whole module. **Most** = all tasks except the Azure-only ones, which are marked in the module. **Read** = you can read and design, but not run it. Modules 06 to 14 and 16 are still being written, and 15 is an outline; their column shows the plan.
 
 | Module | 1 Stub | 2 Local | 3 Free | 4 / 5 Own subscription or resources | 6 Secure | 7 Full |
 |---|---|---|---|---|---|---|
 | 00 Setup and cost safety | Most | Most | Yes | Yes | Yes | Yes |
 | 01 Models and model selection | Most (6 of 8 tasks) | Most (local models) | Most | Yes | Yes | Yes (adds PTU) |
 | 02 Prompts and structured outputs | Most (stub shows the fallback path) | Yes (schema following varies by model) | Yes | Yes | Yes | Yes |
-| 03 Embeddings and vector search | Most | Yes (Qdrant) | Yes | Yes | Yes | Yes |
+| 03 Embeddings and vector search | Most (6 of 7 tasks; hashing embeddings, not real meaning) | Yes (local embedding model) | Yes | Yes | Yes | Yes |
 | 04 RAG pipeline | Most | Yes | Yes | Yes | Yes | Yes |
-| 05 Advanced RAG | Most | Most (no semantic ranker) | Most | Yes | Yes | Yes |
+| 05 Advanced RAG | Most (5 of 7 tasks) | Most (no semantic ranker) | Yes (semantic ranker on Free not confirmed) | Yes | Yes | Yes |
 | 06 Tools and single agents | Read | Most (local tool-calling model) | Most | Yes | Yes | Yes |
 | 07 Multi-agent and human approval | Read | Most | Most | Yes | Yes | Yes |
 | 08 MCP and A2A | Most (local MCP server) | Yes (local server and client) | Most | Yes (adds Foundry Agent Service) | Yes | Yes |
