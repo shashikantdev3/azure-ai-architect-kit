@@ -5,13 +5,28 @@ updates:
     schedule:
       interval: monthly
     labels: [dependencies]
+    groups:
+      # Minor and patch updates arrive as one PR a month. Major updates stay separate PRs.
+      pip-minor-and-patch:
+        update-types: [minor, patch]
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: monthly
     labels: [dependencies, ci]
+    groups:
+      # Every GitHub Actions update arrives as one PR a month.
+      github-actions:
+        patterns: ["*"]
   - package-ecosystem: docker
     directory: /src/api
     schedule:
       interval: monthly
     labels: [dependencies]
+    ignore:
+      # Stay on Python 3.12 for now. The Dockerfile, CI, pyproject.toml and the docs move to a
+      # new Python version together, in one deliberate PR. Dependabot does not raise security
+      # updates for Docker images; the 3.12-slim tag gets patched upstream, and the next image
+      # build picks that up.
+      - dependency-name: python
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]

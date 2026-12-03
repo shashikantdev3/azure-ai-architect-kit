@@ -42,6 +42,8 @@ Settings, General, Features: turn on Discussions. Create categories: **Q&A** (an
 
 Settings, Code security: turn on private vulnerability reporting, Dependabot alerts, and secret scanning push protection.
 
+Dependabot version updates ([.github/dependabot.yml](../../.github/dependabot.yml)) come once a month: all GitHub Actions updates in one PR, pip minor and patch updates in one PR, and each pip major update on its own. The Python base image stays on 3.12 until a deliberate PR moves the Dockerfile, CI, `pyproject.toml` and the docs together.
+
 ## 6. Labels
 
 Label definitions are in [.github/labels.yml](../../.github/labels.yml). With the GitHub CLI (`winget install GitHub.cli`, then `gh auth login`), from the repo root in PowerShell:
