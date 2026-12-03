@@ -38,7 +38,13 @@ class ChatResult:
 
 
 class ChatModel(Protocol):
-    def complete(self, messages: list[Message], *, temperature: float = 0.0) -> ChatResult: ...
+    def complete(
+        self,
+        messages: list[Message],
+        *,
+        temperature: float = 0.0,
+        response_format: dict | None = None,
+    ) -> ChatResult: ...
 
 
 class Embedder(Protocol):
@@ -109,8 +115,17 @@ class OpenAICompatibleClient:
             )
         return response.json()
 
-    def complete(self, messages: list[Message], *, temperature: float = 0.0) -> ChatResult:
+    def complete(
+        self,
+        messages: list[Message],
+        *,
+        temperature: float = 0.0,
+        response_format: dict | None = None,
+    ) -> ChatResult:
         body: dict = {"model": self.chat_model, "messages": messages}
+        # Structured outputs (module 02): {"type": "json_schema", "json_schema": {...}}.
+        if response_format:
+            body["response_format"] = response_format
         # Some reasoning models only accept the default temperature, so we send it only
         # when the caller asks for something other than the default.
         if temperature:
@@ -215,7 +230,15 @@ class StubChat:
 
     model = "stub-extractive"
 
-    def complete(self, messages: list[Message], *, temperature: float = 0.0) -> ChatResult:
+    def complete(
+        self,
+        messages: list[Message],
+        *,
+        temperature: float = 0.0,
+        response_format: dict | None = None,
+    ) -> ChatResult:
+        # The stub has no structured output mode: response_format is ignored on purpose,
+        # so code that asks for JSON must still handle plain text (see module 02).
         user = messages[-1]["content"]
         sources, _, question = user.rpartition("\n\nQuestion:")
         q_words = set(tokenize(question))

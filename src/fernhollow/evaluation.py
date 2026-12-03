@@ -11,6 +11,10 @@ Answer (did we use it well?)
 - citation_rate: share of answerable questions whose answer cites at least one source.
 - refusal_accuracy: share of out-of-scope questions answered with "I don't know".
 
+Cost and speed (module 01: choosing a model)
+- avg_prompt_tokens, avg_completion_tokens: from the model's usage report (0 for the stub).
+- avg_latency_ms, p95_latency_ms: time per question, retrieval plus generation.
+
 These are cheap, deterministic checks that run in CI with the stub model. Model-graded
 metrics (groundedness, relevance) come in module 09 with Foundry evaluators.
 
@@ -53,6 +57,9 @@ class ItemResult:
     cited: bool
     refused: bool
     answer: str
+    latency_ms: int = 0
+    prompt_tokens: int = 0
+    completion_tokens: int = 0
 
 
 def load_golden(path: str | Path) -> list[GoldenItem]:
@@ -92,6 +99,9 @@ def score_item(item: GoldenItem, service: RagService) -> ItemResult:
         cited=bool(result.citations),
         refused=is_refusal(result.text),
         answer=result.text,
+        latency_ms=result.latency_ms,
+        prompt_tokens=int(result.usage.get("prompt_tokens", 0) or 0),
+        completion_tokens=int(result.usage.get("completion_tokens", 0) or 0),
     )
 
 
@@ -109,7 +119,20 @@ def summarise(results: list[ItemResult]) -> dict[str, float]:
         "keyword_coverage": mean([r.keyword_coverage for r in answerable]),
         "citation_rate": mean([1.0 if r.cited else 0.0 for r in answerable]),
         "refusal_accuracy": mean([1.0 if r.refused else 0.0 for r in out_of_scope]),
+        "avg_prompt_tokens": mean([float(r.prompt_tokens) for r in results]),
+        "avg_completion_tokens": mean([float(r.completion_tokens) for r in results]),
+        "avg_latency_ms": mean([float(r.latency_ms) for r in results]),
+        "p95_latency_ms": percentile([r.latency_ms for r in results], 95),
     }
+
+
+def percentile(values: list[int], pct: int) -> int:
+    """Nearest-rank percentile. Small and dependency-free; fine for a few dozen questions."""
+    if not values:
+        return 0
+    ordered = sorted(values)
+    rank = max(1, -(-pct * len(ordered) // 100))
+    return ordered[rank - 1]
 
 
 def run(golden: str, service: RagService) -> tuple[dict[str, float], list[ItemResult]]:

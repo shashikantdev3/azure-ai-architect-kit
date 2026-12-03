@@ -2,8 +2,8 @@
 
 Rules (see modules/_template/README.md):
 - Every task heading  `### Task NN.N: ...`  needs a `**Cost:**` line and a `**Time:**` line.
-- Every challenge heading  `### CNN.N: ...`  needs `**Cost:**`, `**Difficulty:**` and
-  `**Done when:**` lines.
+- Every challenge heading  `### CNN.N: ...`  needs `**Cost:**`, `**Difficulty:**`,
+  `**Level:**` and `**Done when:**` lines. Levels are explained in docs/role-levels.md.
 - A cost is one or more labels from COST_LABELS joined with " + ".
 """
 
@@ -16,11 +16,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 COST_LABELS = {"Local", "Free tier", "Pay-as-you-go", "Secure", "Needs licence", "Needs admin"}
 DIFFICULTIES = {"Starter", "Intermediate", "Advanced"}
+LEVELS = {"Architect", "Senior", "Principal"}
 
 TASK = re.compile(r"^### Task \d{2}\.\d+:", re.M)
 CHALLENGE = re.compile(r"^### C\d{2}\.\d+:", re.M)
 COST = re.compile(r"\*\*Cost:\*\*\s*([^|\n]+)")
 DIFFICULTY = re.compile(r"\*\*Difficulty:\*\*\s*([A-Za-z]+)")
+LEVEL = re.compile(r"\*\*Level:\*\*\s*([A-Za-z]+)")
 
 
 def sections(text: str, pattern: re.Pattern[str]) -> list[tuple[str, str]]:
@@ -61,6 +63,9 @@ def check_file(path: Path) -> list[str]:
             errors.append(
                 f"{where}: '{heading}' needs **Difficulty:** one of {sorted(DIFFICULTIES)}"
             )
+        level = LEVEL.search(body)
+        if not level or level.group(1) not in LEVELS:
+            errors.append(f"{where}: '{heading}' needs **Level:** one of {sorted(LEVELS)}")
         if "**Done when:**" not in body:
             errors.append(f"{where}: '{heading}' has no **Done when:** line")
     return errors

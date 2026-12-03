@@ -64,6 +64,10 @@ Nothing yet. Every row below needs a real test.
 | Provisioned throughput deployment type accepted (`GlobalProvisionedManaged`) | full | Not yet proven (costly; only if Dev wants) |
 | `run_local.py --mode env` with a `.env` pointing at existing Azure resources | env | Not yet proven |
 | `LOG_DAILY_CAP_GB=-1` sets no cap on Log Analytics | full | Not yet proven |
+| Azure reports `usage` (prompt and completion tokens) so the eval's token and cost columns fill in | payg | Not yet proven |
+| Strict structured outputs (`response_format` json_schema) work on gpt-5.4-mini (Learn's supported list, dated 2026-08-24, does not name it) | payg | Not yet proven (Task 02.5) |
+| Ollama follows `response_format` json_schema with `llama3.2:3b` | local | Not yet proven (Task 02.4) |
+| A second deployment `chat-nano` (gpt-5.4-nano) can be added and evaluated next to `chat` | payg | Not yet proven (Task 01.5) |
 
 ## 4. Sunday checklist (with the maintainer)
 

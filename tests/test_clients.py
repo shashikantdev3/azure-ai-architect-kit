@@ -121,3 +121,20 @@ def test_qdrant_upsert_uses_stable_uuids():
     retriever.upsert([chunk], [[0.1]])
     retriever.upsert([chunk], [[0.1]])
     assert bodies[0]["points"][0]["id"] == bodies[1]["points"][0]["id"]
+
+
+def test_chat_sends_response_format_only_when_asked():
+    bodies = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        bodies.append(json.loads(request.content))
+        return httpx.Response(200, json={"choices": [{"message": {"content": "{}"}}]})
+
+    client = OpenAICompatibleClient(
+        "http://localhost:11434/v1", "llama", "nomic", 1, http=_client(handler)
+    )
+    schema = {"type": "json_schema", "json_schema": {"name": "a", "strict": True, "schema": {}}}
+    client.complete([{"role": "user", "content": "hi"}])
+    client.complete([{"role": "user", "content": "hi"}], response_format=schema)
+    assert "response_format" not in bodies[0]
+    assert bodies[1]["response_format"] == schema

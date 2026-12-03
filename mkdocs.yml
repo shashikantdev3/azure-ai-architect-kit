@@ -64,6 +64,8 @@ nav:
           - 0007 Ingestion: architecture/adr/0007-ingestion-as-a-script-first.md
           - 0008 Bring your own: architecture/adr/0008-bring-your-own-and-no-artificial-caps.md
   - Learn:
+      - Role levels: role-levels.md
+      - Capstone: capstone.md
       - Challenges: challenges.md
       - Glossary: glossary.md
       - Interview prep: interview-prep.md

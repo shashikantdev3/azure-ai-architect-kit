@@ -27,8 +27,8 @@ Legend: **Yes** = the whole module. **Most** = all tasks except the Azure-only o
 | Module | 1 Stub | 2 Local | 3 Free | 4 / 5 Own subscription or resources | 6 Secure | 7 Full |
 |---|---|---|---|---|---|---|
 | 00 Setup and cost safety | Most | Most | Yes | Yes | Yes | Yes |
-| 01 Models and model selection | Read | Most (local models) | Most | Yes | Yes | Yes (adds PTU) |
-| 02 Prompts and structured outputs | Read | Yes | Yes | Yes | Yes | Yes |
+| 01 Models and model selection | Most (6 of 8 tasks) | Most (local models) | Most | Yes | Yes | Yes (adds PTU) |
+| 02 Prompts and structured outputs | Most (stub shows the fallback path) | Yes (schema following varies by model) | Yes | Yes | Yes | Yes |
 | 03 Embeddings and vector search | Most | Yes (Qdrant) | Yes | Yes | Yes | Yes |
 | 04 RAG pipeline | Most | Yes | Yes | Yes | Yes | Yes |
 | 05 Advanced RAG | Most | Most (no semantic ranker) | Most | Yes | Yes | Yes |

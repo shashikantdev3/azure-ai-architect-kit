@@ -6,7 +6,7 @@ Build one in your fork and send it back as a pull request. Claim it first with t
 
 ### C00.1: Cost estimate before you deploy
 
-**Cost:** Local | **Difficulty:** Starter
+**Cost:** Local | **Difficulty:** Starter | **Level:** Architect
 
 Extend the preprovision hook so it prints a cost estimate table for the chosen profile and settings (search tier, model, capacity), using the numbers in `docs/costs.md`.
 
@@ -16,7 +16,7 @@ Extend the preprovision hook so it prints a cost estimate table for the chosen p
 
 ### C00.2: Open in GitHub Codespaces
 
-**Cost:** Local | **Difficulty:** Starter
+**Cost:** Local | **Difficulty:** Starter | **Level:** Architect
 
 Add a dev container so a learner can open the repo in Codespaces or VS Code Dev Containers with Python, azd and the Bicep CLI ready.
 
@@ -26,7 +26,7 @@ Add a dev container so a learner can open the repo in Codespaces or VS Code Dev 
 
 ### C00.3: Warn about forgotten environments
 
-**Cost:** Free tier | **Difficulty:** Intermediate
+**Cost:** Free tier | **Difficulty:** Intermediate | **Level:** Senior
 
 Add a scheduled GitHub Actions workflow that lists resource groups tagged `project=azure-ai-architect-kit` older than 24 hours in the training subscription and opens a warning in the workflow summary.
 
@@ -36,7 +36,7 @@ Add a scheduled GitHub Actions workflow that lists resource groups tagged `proje
 
 ### C00.4: Health probes for the Container App
 
-**Cost:** Pay-as-you-go | **Difficulty:** Starter
+**Cost:** Pay-as-you-go | **Difficulty:** Starter | **Level:** Architect
 
 Add liveness and readiness probes on `/health` to the Container App in Bicep, without breaking the first provision (which runs a placeholder image on a different port).
 
@@ -44,7 +44,7 @@ Add liveness and readiness probes on `/health` to the Container App in Bicep, wi
 
 ### C00.5: Check model quota before provisioning
 
-**Cost:** Free tier | **Difficulty:** Intermediate
+**Cost:** Free tier | **Difficulty:** Intermediate | **Level:** Senior
 
 Make the preprovision hook check that the chosen region has enough Global Standard quota for the chat and embedding models, and stop with a helpful message if not.
 

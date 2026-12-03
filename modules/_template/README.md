@@ -71,3 +71,5 @@ Link to the next module and to this module's [challenges](CHALLENGES.md).
 2. Add `**Cost:**` with one or more of: Local, Free tier, Pay-as-you-go, Secure, Needs licence, Needs admin (join with ` + `), and `**Time:**`.
 3. Write numbered steps and a **Check it worked** line.
 4. Run `python scripts/check_cost_labels.py` and open a pull request.
+
+Challenges also need `**Difficulty:**` and `**Level:**` (Architect, Senior or Principal); see [CHALLENGES.md](CHALLENGES.md) and [docs/role-levels.md](../../docs/role-levels.md).

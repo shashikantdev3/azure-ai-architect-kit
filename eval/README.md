@@ -18,6 +18,8 @@ The golden set and results for Fernhollow Assist. Code: `src/fernhollow/evaluati
 | `keyword_coverage` | Does the answer contain the key facts? |
 | `citation_rate` | Does the answer cite at least one source? |
 | `refusal_accuracy` | Are out-of-scope questions refused? |
+| `avg_prompt_tokens`, `avg_completion_tokens` | How many tokens a question costs (from the model's usage report; 0 for the stub). Used for cost per question in module 01. |
+| `avg_latency_ms`, `p95_latency_ms` | How long a question takes, retrieval plus generation. |
 
 These are cheap and deterministic. Model-graded metrics (groundedness, relevance) come in module 09.
 

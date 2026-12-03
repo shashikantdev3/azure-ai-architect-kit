@@ -90,8 +90,8 @@ Each module has the concept in plain English, then architect depth, a diagram, t
 | # | Module | You build | Cost | Week | Status |
 |---|---|---|---|---|---|
 | 00 | [Setup, cost safety and profiles](modules/00-setup-and-cost-safety/README.md) | Deploy and tear down the baseline | Local / Free tier | 0 | Ready |
-| 01 | Foundry, models and model selection | Compare models on cost, speed and quality | Pay-as-you-go | 1 | Planned |
-| 02 | Prompt engineering and structured outputs | JSON-schema outputs, prompt versions | Pay-as-you-go | 2 | Planned |
+| 01 | [Foundry, models and model selection](modules/01-foundry-and-models/README.md) | Choose a model with numbers: quality, latency, cost, quota | Local + Pay-as-you-go | 1 | Ready |
+| 02 | [Prompt engineering and structured outputs](modules/02-prompts-and-structured-outputs/README.md) | Strict JSON answers, a schema checker, a safe parser | Local + Pay-as-you-go | 2 | Ready |
 | 03 | Embeddings and vector search | Vector, keyword and hybrid queries | Free tier | 2 | Planned |
 | 04 | [RAG pipeline end to end](modules/04-rag-pipeline/README.md) | Ingest, index, retrieve, answer with citations | Free tier + Pay-as-you-go | 3 | Ready |
 | 05 | Advanced RAG and retrieval evaluation | Semantic ranker, agentic retrieval, chunking experiments | Pay-as-you-go | 4 | Planned |
@@ -104,10 +104,12 @@ Each module has the concept in plain English, then architect depth, a diagram, t
 | 12 | API Management AI gateway and cost control | Token limits, model routing, chargeback | Pay-as-you-go | 10 | Planned |
 | 13 | LLMOps: CI/CD, evaluation gates, IaC | OIDC pipeline with an eval gate | Pay-as-you-go | 11 | Planned |
 | 14 | Data for AI | Cosmos DB vector search and chat history | Free tier | 11 | Planned |
-| 15 | Architecture practice | Well-Architected review, landing zone, HA/DR, ADRs | Local | 11 | Planned |
+| 15 | [Architecture practice](modules/15-architecture-practice/README.md) | Well-Architected review, landing zone, HA/DR, ADRs; enterprise AI platform extension | Local | 11 | Planned (outline) |
 | 16 | Bridge to low-code | Copilot Studio calls your MCP server and API | Needs licence | 12 | Planned |
 
 The week column follows a 13-week program; work at your own pace.
+
+**Three levels, one path.** The kit trains AI architects, senior AI architects and principal AI architects. Every challenge is tagged with the level it proves, and the capstone has a tier for each. See [docs/role-levels.md](docs/role-levels.md) and [docs/capstone.md](docs/capstone.md).
 
 ---
 
@@ -119,7 +121,7 @@ Every module ends with challenges like these:
 - **C04.4** Make ingestion event-driven with Azure Functions and Event Grid.
 - **C00.3** Add a scheduled GitHub Action that warns when a deployed environment is older than 24 hours.
 
-Each one has a cost label, a difficulty and a measurable "done when". The full list is in [docs/challenges.md](docs/challenges.md). How to claim one and send a good pull request: [CONTRIBUTING.md](CONTRIBUTING.md).
+Each one has a cost label, a difficulty, a level (Architect, Senior or Principal) and a measurable "done when". The full list is in [docs/challenges.md](docs/challenges.md). How to claim one and send a good pull request: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ---
 

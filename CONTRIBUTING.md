@@ -51,6 +51,8 @@ The maintainer reviews every pull request using [docs/maintainers/REVIEWING.md](
 
 Copy [modules/_template](modules/_template/README.md). Tasks use `### Task NN.N: Title`, challenges use `### CNN.N: Title`, and both need the labelled lines shown in the template. The "add a task in 15 minutes" guide is in the template.
 
+Every challenge carries a **Difficulty** (Starter, Intermediate, Advanced: how hard it is to build) and a **Level** (Architect, Senior, Principal: which kind of judgment it proves). Pick challenges at the level you are growing into; [docs/role-levels.md](docs/role-levels.md) explains what each level must show. CI fails if either line is missing.
+
 ## Ground rules
 
 - Write in plain, simple English. Explain any new term in [docs/glossary.md](docs/glossary.md).

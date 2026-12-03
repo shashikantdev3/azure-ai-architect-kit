@@ -95,6 +95,26 @@ System design scenarios with model answers, and "explain it in 60 seconds" cards
 
 </details>
 
+## Scenario 7: AI platform strategy for many teams
+
+*"Thirty teams want generative AI next year. Design what you build centrally, and explain it to the executive committee. The model most teams use retires in nine months, and the AI bill tripled last quarter."*
+
+Best practised at Principal level; see [role-levels.md](role-levels.md).
+
+<details>
+<summary>Model answer</summary>
+
+- **Central versus team:** centralise what is risky or wasteful to repeat (landing zone and networking, AI gateway, identity patterns, content safety and logging, the evaluation standard, model access and quota); leave use-case design, prompts, retrieval and UX to teams, inside guardrails.
+- **Platform:** an AI landing zone per environment; API Management as the AI gateway with per-team token limits, routing across deployments and regions, and token metrics per team; approved models offered through the gateway, not by handing out endpoints.
+- **Governance:** an intake with risk tiers; Responsible AI review scaled to the tier; a model and data inventory; one evaluation and red-team standard that every release passes.
+- **FinOps:** showback first, then chargeback per team from gateway token metrics; budgets and alerts per team; pay-as-you-go by default, provisioned capacity only where steady load passes the break-even; batch for offline work. Explain the tripled bill with unit cost (cost per answer or per resolved case) and volume, not totals.
+- **Model strategy:** at least two approved model families, pinned versions, a retirement calendar with replacement candidates tested ahead of time, and the gateway so swapping a model does not touch every app. The nine-month retirement becomes a planned migration with an eval gate, not an emergency.
+- **Build versus buy:** Copilot Studio when business users own the conversation and connectors cover the need; pro-code for custom retrieval, strict evaluation or unusual hosting; SaaS when the use case is a commodity. Decide per use case with written criteria.
+- **For executives:** two pages: the problem in money and risk, three options with cost and risk, the recommendation, what you need (budget, people, mandate), and how success is measured in 90 days.
+- **Trade-off to mention:** a central platform slows the first team down and needs a team to run it; it pays back from the third or fourth team through reuse, lower risk and a bill you can explain.
+
+</details>
+
 ## Explain it in 60 seconds
 
 **RAG.** "Models do not know our documents, so before answering we search them and hand the best passages to the model with strict rules: answer only from these, cite them, and say you don't know otherwise. Quality depends mostly on retrieval, so we measure retrieval and answers separately with a fixed question set."
