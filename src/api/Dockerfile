@@ -1,6 +1,6 @@
 # Fernhollow Assist API. Build context is the repository root (see azure.yaml),
 # so the image can include the shared library (src/fernhollow) and the sample data.
-FROM python:3.12-slim
+FROM python:3.15-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
