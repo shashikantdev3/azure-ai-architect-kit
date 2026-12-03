@@ -6,7 +6,7 @@ Rule: nothing is marked **Proven** without a run log (a CI run, a deploy-test ru
 
 | Check | How | Result |
 |---|---|---|
-| Unit tests | `pytest` | 30 passed; starter solution 8 passed |
+| Unit tests | `pytest` | 33 passed; starter solutions 01: 9, 02: 11, 03: 10, 04: 8, 05: 7 passed |
 | Lint and format | `ruff check .` and `ruff format --check .` | clean |
 | Evaluation harness, stub model | `python -m fernhollow.evaluation` with `LLM_PROVIDER=stub` | hit rate 0.958, MRR 0.938, refusal 0.667 (see [eval/README.md](../eval/README.md)) |
 | Cost labels, relative links, no keys | `scripts/check_*.py` | pass |
@@ -14,6 +14,7 @@ Rule: nothing is marked **Proven** without a run log (a CI run, a deploy-test ru
 | API runs in stub mode | `scripts/run_local.py --mode stub`, then `/health` and `/api/chat` | pass |
 | Bicep compiles and lints | Bicep CLI 0.49.2: `bicep build infra/main.bicep` and `bicep lint` on main and every module | pass, no warnings (2026-12-03, after fixing the error the first CI run found) |
 | `azure.yaml` against the azd schema | `check-jsonschema` with the azd v1.0 schema | pass |
+| Module 03 and 05 scripts, stub mode | `try_search.py` (similar, search, compare), `analyse_results.py` (analyse, compare), the Task 05.3 threshold sweep and a Task 05.4 custom golden file | run, output as the tasks describe (stub compare: vector hit rate 0.958, keyword 1.000, hybrid 1.000) |
 
 The laptop has no az, azd or Docker, so these were **not** run locally: container build, docker compose, any Azure step. Compiling Bicep does not prove it deploys: only section 3 proves that.
 
@@ -68,6 +69,9 @@ Nothing yet. Every row below needs a real test.
 | Strict structured outputs (`response_format` json_schema) work on gpt-5.4-mini (Learn's supported list, dated 2026-08-24, does not name it) | payg | Not yet proven (Task 02.5) |
 | Ollama follows `response_format` json_schema with `llama3.2:3b` | local | Not yet proven (Task 02.4) |
 | A second deployment `chat-nano` (gpt-5.4-nano) can be added and evaluated next to `chat` | payg | Not yet proven (Task 01.5) |
+| Semantic ranker works on the AI Search Free tier (Learn and the pricing page disagree) | free | Not yet proven (Task 05.5) |
+| Search explorer steps in Tasks 03.6 and 05.5 match the current portal | free | Not yet proven |
+| A local embedding model (`nomic-embed-text`) scores paraphrases higher than the stub in `try_search.py similar` | local | Not yet proven (Task 03.1) |
 
 ## 4. Sunday checklist (with the maintainer)
 
@@ -115,7 +119,8 @@ Do these in order. Copy each result (pass or fail, plus the key output) into sec
 2. `azd env new fh-free`, `azd env set DEPLOYMENT_PROFILE free`, `azd provision`.
 3. `python scripts/run_local.py --mode free`, open <http://localhost:8000>, ask a question.
 4. `azd deploy` must stop with the "free profile has no Container App" message.
-5. `azd down --force --purge`.
+5. Do Task 05.5 (semantic ranker on Free) and record the result in section 3.
+6. `azd down --force --purge`.
 
 ### F. Bring your own resources (20 minutes, a few cents)
 

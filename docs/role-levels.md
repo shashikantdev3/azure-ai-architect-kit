@@ -64,10 +64,10 @@ Use this page to choose challenges, to plan the [capstone](capstone.md), and to 
 
 | Evidence | Where in the kit |
 |---|---|
-| A change justified by before and after eval results on the same profile | C04.2, C04.3, C01.2, C02.2 |
+| A change justified by before and after eval results on the same profile | C04.2, C04.3, C01.2, C02.2, C03.3, C05.1, C05.3 |
 | A cost model for a stated load, checked against the Retail Prices API | C01.2, [docs/costs.md](costs.md) |
 | A threat model delta for a change you made | C04.7, C02.3, [threat model](architecture/threat-model.md) |
-| A release gate that would have blocked a bad change | C02.2, module 13 (planned) |
+| A release gate that would have blocked a bad change | C02.2, Task 05.3, module 13 (planned) |
 | Reviewed another learner's pull request using [REVIEWING.md](maintainers/REVIEWING.md), with must-fix and suggestion comments | Any open PR |
 | The capstone at Senior tier | [capstone.md](capstone.md) |
 
@@ -95,9 +95,9 @@ Use this page to choose challenges, to plan the [capstone](capstone.md), and to 
 
 | Evidence | Where in the kit |
 |---|---|
-| A standard written for other teams, adopted in the kit (for example the model selection standard or the prompt contract standard) | C01.3, C02.3 |
+| A standard written for other teams, adopted in the kit (for example the model selection standard or the prompt contract standard) | C01.3, C02.3, C03.4, C05.4 |
 | A platform design: gateway, landing zone, multi-team model access | Module 12 (planned), module 15 enterprise extension (planned) |
-| A model lifecycle plan that survives a retirement date | C01.3 |
+| A model lifecycle plan that survives a retirement date | C01.3, C03.4 (embedding models) |
 | A chargeback design with real numbers per team | Module 12 (planned), capstone Principal tier |
 | A two-page strategy paper for executives, with options, cost and risk | [capstone.md](capstone.md) Principal tier |
 | Led a design review of someone else's capstone using the rubric | [capstone.md](capstone.md) |

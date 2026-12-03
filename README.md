@@ -92,9 +92,9 @@ Each module has the concept in plain English, then architect depth, a diagram, t
 | 00 | [Setup, cost safety and profiles](modules/00-setup-and-cost-safety/README.md) | Deploy and tear down the baseline | Local / Free tier | 0 | Ready |
 | 01 | [Foundry, models and model selection](modules/01-foundry-and-models/README.md) | Choose a model with numbers: quality, latency, cost, quota | Local + Pay-as-you-go | 1 | Ready |
 | 02 | [Prompt engineering and structured outputs](modules/02-prompts-and-structured-outputs/README.md) | Strict JSON answers, a schema checker, a safe parser | Local + Pay-as-you-go | 2 | Ready |
-| 03 | Embeddings and vector search | Vector, keyword and hybrid queries | Free tier | 2 | Planned |
+| 03 | [Embeddings and vector search](modules/03-embeddings-and-vector-search/README.md) | Vector, BM25 and hybrid (RRF) search by hand, index sizing | Local + Free tier | 2 | Ready |
 | 04 | [RAG pipeline end to end](modules/04-rag-pipeline/README.md) | Ingest, index, retrieve, answer with citations | Free tier + Pay-as-you-go | 3 | Ready |
-| 05 | Advanced RAG and retrieval evaluation | Semantic ranker, agentic retrieval, chunking experiments | Pay-as-you-go | 4 | Planned |
+| 05 | [Advanced RAG and retrieval evaluation](modules/05-advanced-rag/README.md) | Precision, recall, nDCG, failure buckets, a release gate; semantic ranker and agentic retrieval | Local + Free tier | 4 | Ready |
 | 06 | Tool calling and single agents | A technician agent with tools (Microsoft Agent Framework) | Pay-as-you-go | 5 | Planned |
 | 07 | Multi-agent orchestration and human approval | Triage, parts and warranty agents with an approval step | Pay-as-you-go | 6 | Planned |
 | 08 | MCP server and client, A2A | A work-order MCP server used by Foundry Agent Service | Pay-as-you-go | 7 | Planned |

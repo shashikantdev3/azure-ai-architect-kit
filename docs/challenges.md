@@ -23,6 +23,12 @@ When a challenge is merged, the maintainer adds the contributor and PR link here
 | C02.3 | [Prompt and output contract standard](https://github.com/shashikantdev3/azure-ai-architect-kit/blob/main/modules/02-prompts-and-structured-outputs/CHALLENGES.md#c023-prompt-and-output-contract-standard) | Local | Intermediate | Principal | |
 | C02.4 | [Safety warnings that are never dropped](https://github.com/shashikantdev3/azure-ai-architect-kit/blob/main/modules/02-prompts-and-structured-outputs/CHALLENGES.md#c024-safety-warnings-that-are-never-dropped) | Pay-as-you-go | Advanced | Architect | |
 | C02.5 | [Few-shot or zero-shot, measured](https://github.com/shashikantdev3/azure-ai-architect-kit/blob/main/modules/02-prompts-and-structured-outputs/CHALLENGES.md#c025-few-shot-or-zero-shot-measured) | Local | Intermediate | Senior | |
+| C03.1 | [Cosmos DB vector search, compared with AI Search](https://github.com/shashikantdev3/azure-ai-architect-kit/blob/main/modules/03-embeddings-and-vector-search/CHALLENGES.md#c031-cosmos-db-vector-search-compared-with-ai-search) | Free tier | Advanced | Senior | |
+| C03.2 | [Shorter vectors, measured](https://github.com/shashikantdev3/azure-ai-architect-kit/blob/main/modules/03-embeddings-and-vector-search/CHALLENGES.md#c032-shorter-vectors-measured) | Pay-as-you-go | Intermediate | Architect | |
+| C03.3 | [Vector compression and HNSW recall](https://github.com/shashikantdev3/azure-ai-architect-kit/blob/main/modules/03-embeddings-and-vector-search/CHALLENGES.md#c033-vector-compression-and-hnsw-recall) | Pay-as-you-go | Advanced | Senior | |
+| C03.4 | [Embedding model standard and re-index runbook](https://github.com/shashikantdev3/azure-ai-architect-kit/blob/main/modules/03-embeddings-and-vector-search/CHALLENGES.md#c034-embedding-model-standard-and-re-index-runbook) | Local | Intermediate | Principal | |
+| C03.5 | [Metadata filters in every retriever](https://github.com/shashikantdev3/azure-ai-architect-kit/blob/main/modules/03-embeddings-and-vector-search/CHALLENGES.md#c035-metadata-filters-in-every-retriever) | Local | Intermediate | Architect | |
+| C03.6 | [Upgrade the Search REST API version](https://github.com/shashikantdev3/azure-ai-architect-kit/blob/main/modules/03-embeddings-and-vector-search/CHALLENGES.md#c036-upgrade-the-search-rest-api-version) | Free tier | Intermediate | Architect | |
 | C04.1 | [Make the golden set harder](https://github.com/shashikantdev3/azure-ai-architect-kit/blob/main/modules/04-rag-pipeline/CHALLENGES.md#c041-make-the-golden-set-harder) | Local | Starter | Architect | |
 | C04.2 | [Semantic ranker, proven by eval](https://github.com/shashikantdev3/azure-ai-architect-kit/blob/main/modules/04-rag-pipeline/CHALLENGES.md#c042-semantic-ranker-proven-by-eval) | Pay-as-you-go | Intermediate | Senior | |
 | C04.3 | [Chunking experiment report](https://github.com/shashikantdev3/azure-ai-architect-kit/blob/main/modules/04-rag-pipeline/CHALLENGES.md#c043-chunking-experiment-report) | Local | Intermediate | Senior | |
@@ -30,6 +36,11 @@ When a challenge is merged, the maintainer adds the contributor and PR link here
 | C04.5 | [Retries with backoff for model calls](https://github.com/shashikantdev3/azure-ai-architect-kit/blob/main/modules/04-rag-pipeline/CHALLENGES.md#c045-retries-with-backoff-for-model-calls) | Local | Intermediate | Architect | |
 | C04.6 | [Latency budget and streaming](https://github.com/shashikantdev3/azure-ai-architect-kit/blob/main/modules/04-rag-pipeline/CHALLENGES.md#c046-latency-budget-and-streaming) | Pay-as-you-go | Intermediate | Senior | |
 | C04.7 | [Security trimming](https://github.com/shashikantdev3/azure-ai-architect-kit/blob/main/modules/04-rag-pipeline/CHALLENGES.md#c047-security-trimming) | Free tier | Advanced | Senior | |
+| C05.1 | [Agentic retrieval, compared with hybrid](https://github.com/shashikantdev3/azure-ai-architect-kit/blob/main/modules/05-advanced-rag/CHALLENGES.md#c051-agentic-retrieval-compared-with-hybrid) | Pay-as-you-go | Advanced | Senior | |
+| C05.2 | [Retrieval metrics in the main eval](https://github.com/shashikantdev3/azure-ai-architect-kit/blob/main/modules/05-advanced-rag/CHALLENGES.md#c052-retrieval-metrics-in-the-main-eval) | Local | Intermediate | Architect | |
+| C05.3 | [Query rewriting before retrieval](https://github.com/shashikantdev3/azure-ai-architect-kit/blob/main/modules/05-advanced-rag/CHALLENGES.md#c053-query-rewriting-before-retrieval) | Pay-as-you-go | Advanced | Senior | |
+| C05.4 | [Retrieval quality standard for every team](https://github.com/shashikantdev3/azure-ai-architect-kit/blob/main/modules/05-advanced-rag/CHALLENGES.md#c054-retrieval-quality-standard-for-every-team) | Local | Intermediate | Principal | |
+| C05.5 | [Tagged hard questions and per-type metrics](https://github.com/shashikantdev3/azure-ai-architect-kit/blob/main/modules/05-advanced-rag/CHALLENGES.md#c055-tagged-hard-questions-and-per-type-metrics) | Local | Intermediate | Architect | |
 
 ## Ideas for modules still being written
 
@@ -37,8 +48,6 @@ These become full challenges when their module is published. You are welcome to 
 
 | Module | Idea | Cost |
 |---|---|---|
-| 03 | Index the documents in Cosmos DB vector search too and compare with AI Search on the same eval | Free tier |
-| 05 | Agentic retrieval with a Foundry IQ knowledge base, compared with plain hybrid | Pay-as-you-go |
 | 06 | A `lookup_turbine` and `create_work_order` tool for a technician agent (Microsoft Agent Framework) | Pay-as-you-go |
 | 07 | Parts-order workflow where orders over 2,000 EUR wait for a human approval | Pay-as-you-go |
 | 08 | Work-order MCP server on Container Apps, used by a Foundry agent with `require_approval` | Pay-as-you-go |
