@@ -1,0 +1,14 @@
+# Markdown lint rules. Kept relaxed on purpose: content matters more than style.
+config:
+  default: true
+  MD013: false        # line length: long lines are fine in prose and tables
+  MD033: false        # inline HTML: used for badges and details blocks
+  MD041: false        # first line heading: some files start with badges
+  MD024:
+    siblings_only: true
+  MD036: false        # emphasis used as a label, for example **Cost:**
+  MD060: false        # table column style
+ignores:
+  - ".venv/**"
+  - "node_modules/**"
+  - "site/**"

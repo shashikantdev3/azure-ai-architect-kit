@@ -1,0 +1,123 @@
+# Runs on every pull request and on main. No Azure credentials are used here:
+# real deployments are proven only by deploy-test.yml, which a maintainer starts by hand.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  python:
+    name: Lint, tests and eval (stub model)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - run: pip install -r requirements-dev.txt
+      - name: Ruff lint
+        run: ruff check . --output-format github
+      - name: Ruff format
+        run: ruff format --check .
+      - name: Unit tests
+        run: pytest
+      - name: Module starter solutions pass their tests
+        env:
+          STARTER_IMPL: solution
+        run: |
+          for d in modules/*/starter; do pytest "$d" -p no:cacheprovider; done
+      - name: Evaluation gate (stub model, no network)
+        env:
+          LLM_PROVIDER: stub
+          SEARCH_PROVIDER: memory
+          MIN_RETRIEVAL_SCORE: "0.2"
+          DEPLOYMENT_PROFILE: stub
+          PYTHONPATH: src
+        run: python -m fernhollow.evaluation --out eval-stub.json --min-hit-rate 0.9
+      - uses: actions/upload-artifact@v4
+        with:
+          name: eval-stub
+          path: eval-stub.json
+
+  infra:
+    name: Bicep build and lint, azure.yaml schema
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Bicep
+        run: az bicep install && az bicep version
+      - name: Bicep build
+        run: az bicep build --file infra/main.bicep --stdout > /dev/null
+      - name: Bicep lint
+        run: az bicep lint --file infra/main.bicep
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: azure.yaml matches the azd schema
+        run: |
+          pip install check-jsonschema
+          check-jsonschema --schemafile https://raw.githubusercontent.com/Azure/azure-dev/main/schemas/v1.0/azure.yaml.json azure.yaml
+
+  docs:
+    name: Docs, links, cost labels, no keys
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - run: pip install -r requirements-dev.txt
+      - name: Cost label check
+        run: python scripts/check_cost_labels.py
+      - name: Relative link check
+        run: python scripts/check_links.py
+      - name: No keys check
+        run: python scripts/check_no_keys.py
+      - name: Markdown lint
+        run: npx --yes markdownlint-cli2 "**/*.md" "#.venv" "#node_modules"
+      - name: Docs site builds
+        run: mkdocs build --strict
+
+  security:
+    name: Secret scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  container:
+    name: Container builds
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the API image
+        run: docker build -f src/api/Dockerfile -t fernhollow-api:ci .
+      - name: Smoke test the image (stub model)
+        run: |
+          docker run -d --name api -p 8000:8000 \
+            -e LLM_PROVIDER=stub -e SEARCH_PROVIDER=memory -e MIN_RETRIEVAL_SCORE=0.2 \
+            fernhollow-api:ci
+          for i in $(seq 1 30); do curl -fs localhost:8000/health && break; sleep 1; done
+          curl -fs -X POST localhost:8000/api/chat -H 'Content-Type: application/json' \
+            -d '{"question":"What is the wind speed limit for climbing the tower?"}' | tee answer.json
+          grep -q "15 m/s" answer.json
+      - name: docker compose file is valid
+        run: docker compose config --quiet

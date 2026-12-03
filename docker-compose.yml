@@ -1,0 +1,77 @@
+# The `local` profile: everything on your machine, no Azure, no cost.
+#
+#   docker compose up -d --build      # first run downloads about 3 GB of models
+#   open http://localhost:8000
+#   docker compose down               # add -v to also delete models and the index
+#
+# Models are small so they run on a laptop CPU. Answers are slower and weaker than
+# Azure models: that is part of the lesson (see module 01, model selection).
+
+services:
+  ollama:
+    image: ollama/ollama:latest
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+
+  # One-shot job: pull the chat and embedding models, then exit.
+  ollama-pull:
+    image: ollama/ollama:latest
+    depends_on:
+      ollama:
+        condition: service_healthy
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - ollama pull ${LOCAL_CHAT_MODEL:-llama3.2:3b} && ollama pull ${LOCAL_EMBEDDING_MODEL:-nomic-embed-text}
+    restart: "no"
+
+  qdrant:
+    image: qdrant/qdrant:latest
+    ports:
+      - "6333:6333"
+    volumes:
+      - qdrant:/qdrant/storage
+
+  api:
+    build:
+      context: .
+      dockerfile: src/api/Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      DEPLOYMENT_PROFILE: local
+      LLM_PROVIDER: openai_compatible
+      LLM_BASE_URL: http://ollama:11434/v1
+      LOCAL_CHAT_MODEL: ${LOCAL_CHAT_MODEL:-llama3.2:3b}
+      LOCAL_EMBEDDING_MODEL: ${LOCAL_EMBEDDING_MODEL:-nomic-embed-text}
+      EMBEDDING_DIMENSIONS: "768"
+      SEARCH_PROVIDER: qdrant
+      QDRANT_URL: http://qdrant:6333
+      INGEST_ON_STARTUP: "true"
+    depends_on:
+      ollama-pull:
+        condition: service_completed_successfully
+      qdrant:
+        condition: service_started
+
+  # Optional local emulator, off by default. Start with: docker compose --profile extras up -d
+  # Azurite emulates Blob Storage, for example to build challenge C04.4 (event-driven
+  # ingestion) without Azure. Connection string: see the Azurite docs ("UseDevelopmentStorage").
+  azurite:
+    image: mcr.microsoft.com/azure-storage/azurite:latest
+    profiles: ["extras"]
+    command: azurite-blob --blobHost 0.0.0.0
+    ports:
+      - "10000:10000"
+
+volumes:
+  ollama:
+  qdrant:

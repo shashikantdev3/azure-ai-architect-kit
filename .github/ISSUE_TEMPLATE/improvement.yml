@@ -1,0 +1,24 @@
+name: Improvement
+description: Make an existing module, doc or piece of infra better.
+title: "[Improve] "
+labels: ["improvement"]
+body:
+  - type: input
+    id: where
+    attributes:
+      label: Where
+      placeholder: "modules/04-rag-pipeline/README.md, Task 04.3"
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What should change, and why?
+    validations:
+      required: true
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Will you send the pull request?
+      options:
+        - label: Yes, assign it to me

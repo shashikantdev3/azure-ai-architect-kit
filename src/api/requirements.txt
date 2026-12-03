@@ -1,0 +1,8 @@
+# Runtime dependencies for the Fernhollow Assist API container.
+# Minimum versions are the ones tested locally on 2026-12-03.
+fastapi>=0.165,<1
+uvicorn[standard]>=0.55,<1
+httpx>=0.29,<1
+pydantic>=2.14,<3
+azure-identity>=1.27,<2
+azure-monitor-opentelemetry>=1.8,<2

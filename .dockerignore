@@ -1,0 +1,8 @@
+.git
+.venv
+.azure
+**/__pycache__
+**/*.pyc
+.env
+site
+eval/results

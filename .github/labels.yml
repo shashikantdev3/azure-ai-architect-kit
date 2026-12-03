@@ -1,0 +1,66 @@
+# Label definitions for this repo. GitHub does not read this file by itself:
+# the maintainer creates the labels once (see docs/maintainers/repo-settings.md).
+# The first block is shared with the sibling low-code repo; keep the names identical.
+
+# Shared with copilot-studio-architect-kit
+- name: good first issue
+  color: "7057ff"
+  description: Small and well defined, good for a first contribution
+- name: help wanted
+  color: "008672"
+  description: Maintainer would welcome a pull request
+- name: new-module
+  color: "1d76db"
+  description: New module, task or challenge content
+- name: docs
+  color: "0075ca"
+  description: Documentation only
+- name: free-tier
+  color: "0e8a16"
+  description: Runs on free tier Azure services
+- name: payg
+  color: "fbca04"
+  description: Needs a pay-as-you-go Azure subscription
+- name: needs-licence
+  color: "d93f0b"
+  description: Needs a paid licence (for example Copilot Studio)
+- name: needs-admin
+  color: "b60205"
+  description: Needs a tenant or platform admin
+- name: challenge
+  color: "5319e7"
+  description: A module challenge a learner is building
+- name: "difficulty: starter"
+  color: "c2e0c6"
+  description: Starter challenge
+- name: "difficulty: intermediate"
+  color: "fef2c0"
+  description: Intermediate challenge
+- name: "difficulty: advanced"
+  color: "f9d0c4"
+  description: Advanced challenge
+- name: bug
+  color: "d73a4a"
+  description: Something does not work
+- name: improvement
+  color: "a2eeef"
+  description: Make something existing better
+- name: ci
+  color: "ededed"
+  description: Continuous integration and workflows
+- name: dependencies
+  color: "0366d6"
+  description: Dependency updates
+
+# This repo only
+- name: local
+  color: "bfdadc"
+  description: Runs fully on your machine, no Azure
+- name: secure
+  color: "5a3d1e"
+  description: Uses the secure profile (private networking, fixed cost)
+- name: infra
+  color: "c5def5"
+  description: Bicep, azd or deployment
+# Module labels module-00 ... module-16 and week labels week-1 ... week-13 are created
+# by the script in docs/maintainers/repo-settings.md.

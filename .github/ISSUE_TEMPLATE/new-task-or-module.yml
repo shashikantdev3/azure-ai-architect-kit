@@ -1,0 +1,38 @@
+name: New task, challenge or module idea
+description: Propose new learning content.
+title: "[New] "
+labels: ["new-module"]
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What are you proposing?
+      options: [A task inside a module, A new challenge, A new module, An alternative implementation (for example C#)]
+    validations:
+      required: true
+  - type: input
+    id: module
+    attributes:
+      label: Module
+      placeholder: "05-advanced-rag"
+  - type: textarea
+    id: idea
+    attributes:
+      label: The idea
+      description: What the learner builds, and why it matters for an AI architect.
+    validations:
+      required: true
+  - type: dropdown
+    id: cost
+    attributes:
+      label: Cost label
+      options: [Local, Free tier, Pay-as-you-go, Secure, Needs licence, Needs admin]
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: Done when
+      description: How a reviewer can check it is finished. Make it measurable.
+    validations:
+      required: true

@@ -1,0 +1,59 @@
+# Contributing
+
+Thank you for helping. This kit grows through the features learners build. Most contributions are **challenge solutions**: you pick a challenge from a module, build it in your fork, prove it works, and send a pull request.
+
+## The challenge workflow
+
+1. **Pick a challenge** from a module's `CHALLENGES.md` or the full list in [docs/challenges.md](docs/challenges.md). Check the open issues with the `challenge` label so you do not duplicate work.
+2. **Claim it:** open an issue with the **Claim a challenge** template. One challenge per issue.
+3. **Fork** the repo and create a branch (names below).
+4. **Build it.** Keep the change focused on that one challenge.
+5. **Prove it.** Run the local checks and collect the evidence the challenge's "done when" asks for (eval scores, test output, a screenshot).
+6. **Tear down** anything you deployed: `azd down --force --purge`.
+7. **Open a pull request** and fill in the template. Link the issue with `Closes #123`.
+
+## Branch names
+
+| Kind | Pattern | Example |
+|---|---|---|
+| Challenge | `challenge/<id>-<short-name>` | `challenge/C04.2-semantic-ranker` |
+| Bug fix | `fix/<short-name>` | `fix/postprovision-retry` |
+| Docs | `docs/<short-name>` | `docs/glossary-rrf` |
+| New content | `content/<short-name>` | `content/module-05-tasks` |
+
+## Local checks
+
+You need Python 3.12. Then:
+
+```bash
+python -m venv .venv
+# Windows: .venv\Scripts\activate    macOS/Linux: source .venv/bin/activate
+pip install -r requirements-dev.txt
+python scripts/check.py
+```
+
+`check.py` runs what CI runs, except the Bicep build and the container build (CI always runs those). If you changed Bicep and have the Bicep CLI or azd installed, also run `bicep build infra/main.bicep`.
+
+## What a good pull request has
+
+- **One thing.** One challenge, one fix or one doc change.
+- **Evidence.** For retrieval, prompt or model changes: eval scores before and after, from the same profile. For infra: what you deployed, and that teardown worked.
+- **A cost label** on every new task or challenge (`**Cost:**` with Local, Free tier, Pay-as-you-go, Secure, Needs licence or Needs admin). CI fails without it.
+- **No secrets.** Managed identity or Entra ID only. CI scans for keys.
+- **Updated docs.** If behaviour changes: the module README, the diagram, `docs/costs.md` or a new ADR in `docs/architecture/adr/`.
+- **A conventional title**, because the PR title becomes the commit message on main: `feat(rag): add semantic ranker (C04.2)`, `fix(infra): ...`, `docs(module-04): ...`.
+
+## How reviews work
+
+The maintainer reviews every pull request using [docs/maintainers/REVIEWING.md](docs/maintainers/REVIEWING.md), so you can read exactly what will be checked. Comments are marked **must fix** or **suggestion**. Pull requests are squash-merged.
+
+## Adding a task, challenge or module
+
+Copy [modules/_template](modules/_template/README.md). Tasks use `### Task NN.N: Title`, challenges use `### CNN.N: Title`, and both need the labelled lines shown in the template. The "add a task in 15 minutes" guide is in the template.
+
+## Ground rules
+
+- Write in plain, simple English. Explain any new term in [docs/glossary.md](docs/glossary.md).
+- Use only synthetic data and the fictional Fernhollow company. Never add the names or data of real organisations or people.
+- Link to official docs; do not copy text or code from other repositories.
+- Follow the [Code of Conduct](CODE_OF_CONDUCT.md).

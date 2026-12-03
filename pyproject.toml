@@ -1,0 +1,25 @@
+[project]
+name = "azure-ai-architect-kit"
+version = "0.1.0"
+description = "Fernhollow Assist: reference RAG and agent solution for the Azure AI Architect Kit"
+requires-python = ">=3.12"
+license = { text = "MIT" }
+
+[tool.pytest.ini_options]
+pythonpath = ["src", "src/api"]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "src/api", "scripts", "tests"]
+extend-exclude = ["modules/*/starter"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "SIM"]
+ignore = ["S101"]  # assert is fine in tests
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S"]
+"scripts/**" = ["S603", "S607"]  # hooks call azd and pip on purpose

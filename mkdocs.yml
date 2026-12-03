@@ -1,0 +1,75 @@
+site_name: Azure AI Architect Kit
+site_description: A hands-on path from AI engineer to AI architect on Azure. Microsoft Foundry (Azure AI Foundry), Azure AI Search, RAG, agents, MCP, azd. Community project, not affiliated with Microsoft.
+site_url: https://shashikantdev3.github.io/azure-ai-architect-kit/
+repo_url: https://github.com/shashikantdev3/azure-ai-architect-kit
+edit_uri: edit/main/docs/
+
+theme:
+  name: material
+  features:
+    - navigation.sections
+    - navigation.top
+    - search.suggest
+    - content.code.copy
+  palette:
+    - scheme: default
+      primary: teal
+      toggle:
+        icon: material/brightness-7
+        name: Dark mode
+    - scheme: slate
+      primary: teal
+      toggle:
+        icon: material/brightness-4
+        name: Light mode
+
+markdown_extensions:
+  - admonition
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+
+# Some pages link to files outside docs/ (code, eval results). Those links work on GitHub;
+# scripts/check_links.py checks them, so MkDocs only reports them as info.
+validation:
+  links:
+    not_found: info
+    unrecognized_links: info
+
+nav:
+  - Home: index.md
+  - Get started:
+      - Choose your setup: choose-your-setup.md
+      - Profiles and settings: profiles.md
+      - Deployment guide: deployment-guide.md
+      - Costs: costs.md
+      - Troubleshooting: troubleshooting.md
+  - Architecture:
+      - Overview: architecture/README.md
+      - Well-Architected review: architecture/waf-review.md
+      - Threat model: architecture/threat-model.md
+      - HA/DR: architecture/ha-dr.md
+      - Decisions:
+          - 0001 Container Apps: architecture/adr/0001-container-apps-for-the-api.md
+          - 0002 AI Search: architecture/adr/0002-ai-search-as-the-retrieval-store.md
+          - 0003 Plain REST: architecture/adr/0003-models-over-plain-rest.md
+          - 0004 Profiles: architecture/adr/0004-profiles-and-local-models.md
+          - 0005 No keys: architecture/adr/0005-identity-only-no-keys.md
+          - 0006 Bicep with azd: architecture/adr/0006-plain-bicep-with-azd.md
+          - 0007 Ingestion: architecture/adr/0007-ingestion-as-a-script-first.md
+          - 0008 Bring your own: architecture/adr/0008-bring-your-own-and-no-artificial-caps.md
+  - Learn:
+      - Challenges: challenges.md
+      - Glossary: glossary.md
+      - Interview prep: interview-prep.md
+  - Project:
+      - Verification: verification.md
+      - Research notes: research-notes.md
+      - Reviewing PRs: maintainers/REVIEWING.md
+      - Repository settings: maintainers/repo-settings.md
+      - Deploy test setup: maintainers/deploy-test-setup.md

@@ -1,0 +1,42 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentParameters.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "environmentName": { "value": "${AZURE_ENV_NAME}" },
+    "location": { "value": "${AZURE_LOCATION}" },
+    "principalId": { "value": "${AZURE_PRINCIPAL_ID}" },
+    "principalType": { "value": "${AZURE_PRINCIPAL_TYPE=User}" },
+    "deploymentProfile": { "value": "${DEPLOYMENT_PROFILE=payg}" },
+
+    "existingOpenAiEndpoint": { "value": "${AZURE_EXISTING_OPENAI_ENDPOINT=}" },
+    "existingAiResourceId": { "value": "${AZURE_EXISTING_AI_RESOURCE_ID=}" },
+    "existingSearchEndpoint": { "value": "${AZURE_EXISTING_SEARCH_ENDPOINT=}" },
+    "existingSearchResourceId": { "value": "${AZURE_EXISTING_SEARCH_RESOURCE_ID=}" },
+
+    "chatDeploymentName": { "value": "${AZURE_AI_CHAT_DEPLOYMENT=chat}" },
+    "embeddingDeploymentName": { "value": "${AZURE_AI_EMBEDDING_DEPLOYMENT=embedding}" },
+    "chatModelName": { "value": "${AZURE_AI_CHAT_MODEL=gpt-5.4-mini}" },
+    "chatModelVersion": { "value": "${AZURE_AI_CHAT_MODEL_VERSION=}" },
+    "chatDeploymentType": { "value": "${AZURE_AI_CHAT_DEPLOYMENT_TYPE=GlobalStandard}" },
+    "chatCapacity": { "value": "${AZURE_AI_CHAT_CAPACITY=30}" },
+    "embeddingModelName": { "value": "${AZURE_AI_EMBEDDING_MODEL=text-embedding-3-small}" },
+    "embeddingModelVersion": { "value": "${AZURE_AI_EMBEDDING_MODEL_VERSION=1}" },
+    "embeddingDeploymentType": { "value": "${AZURE_AI_EMBEDDING_DEPLOYMENT_TYPE=GlobalStandard}" },
+    "embeddingCapacity": { "value": "${AZURE_AI_EMBEDDING_CAPACITY=30}" },
+    "embeddingDimensions": { "value": "${EMBEDDING_DIMENSIONS=1536}" },
+
+    "searchSku": { "value": "${AZURE_SEARCH_SKU=}" },
+    "searchReplicaCount": { "value": "${AZURE_SEARCH_REPLICAS=0}" },
+    "searchPartitionCount": { "value": "${AZURE_SEARCH_PARTITIONS=0}" },
+    "appMinReplicas": { "value": "${APP_MIN_REPLICAS=-1}" },
+    "appMaxReplicas": { "value": "${APP_MAX_REPLICAS=0}" },
+    "appCpu": { "value": "${APP_CPU=}" },
+    "appMemory": { "value": "${APP_MEMORY=}" },
+    "logDailyCapGb": { "value": "${LOG_DAILY_CAP_GB=0}" },
+    "enableBudget": { "value": "${ENABLE_BUDGET=true}" },
+    "budgetAmount": { "value": "${BUDGET_AMOUNT=0}" },
+    "alertEmail": { "value": "${ALERT_EMAIL=}" },
+
+    "apiExists": { "value": "${SERVICE_API_RESOURCE_EXISTS=false}" }
+  }
+}

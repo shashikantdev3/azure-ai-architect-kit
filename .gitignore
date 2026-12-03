@@ -1,0 +1,25 @@
+# azd environments hold subscription details: never commit them
+.azure/
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# Local settings
+.env
+*.local.json
+
+# Build output
+site/
+eval-*.json
+answer.json
+
+# Editors and OS
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db

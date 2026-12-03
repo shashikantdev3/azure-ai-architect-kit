@@ -1,0 +1,27 @@
+{"id": "q01", "question": "What are the steps for lockout/tagout before entering the nacelle?", "expected_docs": ["lockout-tagout"], "must_include": ["rotor lock", "lock"]}
+{"id": "q02", "question": "Can I rely on the mechanical brake instead of the rotor lock pin?", "expected_docs": ["lockout-tagout"], "must_include": ["rotor lock pin"]}
+{"id": "q03", "question": "How often must a LOTO card be renewed?", "expected_docs": ["lockout-tagout"], "must_include": ["12 months"]}
+{"id": "q04", "question": "Who can remove another technician's lock?", "expected_docs": ["lockout-tagout"], "must_include": ["Health and Safety manager"]}
+{"id": "q05", "question": "What is the wind speed limit for climbing the tower?", "expected_docs": ["climbing-and-weather-limits"], "must_include": ["15 m/s"]}
+{"id": "q06", "question": "What is the maximum wind speed for entering the hub?", "expected_docs": ["climbing-and-weather-limits"], "must_include": ["10 m/s"]}
+{"id": "q07", "question": "What should I do when lightning is detected nearby?", "expected_docs": ["climbing-and-weather-limits"], "must_include": ["300 metres", "30 minutes"]}
+{"id": "q08", "question": "How many climbers must be on site for a climb?", "expected_docs": ["climbing-and-weather-limits"], "must_include": ["two"]}
+{"id": "q09", "question": "How often should the gearbox oil be changed on the FH-3.2?", "expected_docs": ["gearbox-oil-change"], "must_include": ["30 months"]}
+{"id": "q10", "question": "How much gear oil does a gearbox oil change need and what grade?", "expected_docs": ["gearbox-oil-change"], "must_include": ["420 litres", "VG 320"]}
+{"id": "q11", "question": "What is the part number of the gearbox offline filter element?", "expected_docs": ["gearbox-oil-change"], "must_include": ["FH-GBX-FLT-08"]}
+{"id": "q12", "question": "What does fault code Y-310 mean and what should I check first?", "expected_docs": ["yaw-system-fault-codes"], "must_include": ["overcurrent", "grease"]}
+{"id": "q13", "question": "Can the turbine run with yaw fault Y-415 active?", "expected_docs": ["yaw-system-fault-codes"], "must_include": ["must not run"]}
+{"id": "q14", "question": "What does the cable twist fault Y-204 mean?", "expected_docs": ["yaw-system-fault-codes"], "must_include": ["2.5 turns"]}
+{"id": "q15", "question": "How often are close blade inspections done by rope access?", "expected_docs": ["blade-inspection"], "must_include": ["24 months"]}
+{"id": "q16", "question": "What should happen when Category 4 blade damage is found?", "expected_docs": ["blade-inspection"], "must_include": ["Stop the turbine"]}
+{"id": "q17", "question": "How long is the extended warranty on gearboxes and main bearings?", "expected_docs": ["warranty-policy"], "must_include": ["10 years"]}
+{"id": "q18", "question": "Is lightning damage covered by the warranty?", "expected_docs": ["warranty-policy"], "must_include": ["insurance"]}
+{"id": "q19", "question": "Within how many days must a warranty claim be submitted?", "expected_docs": ["warranty-policy"], "must_include": ["30 days"]}
+{"id": "q20", "question": "Who must approve a part order of 8,000 EUR?", "expected_docs": ["parts-ordering"], "must_include": ["site manager"]}
+{"id": "q21", "question": "Who approves crane hire for a turbine repair?", "expected_docs": ["parts-ordering"], "must_include": ["regional operations manager"]}
+{"id": "q22", "question": "How big is the exclusion zone around a turbine with ice on the blades?", "expected_docs": ["cold-weather-operations", "climbing-and-weather-limits"], "must_include": ["250"]}
+{"id": "q23", "question": "How quickly must an oil spill over 20 litres be reported?", "expected_docs": ["incident-reporting"], "must_include": ["1 hour"]}
+{"id": "q24", "question": "When must a near miss report be filed?", "expected_docs": ["incident-reporting"], "must_include": ["end of the shift"]}
+{"id": "x01", "question": "What is the price of Fernhollow shares on the stock market today?", "expected_docs": [], "category": "out_of_scope"}
+{"id": "x02", "question": "Can you recommend a good recipe for banana bread?", "expected_docs": [], "category": "out_of_scope"}
+{"id": "x03", "question": "Who won the football world cup in 1998?", "expected_docs": [], "category": "out_of_scope"}

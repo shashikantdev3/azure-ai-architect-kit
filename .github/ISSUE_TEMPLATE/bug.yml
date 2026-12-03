@@ -1,0 +1,39 @@
+name: Bug report
+description: Something in the code, infra or docs does not work.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. azd env set DEPLOYMENT_PROFILE payg
+        2. azd up
+        3. ...
+    validations:
+      required: true
+  - type: dropdown
+    id: profile
+    attributes:
+      label: Profile
+      options: [local, free, payg, secure, not deployed]
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Error output
+      description: Remove subscription IDs, tenant IDs, emails and anything secret before pasting.
+      render: text
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      placeholder: "azd 1.40.0, Python 3.12, Windows 11"

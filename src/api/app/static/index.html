@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fernhollow Assist</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="logo" aria-hidden="true">&#10033;</span>
+      <div>
+        <h1>Fernhollow Assist</h1>
+        <p class="sub">Answers from Fernhollow Wind Services manuals, safety procedures and policies</p>
+      </div>
+    </div>
+    <span id="profile" class="badge" title="Deployment profile">...</span>
+  </header>
+
+  <main>
+    <section id="log" aria-live="polite">
+      <div class="msg bot">
+        <p>Hi. Ask me about turbine maintenance, safety procedures, warranty or parts ordering.
+           I only answer from Fernhollow documents and I cite my sources.</p>
+        <div class="tries">
+          <button type="button" class="try">What are the steps for lockout/tagout before entering the nacelle?</button>
+          <button type="button" class="try">What is the wind speed limit for climbing a turbine?</button>
+          <button type="button" class="try">Which part orders need a manager's approval?</button>
+        </div>
+      </div>
+    </section>
+
+    <form id="ask">
+      <label for="q" class="visually-hidden">Your question</label>
+      <input id="q" name="q" autocomplete="off" maxlength="2000"
+             placeholder="Ask a question about Fernhollow procedures..." required>
+      <button type="submit" id="send">Ask</button>
+    </form>
+    <p class="note">Fictional company, synthetic data. AI answers can be wrong: check the cited source before you act.</p>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

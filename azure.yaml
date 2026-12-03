@@ -1,0 +1,68 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/Azure/azure-dev/main/schemas/v1.0/azure.yaml.json
+#
+# One command up, one command down:
+#   azd env set DEPLOYMENT_PROFILE payg      # or free, or secure (see docs/profiles.md)
+#   azd up
+#   azd down --force --purge
+name: azure-ai-architect-kit
+metadata:
+  template: azure-ai-architect-kit@0.1.0
+
+requiredVersions:
+  azd: ">= 1.40.0"
+
+infra:
+  provider: bicep
+  path: infra
+  module: main
+
+services:
+  api:
+    project: ./src/api
+    host: containerapp
+    language: python
+    docker:
+      path: ./Dockerfile
+      # The image needs the shared library and the sample data, so build from the repo root.
+      context: ../..
+      # Build in Azure Container Registry: no Docker needed on your machine.
+      remoteBuild: true
+    hooks:
+      prepackage:
+        windows:
+          shell: pwsh
+          run: python scripts/hooks/check_profile_for_deploy.py
+        posix:
+          shell: sh
+          run: python3 scripts/hooks/check_profile_for_deploy.py
+
+hooks:
+  preprovision:
+    windows:
+      shell: pwsh
+      run: python scripts/hooks/preprovision.py
+      interactive: true
+      continueOnError: false
+    posix:
+      shell: sh
+      run: python3 scripts/hooks/preprovision.py
+      interactive: true
+      continueOnError: false
+  postprovision:
+    windows:
+      shell: pwsh
+      run: python scripts/hooks/postprovision.py
+      continueOnError: false
+    posix:
+      shell: sh
+      run: python3 scripts/hooks/postprovision.py
+      continueOnError: false
+  predown:
+    windows:
+      shell: pwsh
+      run: python scripts/hooks/predown.py
+      continueOnError: true
+    posix:
+      shell: sh
+      run: python3 scripts/hooks/predown.py
+      continueOnError: true

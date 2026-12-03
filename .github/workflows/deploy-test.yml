@@ -1,0 +1,106 @@
+# Real deployment proof. A maintainer starts it by hand (Actions > Deploy test > Run workflow).
+#
+# It deploys the chosen profile to a throwaway environment, runs smoke tests and the
+# real-model evaluation, then ALWAYS tears everything down with `azd down --force --purge`.
+#
+# One-time setup (maintainer, see docs/maintainers/deploy-test-setup.md):
+# - a GitHub environment named `azure-deploy-test` with a required reviewer
+# - repository variables AZURE_CLIENT_ID, AZURE_TENANT_ID, AZURE_SUBSCRIPTION_ID
+#   for an Entra app with a federated credential for this environment (OIDC, no secrets)
+#
+# Fork pull requests never get these credentials: this workflow does not run on pull_request.
+name: Deploy test
+
+on:
+  workflow_dispatch:
+    inputs:
+      profile:
+        description: Deployment profile
+        type: choice
+        options: [payg, free, secure, full]
+        default: payg
+      location:
+        description: Azure region
+        type: choice
+        options: [eastus, swedencentral]
+        default: eastus
+      keep:
+        description: Keep resources after the test (you MUST run azd down yourself)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: deploy-test
+  cancel-in-progress: false
+
+jobs:
+  deploy-test:
+    runs-on: ubuntu-latest
+    environment: azure-deploy-test
+    timeout-minutes: 60
+    env:
+      AZURE_ENV_NAME: fh-ci-${{ github.run_number }}
+      AZURE_LOCATION: ${{ inputs.location }}
+      AZURE_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      AZURE_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
+      AZURE_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements-dev.txt
+      - uses: Azure/setup-azd@v2
+
+      - name: Sign in with OIDC (no secrets)
+        run: |
+          azd auth login --client-id "$AZURE_CLIENT_ID" --tenant-id "$AZURE_TENANT_ID" \
+            --federated-credential-provider github
+
+      - name: Create the azd environment
+        run: |
+          azd env new "$AZURE_ENV_NAME" --subscription "$AZURE_SUBSCRIPTION_ID" --location "$AZURE_LOCATION" --no-prompt
+          azd env set DEPLOYMENT_PROFILE "${{ inputs.profile }}"
+          azd env set AZURE_PRINCIPAL_TYPE ServicePrincipal
+          # The CI identity may already own the one free search service in this subscription.
+          azd env set AZURE_SEARCH_SKU basic
+
+      - name: Provision
+        run: azd provision --no-prompt
+
+      - name: Deploy the API
+        if: inputs.profile != 'free'
+        run: azd deploy --no-prompt
+
+      - name: Smoke test
+        if: inputs.profile != 'free'
+        run: |
+          URL=$(azd env get-value SERVICE_API_URI)
+          for i in $(seq 1 30); do curl -fs "$URL/health" && break; sleep 10; done
+          curl -fs -X POST "$URL/api/chat" -H 'Content-Type: application/json' \
+            -d '{"question":"What is the wind speed limit for climbing the tower?"}' | tee answer.json
+          grep -qi "15 m/s" answer.json
+
+      - name: Real-model evaluation (payg and full; secure Search is private)
+        if: inputs.profile == 'payg' || inputs.profile == 'full'
+        run: |
+          eval "$(azd env get-values | sed 's/^/export /')"
+          export LLM_PROVIDER=azure SEARCH_PROVIDER=azure PYTHONPATH=src
+          python -m fernhollow.evaluation --out "eval-${{ inputs.profile }}.json"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: deploy-test-${{ inputs.profile }}-${{ github.run_number }}
+          path: |
+            answer.json
+            eval-*.json
+          if-no-files-found: ignore
+
+      - name: Tear down (always)
+        if: always() && !inputs.keep
+        run: azd down --force --purge --no-prompt

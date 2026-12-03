@@ -1,0 +1,7 @@
+# Everything needed to run tests, lint, eval and docs locally and in CI.
+-r src/api/requirements.txt
+pytest>=9.2
+ruff>=0.17
+mkdocs-material>=9.8
+check-jsonschema>=0.40
+pyyaml>=6

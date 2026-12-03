@@ -1,0 +1,112 @@
+# Interview prep
+
+System design scenarios with model answers, and "explain it in 60 seconds" cards. Practise one scenario a week: draw the design on a whiteboard first, then compare with the answer.
+
+## How to answer a design question
+
+1. **Clarify** users, scale, data sensitivity, latency and budget. Write the numbers down.
+2. **Sketch** the simplest design that works end to end.
+3. **Walk a request** through it.
+4. **Stress it:** security, failure, cost, quality. Say what you would measure.
+5. **Name trade-offs and decisions** like an ADR: options, choice, consequences.
+
+## Scenario 1: Enterprise RAG assistant for 50,000 employees
+
+*"Design an assistant that answers HR and IT questions from 200,000 documents. People may only see documents they have access to."*
+
+<details>
+<summary>Model answer</summary>
+
+- **Ingestion:** connectors from SharePoint and file shares into Blob; an event-driven pipeline (Functions or AI Search indexers) that chunks, embeds and stores each chunk with the document's access control list.
+- **Retrieval:** Azure AI Search, hybrid plus semantic ranker; filter by the user's Entra ID groups at query time (security trimming); or agentic retrieval with permission enforcement.
+- **Generation:** a mid-size model with a grounding prompt and citations; a smaller model for query rewriting.
+- **Front door:** API Management as an AI gateway with per-department token limits and chargeback.
+- **Identity:** Entra ID sign-in, on-behalf-of identity passed through; managed identities between services; no keys.
+- **Quality:** golden set per domain, groundedness and retrieval metrics in CI, user feedback loop.
+- **Scale and cost:** estimate peak questions per minute x tokens per question to size quota; consider PTU when steady traffic is high; cache frequent answers.
+- **Trade-off to mention:** security trimming at query time is simpler and always current; pre-split indexes per audience are faster but drift.
+
+</details>
+
+## Scenario 2: Multi-agent claims process with human approval
+
+*"Warranty claims arrive by email. Design agents that check them and prepare a decision, with a human approving anything over 25,000 EUR."*
+
+<details>
+<summary>Model answer</summary>
+
+- **Workflow, not chat:** an orchestrated workflow (Microsoft Agent Framework) with typed steps: intake agent extracts fields (Document Intelligence), policy agent checks coverage with RAG over the warranty policy, history agent queries oil-sample records through a tool, decision agent drafts a recommendation.
+- **Human in the loop:** the workflow pauses and creates an approval task (Teams or a queue) for amounts over the threshold; state is persisted so it survives restarts.
+- **Tools and safety:** tools are least-privilege APIs; write actions need approval; every tool call is logged.
+- **Audit trail:** store inputs, retrieved sources, agent outputs and the approver's decision; trace with OpenTelemetry.
+- **Evaluation:** a labelled set of past claims; measure decision accuracy, task adherence and tool-call accuracy.
+- **Trade-off:** one agent with tools is simpler and often enough; split into several agents only where roles, tools or models really differ.
+
+</details>
+
+## Scenario 3: Secure a GenAI app that handles personal data
+
+<details>
+<summary>Model answer</summary>
+
+- **Network:** private endpoints for Foundry, Search, Storage and Key Vault; public access off; app in a VNet; inbound through Front Door with WAF or Application Gateway.
+- **Identity:** managed identities, local auth off, least-privilege roles, PIM for admins, Conditional Access for users.
+- **Data:** classify with Purview; detect and redact personal data at ingestion and in prompts; customer-managed keys if required; data residency (Data Zone or regional deployments).
+- **AI-specific:** Prompt Shields, content filters, groundedness checks, red teaming before release.
+- **Operations:** Defender for Cloud (including AI threat protection), diagnostic logs to Log Analytics, alerts, an incident runbook.
+- **Governance:** DPIA, Responsible AI review, model and data inventory, retention rules for prompts and logs.
+
+</details>
+
+## Scenario 4: AI gateway for 30 teams sharing model capacity
+
+<details>
+<summary>Model answer</summary>
+
+- API Management in front of several model deployments (and regions); token-limit policy per team (subscription key or Entra app); load balancing with circuit breaking and fallback from PTU to pay-as-you-go; semantic cache for repeated questions.
+- Emit token metrics per team for chargeback; dashboards and budget alerts per team.
+- Govern MCP servers through the same gateway.
+- Trade-offs: central gateway adds a hop and a team to run it, but gives one place for quota, security and cost control.
+
+</details>
+
+## Scenario 5: Copilot Studio front end on a pro-code back end
+
+<details>
+<summary>Model answer</summary>
+
+- Use Copilot Studio when business users own the conversation, channels are Teams and Microsoft 365 Copilot, and connectors cover most needs; use pro-code when you need custom retrieval, complex orchestration, strict evaluation or unusual hosting.
+- Fusion: Copilot Studio handles the channel and simple topics, and calls the pro-code RAG API or MCP server (secured with Entra ID) for heavy lifting.
+- Watch licensing and capacity, environment governance and ALM on the low-code side.
+
+</details>
+
+## Scenario 6: Take a PoC to production
+
+<details>
+<summary>Model answer</summary>
+
+- Freeze a golden set and baseline scores; add evaluation gates to CI/CD.
+- Infrastructure as code, separate environments, OIDC deployments, no keys.
+- Observability: traces with token counts, latency percentiles, error rates, user feedback; alerts.
+- Safety: content filters, Prompt Shields, red team report, Responsible AI review.
+- Cost: per-request cost model, quota plan, budget alerts.
+- Rollback: versioned prompts and models, blue-green or revision-based deploys, feature flags.
+
+</details>
+
+## Explain it in 60 seconds
+
+**RAG.** "Models do not know our documents, so before answering we search them and hand the best passages to the model with strict rules: answer only from these, cite them, and say you don't know otherwise. Quality depends mostly on retrieval, so we measure retrieval and answers separately with a fixed question set."
+
+**Hybrid search.** "Keyword search finds exact codes and names; vector search finds meaning. Hybrid runs both and merges the rankings with Reciprocal Rank Fusion, which usually beats either alone on real user questions."
+
+**Managed identity.** "Instead of keys in config, Azure gives the app its own identity. We grant that identity narrow roles, like read-only on the search index, and turn keys off on the services. Nothing to leak, nothing to rotate."
+
+**MCP.** "MCP is a standard plug for AI tools. Write a tool server once and any MCP-aware agent, from Foundry to Copilot Studio, can discover and call it, with auth and approval controls."
+
+**AI gateway.** "API Management in front of the models: one place for token limits per team, routing across deployments, caching, logging and chargeback."
+
+**Evaluation.** "A fixed set of questions with expected sources and facts. Every change to prompts, models or retrieval runs it, and CI blocks changes that make it worse."
+
+**Private networking.** "Each AI service gets a private IP in our network and its public access is turned off, so data never crosses the internet and only our apps can reach it."

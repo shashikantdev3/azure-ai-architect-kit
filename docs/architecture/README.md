@@ -1,0 +1,95 @@
+# Architecture
+
+This page describes the baseline Fernhollow Assist solution: what it is, the parts, how data flows, and why. Later modules add agents, MCP, an AI gateway and more; each one updates these pages.
+
+## The business problem
+
+Fernhollow Wind Services (fictional) maintains onshore wind turbines. Technicians and the support desk lose time searching manuals, safety procedures and policies, and mistakes on safety steps or approvals are costly. Fernhollow Assist answers their questions from the official documents, with citations, and says "I don't know" when the documents do not cover a question.
+
+## C4 level 1: system context
+
+```mermaid
+flowchart TB
+    tech([Field technician<br/>asks how-to and safety questions])
+    desk([Support desk<br/>asks policy and approval questions])
+    author([Document owner<br/>publishes manuals and policies])
+    fa[Fernhollow Assist<br/>answers from company documents, with citations]
+    entra[Microsoft Entra ID<br/>identities and tokens]
+    foundry[Microsoft Foundry<br/>language and embedding models]
+
+    tech --> fa
+    desk --> fa
+    author -->|Markdown documents| fa
+    fa -->|tokens| entra
+    fa -->|chat + embeddings| foundry
+```
+
+## C4 level 2: containers (payg profile)
+
+```mermaid
+flowchart LR
+    subgraph rg[Resource group rg-env]
+        subgraph aca[Container Apps environment]
+            api[API + chat page<br/>Python, FastAPI<br/>user-assigned managed identity]
+        end
+        acr[(Container Registry<br/>Basic)]
+        search[(Azure AI Search<br/>index: fernhollow-docs<br/>keys off)]
+        foundry[Foundry resource + project<br/>deployments: chat, embedding<br/>keys off]
+        appi[Application Insights<br/>+ Log Analytics, 1 GB/day cap]
+        budget{{Budget alert}}
+    end
+    browser([Browser]) -->|HTTPS| api
+    api -->|Search Index Data Reader| search
+    api -->|Foundry User, OpenAI User| foundry
+    api -.->|traces, logs| appi
+    acr -->|AcrPull| api
+    hook[[postprovision hook<br/>runs on your machine]] -->|chunk, embed, upload| search
+    hook --> foundry
+```
+
+### Request flow
+
+1. The browser posts a question to `/api/chat`.
+2. The API embeds the question with the embedding deployment.
+3. It runs a **hybrid** query (keyword + vector, merged with Reciprocal Rank Fusion) on AI Search and takes the top 4 chunks.
+4. If nothing scores above `MIN_RETRIEVAL_SCORE`, it answers "I don't know" without calling the model.
+5. Otherwise it sends the system prompt, the numbered chunks and the question to the chat deployment.
+6. It returns the answer and only the citations the model actually used.
+
+### Ingestion flow
+
+`src/fernhollow/ingest.py` reads `data/docs/*.md`, splits each document on headings (then on paragraphs for long sections), embeds the chunks in batches and uploads them. In `payg` the postprovision hook runs it from your machine with your own identity. In `secure` the app runs it on startup, because Search is private. Making ingestion event-driven is challenge C04.4.
+
+## Profiles change the deployment, not the code
+
+| | free | payg | secure | full |
+|---|---|---|---|---|
+| Models | your machine (Ollama / Foundry Local) | Foundry, new or existing | Foundry, private endpoint | Foundry, new or existing; PTU optional |
+| Search | Free tier | Free tier, any tier, or existing | Basic, private endpoint | Basic with 2 replicas, or existing |
+| App | your machine | Container Apps, scales to zero | Container Apps in a VNet | Container Apps, always warm |
+| Public access to Search and Foundry | on | on | **off** | on |
+
+Any Azure profile can use existing model and search resources instead of new ones ([ADR 0008](adr/0008-bring-your-own-and-no-artificial-caps.md)).
+
+Details: [../profiles.md](../profiles.md).
+
+## Decisions
+
+| ADR | Decision |
+|---|---|
+| [0001](adr/0001-container-apps-for-the-api.md) | Host the API on Azure Container Apps |
+| [0002](adr/0002-ai-search-as-the-retrieval-store.md) | Use Azure AI Search with hybrid search as the retrieval store |
+| [0003](adr/0003-models-over-plain-rest.md) | Call models and Search over plain REST with Entra ID |
+| [0004](adr/0004-profiles-and-local-models.md) | One template with profiles; Ollama for the local path |
+| [0005](adr/0005-identity-only-no-keys.md) | Managed identity only, keys turned off |
+| [0006](adr/0006-plain-bicep-with-azd.md) | Plain Bicep modules deployed with azd |
+| [0007](adr/0007-ingestion-as-a-script-first.md) | Ingestion as a script first, event-driven later |
+| [0008](adr/0008-bring-your-own-and-no-artificial-caps.md) | Bring your own resources, and no artificial caps |
+
+## Reviews and models
+
+- [Well-Architected review](waf-review.md)
+- [Threat model](threat-model.md)
+- [HA/DR note](ha-dr.md)
+- [Cost model per profile](../costs.md)
+- [Evaluation results](../../eval/README.md)
