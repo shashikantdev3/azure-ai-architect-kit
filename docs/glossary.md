@@ -7,6 +7,7 @@ Every keyword in this kit, in plain English first. Add a term when you introduce
 | **A2A (Agent2Agent)** | An open protocol for AI agents built by different teams or vendors to talk to each other. Version 1.0, run under the Linux Foundation. | Module 08 |
 | **Agentic retrieval** | Azure AI Search lets a model split a question into smaller searches, run them in parallel and merge the results, with citations. | Module 05 |
 | **AI gateway** | A front door (usually Azure API Management) between apps and models that controls tokens, cost, routing and logging. | Module 12 |
+| **API_STACK** | In this kit, the planned azd setting that will pick which API is deployed: `python` (the default) or `dotnet`. Not wired yet. | `src/Dockerfile.api`, ADR 0009 |
 | **azd (Azure Developer CLI)** | A command-line tool that provisions infrastructure and deploys code with one command, `azd up`, and removes it with `azd down`. | Module 00 |
 | **Bicep** | Microsoft's language for describing Azure resources as code. It compiles to ARM templates. | `infra/` |
 | **BM25** | The classic keyword scoring formula: matching words count, rare words count more, and very long chunks are slightly penalised. Azure AI Search uses it for full-text search. | Module 03 |
@@ -41,9 +42,11 @@ Every keyword in this kit, in plain English first. Add a term when you introduce
 | **JSON schema** | A description of the fields, types and required parts of a JSON document. Structured outputs use it as the form the model must fill in. | Module 02 |
 | **Knowledge base (Foundry IQ)** | The Azure AI Search object that runs agentic retrieval over one or more knowledge sources, such as an index. | Module 05 |
 | **Level (challenge)** | In this kit, which kind of judgment a challenge proves: Architect, Senior or Principal. | [role-levels.md](role-levels.md) |
+| **LTS (long-term support)** | A .NET release supported for three years. .NET 10 is the current LTS (support ends 14 November 2028); the releases in between are STS, with shorter support. | `src/dotnet` |
 | **Managed identity** | An identity Azure gives to a resource (like our Container App) so it can sign in to other services without any password or key. | ADR 0005 |
 | **MCP (Model Context Protocol)** | An open standard for giving AI agents tools and data through a common interface. Latest spec 2026-07-28. | Module 08 |
 | **Microsoft Agent Framework** | Microsoft's open-source framework for building agents and multi-agent workflows; the successor to Semantic Kernel and AutoGen. | Modules 06 and 07 |
+| **Microsoft.Extensions.AI** | .NET libraries with one interface for chat (`IChatClient`) and one for embeddings (`IEmbeddingGenerator`), so the code does not depend on which model provider is behind them. | `src/dotnet` |
 | **Model retirement** | The date after which a model version stops working. Before that it is "deprecated": subscriptions that never used it cannot deploy it. | Module 01 |
 | **MRR (mean reciprocal rank)** | How high the first correct result is ranked, averaged over questions. 1.0 means always first. | `eval/` |
 | **nDCG** | A score from 0 to 1 for whether the relevant results are near the top of the list, not just somewhere in it. | Module 05 |
@@ -66,6 +69,7 @@ Every keyword in this kit, in plain English first. Add a term when you introduce
 | **Reranker score** | The semantic ranker's score from 0 (irrelevant) to 4 (answers the question completely). | Module 05 |
 | **RRF (Reciprocal Rank Fusion)** | A simple way to merge two ranked lists: items ranked high in either list rise to the top. Used in hybrid search. | Module 04 |
 | **Security trimming** | Filtering search results so each user only sees documents they are allowed to see. | Challenge C04.7 |
+| **Semantic Kernel** | Microsoft's earlier open-source library for AI apps and agents. Microsoft Agent Framework is its successor; this kit does not use it. | ADR 0010 |
 | **Semantic ranker** | An Azure AI Search feature that re-orders the top results using a language model, for better relevance. | Module 05 |
 | **Soft delete / purge** | Some Azure resources are kept for a while after deletion (soft delete). Purge deletes them for good. | Module 00 |
 | **Structured outputs** | A model feature that makes the reply follow your JSON schema exactly (strict mode), so code can rely on its shape. | Module 02 |

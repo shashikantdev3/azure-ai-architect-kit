@@ -56,6 +56,8 @@ Use whatever you have: no Azure at all, a free account, your own subscription, o
 | **Secure** (`secure`) | As payg | about 100 to 200 USD a month while it exists | All, including private networking in 11 |
 | **Full** (`full`, bigger budgets) | As payg | roughly 200 USD a month or more | All, with production-sized defaults and PTU |
 
+**Prefer C#?** The same app runs on .NET 10 in `src/dotnet`, locally with no Azure account (stub) and in CI ([how to run it](src/dotnet/README.md)). Deploying it with azd comes after the live Python deploy check; today `azd up` deploys the Python API. The module starters are Python for now; C# starters are next.
+
 The full table per module, and how to point the kit at existing resources: [docs/choose-your-setup.md](docs/choose-your-setup.md). Every size, cap and budget is a setting: [docs/profiles.md](docs/profiles.md). Costs: [docs/costs.md](docs/costs.md).
 
 ## Quick start
@@ -136,6 +138,8 @@ azure.yaml            azd entry point: services and hooks
 infra/                Bicep: main.bicep + modules, one template for all profiles
 src/fernhollow/       RAG library: config, models, chunking, retrieval, rag, ingest, evaluation
 src/api/              FastAPI app, chat page, Dockerfile
+src/dotnet/           the same library and API in C# (.NET 10), xUnit tests, Dockerfile
+src/Dockerfile.api    Python or .NET image by API_STACK (prepared, not wired into azd yet)
 data/docs/            synthetic Fernhollow documents
 eval/                 golden question set and results
 modules/              the course: one folder per module

@@ -121,3 +121,48 @@ jobs:
           grep -q "15 m/s" answer.json
       - name: docker compose file is valid
         run: docker compose config --quiet
+
+  dotnet:
+    name: .NET build, tests, eval and container
+    runs-on: ubuntu-latest
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+      DOTNET_NOLOGO: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: src/dotnet/global.json
+      - name: Build (warnings are errors)
+        run: dotnet build src/dotnet/Fernhollow.slnx -c Release
+      - name: Unit tests and golden-set parity with the Python stub
+        working-directory: src/dotnet
+        run: dotnet test --solution Fernhollow.slnx -c Release --no-build
+      - name: Evaluation gate (stub model, no network)
+        env:
+          LLM_PROVIDER: stub
+          SEARCH_PROVIDER: memory
+          MIN_RETRIEVAL_SCORE: "0.2"
+          DEPLOYMENT_PROFILE: stub
+        run: >-
+          dotnet run --project src/dotnet/Fernhollow.Eval -c Release --no-build --
+          --out eval-dotnet-stub.json --min-hit-rate 0.9
+      - name: Build the .NET API image
+        run: docker build -f src/dotnet/Dockerfile -t fernhollow-api-dotnet:ci .
+      - name: Smoke test the image (stub model)
+        run: |
+          docker run -d --name api -p 8000:8000 \
+            -e LLM_PROVIDER=stub -e SEARCH_PROVIDER=memory -e MIN_RETRIEVAL_SCORE=0.2 \
+            fernhollow-api-dotnet:ci
+          for i in $(seq 1 30); do curl -fs localhost:8000/health && break; sleep 1; done
+          curl -fs -X POST localhost:8000/api/chat -H 'Content-Type: application/json' \
+            -d '{"question":"What is the wind speed limit for climbing the tower?"}' | tee answer.json
+          grep -q "15 m/s" answer.json
+      - name: src/Dockerfile.api (prepared for the API_STACK switch, not wired yet) builds both ways
+        run: |
+          docker build -f src/Dockerfile.api --build-arg API_STACK=python -t azd-api:python .
+          docker build -f src/Dockerfile.api --build-arg API_STACK=dotnet -t azd-api:dotnet .
+      - name: src/Dockerfile.api also builds with the classic (non-BuildKit) builder
+        env:
+          DOCKER_BUILDKIT: "0"
+        run: docker build -f src/Dockerfile.api -t azd-api:classic .

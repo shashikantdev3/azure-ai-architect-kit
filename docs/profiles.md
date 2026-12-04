@@ -50,6 +50,12 @@ Leave these empty to create new resources. Details and the roles you need: [choo
 | `AZURE_AI_EMBEDDING_DEPLOYMENT_TYPE` | `GlobalStandard` | `GlobalStandard`, `DataZoneStandard` or `Standard` |
 | `AZURE_AI_EMBEDDING_CAPACITY` | `30` | Thousands of tokens per minute |
 
+### API
+
+| Name | Default | What it does |
+|---|---|---|
+| `API_STACK` | `python` | **Not wired yet; setting it does nothing today.** Planned: which API `azd deploy` builds and runs, `python` (`src/api`) or `dotnet` (`src/dotnet`), on the same Container App, port and settings. It lands after the live Python deploy check passes ([ADR 0009](architecture/adr/0009-dotnet-twin-of-the-reference-app.md)). |
+
 ### Sizes and caps
 
 The small defaults in `free` and `payg` are there to keep a forgotten environment cheap. They are not limits. Raise or remove any of them; the `full` profile changes the defaults for you.

@@ -63,6 +63,8 @@ nav:
           - 0006 Bicep with azd: architecture/adr/0006-plain-bicep-with-azd.md
           - 0007 Ingestion: architecture/adr/0007-ingestion-as-a-script-first.md
           - 0008 Bring your own: architecture/adr/0008-bring-your-own-and-no-artificial-caps.md
+          - 0009 .NET twin: architecture/adr/0009-dotnet-twin-of-the-reference-app.md
+          - 0010 .NET agents: architecture/adr/0010-agents-in-dotnet-with-agent-framework.md
   - Learn:
       - Role levels: role-levels.md
       - Capstone: capstone.md

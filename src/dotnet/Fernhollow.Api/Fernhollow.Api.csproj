@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <!-- ASP.NET Core minimal API with the same endpoints and responses as src/api. -->
+  <ItemGroup>
+    <ProjectReference Include="..\Fernhollow.Core\Fernhollow.Core.csproj" />
+    <PackageReference Include="Azure.Monitor.OpenTelemetry.AspNetCore" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The chat page is shared with the Python API: one copy, in src/api/app/static. -->
+    <Content Include="..\..\api\app\static\**\*" LinkBase="static" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

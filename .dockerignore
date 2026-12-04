@@ -6,3 +6,6 @@
 .env
 site
 eval/results
+**/bin
+**/obj
+**/TestResults
