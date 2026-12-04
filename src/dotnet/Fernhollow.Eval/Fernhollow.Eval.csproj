@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Runs the golden set, like python -m fernhollow.evaluation. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Fernhollow.Core\Fernhollow.Core.csproj" />
+  </ItemGroup>
+</Project>

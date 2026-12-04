@@ -34,6 +34,18 @@ python scripts/check.py
 
 `check.py` runs what CI runs, except the Bicep build and the container build (CI always runs those). If you changed Bicep and have the Bicep CLI or azd installed, also run `bicep build infra/main.bicep`.
 
+### The .NET side
+
+If you change `src/dotnet`, install the .NET 10 SDK (`winget install Microsoft.DotNet.SDK.10` on Windows) and run:
+
+```bash
+cd src/dotnet
+dotnet build Fernhollow.slnx
+dotnet test --solution Fernhollow.slnx
+```
+
+`check.py` runs these too when `dotnet` is installed. The tests include a parity test: the .NET stub must give the same answers as the Python stub in `eval/results/stub.json`. If you change the Python app's behaviour, regenerate that file and port the change to `src/dotnet`, or say in the PR that the port is left for a follow-up. How to run the .NET app: [src/dotnet/README.md](src/dotnet/README.md).
+
 ## What a good pull request has
 
 - **One thing.** One challenge, one fix or one doc change.

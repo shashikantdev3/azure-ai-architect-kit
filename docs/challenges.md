@@ -60,5 +60,5 @@ These become full challenges when their module is published. You are welcome to 
 | 15 | Write an ADR for "AKS vs Container Apps at 50 services" and a cost model for 50,000 users | Local |
 | 15 | Enterprise AI platform (Principal): AI landing zone policy, per-team gateway limits, chargeback report, executive strategy paper. Outline in [module 15](https://github.com/shashikantdev3/azure-ai-architect-kit/blob/main/modules/15-architecture-practice/README.md) | Local |
 | 16 | Call the MCP server from a Copilot Studio agent | Needs licence |
-| any | C# port of the RAG library | Local |
+| any | Port a Python feature to the .NET twin in `src/dotnet` (for example the C05.2 retrieval metrics), with a parity test | Local |
 | any | Terraform port of `infra/` | Local |

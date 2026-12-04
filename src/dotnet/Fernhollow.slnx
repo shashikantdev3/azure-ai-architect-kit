@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="Fernhollow.Api/Fernhollow.Api.csproj" />
+  <Project Path="Fernhollow.Core/Fernhollow.Core.csproj" />
+  <Project Path="Fernhollow.Eval/Fernhollow.Eval.csproj" />
+  <Project Path="Fernhollow.Tests/Fernhollow.Tests.csproj" />
+</Solution>

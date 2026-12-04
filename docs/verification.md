@@ -6,7 +6,7 @@ Rule: nothing is marked **Proven** without a run log (a CI run, a deploy-test ru
 
 | Check | How | Result |
 |---|---|---|
-| Unit tests | `pytest` | 33 passed; starter solutions 01: 9, 02: 11, 03: 10, 04: 8, 05: 7 passed |
+| Unit tests | `pytest` | 36 passed (3 of them for `src/Dockerfile.api`); starter solutions 01: 9, 02: 11, 03: 10, 04: 8, 05: 7 passed |
 | Lint and format | `ruff check .` and `ruff format --check .` | clean |
 | Evaluation harness, stub model | `python -m fernhollow.evaluation` with `LLM_PROVIDER=stub` | hit rate 0.958, MRR 0.938, refusal 0.667 (see [eval/README.md](../eval/README.md)) |
 | Cost labels, relative links, no keys | `scripts/check_*.py` | pass |
@@ -17,6 +17,11 @@ Rule: nothing is marked **Proven** without a run log (a CI run, a deploy-test ru
 | Module 03 and 05 scripts, stub mode | `try_search.py` (similar, search, compare), `analyse_results.py` (analyse, compare), the Task 05.3 threshold sweep and a Task 05.4 custom golden file | run, output as the tasks describe (stub compare: vector hit rate 0.958, keyword 1.000, hybrid 1.000) |
 
 The laptop has no az, azd or Docker, so these were **not** run locally: container build, docker compose, any Azure step. Compiling Bicep does not prove it deploys: only section 3 proves that.
+
+| .NET build and tests (2026-12-04, .NET SDK 10.0.404) | `dotnet build src/dotnet/Fernhollow.slnx -c Release`, then `dotnet test` in `src/dotnet` | build clean with warnings as errors; 27 tests passed, including the golden-set parity test: every stub answer, retrieved document list and summary metric matches `eval/results/stub.json` |
+| .NET eval gate, stub (2026-12-04) | `Fernhollow.Eval` with the stub variables and `--min-hit-rate 0.9` | hit rate 0.958, MRR 0.938, keyword coverage 0.812, refusal 0.667: the same as Python |
+| .NET API runs in stub mode (2026-12-04) | `dotnet run --project src/dotnet/Fernhollow.Api`, then `/health`, `/`, `/api/chat` (answer has "15 m/s" and a citation), and an empty question gives 422 | pass |
+| `src/Dockerfile.api` agrees with the real Dockerfiles (2026-12-04) | `tests/test_api_stack.py`: its stages match `src/api/Dockerfile` and `src/dotnet/Dockerfile`. Not wired into `azure.yaml` yet | pass. No Docker on the laptop, so no image was built locally |
 
 ## 2. Proven by CI on GitHub
 
@@ -30,6 +35,7 @@ First push (commit `cf4315b`): python, docs, security and container jobs passed.
 | Markdown lint, links, cost labels, no keys, docs build | `ci.yml` / docs | `cf4315b` |
 | Secret scan | `ci.yml` / security | `cf4315b` |
 | Container builds and answers in stub mode; compose file valid | `ci.yml` / container | `cf4315b` |
+| .NET build, tests, stub eval gate, .NET image answers in stub mode, `src/Dockerfile.api` builds for both `API_STACK` values and with the classic builder | `ci.yml` / dotnet | _pending_ |
 | External links | `links.yml` / lychee | _pending_ |
 | Docs site published | `docs.yml` / deploy | _pending_ (needs Pages turned on) |
 
@@ -46,6 +52,12 @@ Nothing yet. Every row below needs a real test.
 | AI Search Free accepts `disableLocalAuth: true` and RBAC data-plane access | payg, free | Not yet proven |
 | postprovision builds the index (with retries for role delay) | payg | Not yet proven |
 | Remote image build in ACR with context `../..` and `docker.path: ./Dockerfile` | payg | Not yet proven |
+| After Sunday (switch not wired yet): ACR remote build of `src/Dockerfile.api`, and azd substituting `${API_STACK=python}` in `docker.buildArgs` (Learn does not document substitution in `buildArgs`) | payg | Not yet wired |
+| After Sunday (switch not wired yet): with `API_STACK=dotnet`, `azd deploy` builds the .NET image in ACR, and the app answers with citations at the public URL | payg | Not yet wired |
+| .NET API signs in with managed identity: the `OpenAI` package with `BearerTokenPolicy` on `/openai/v1`, and `Azure.Search.Documents` with `DefaultAzureCredential` | payg | Not yet proven |
+| .NET API reads an index built by the Python postprovision hook (same field names) | payg | Not yet proven |
+| .NET API telemetry reaches Application Insights | payg | Not yet proven |
+| .NET API with Ollama and Qdrant (`local` settings) | local | Not yet proven |
 | The app answers with citations at the public URL | payg | Not yet proven |
 | Telemetry reaches Application Insights | payg | Not yet proven |
 | Budget is created with Owner contact role and no email | payg | Not yet proven |
@@ -152,3 +164,4 @@ These are the places most likely to fail, based on what could not be checked off
 3. **Search Free with local auth off**: if Free rejects `disableLocalAuth`, use Basic for the test and record it.
 4. **Token scope**: if Foundry returns 401, try `AZURE_AI_TOKEN_SCOPE=https://cognitiveservices.azure.com/.default` as an app setting and record which works.
 5. **Role propagation**: the postprovision hook retries for 3 minutes. If it still fails, run `azd hooks run postprovision` after 5 minutes.
+6. **No .NET deploy on Sunday**: `azure.yaml` is unchanged and deploys only the Python API. Wiring `API_STACK` into `azure.yaml` is the first item after Sunday, once the Python deploy passes (ADR 0009, step 2).

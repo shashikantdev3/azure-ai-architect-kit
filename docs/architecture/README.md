@@ -85,6 +85,8 @@ Details: [../profiles.md](../profiles.md).
 | [0006](adr/0006-plain-bicep-with-azd.md) | Plain Bicep modules deployed with azd |
 | [0007](adr/0007-ingestion-as-a-script-first.md) | Ingestion as a script first, event-driven later |
 | [0008](adr/0008-bring-your-own-and-no-artificial-caps.md) | Bring your own resources, and no artificial caps |
+| [0009](adr/0009-dotnet-twin-of-the-reference-app.md) | A .NET twin of the reference app, to be chosen with one setting (`API_STACK`, not wired yet) |
+| [0010](adr/0010-agents-in-dotnet-with-agent-framework.md) | Build .NET agents with Microsoft Agent Framework, not Semantic Kernel |
 
 ## Reviews and models
 

@@ -23,6 +23,8 @@ The golden set and results for Fernhollow Assist. Code: `src/fernhollow/evaluati
 
 These are cheap and deterministic. Model-graded metrics (groundedness, relevance) come in module 09.
 
+The .NET twin runs the same golden set with `src/dotnet/Fernhollow.Eval` and writes the same JSON. Its tests check that the .NET stub gives the same answers as [results/stub.json](results/stub.json), so regenerate that file when the Python app or the golden set changes ([src/dotnet/README.md](../src/dotnet/README.md)).
+
 ## Results
 
 | Date | Profile | Model | hit_rate | mrr | keyword_coverage | citation_rate | refusal_accuracy | File |

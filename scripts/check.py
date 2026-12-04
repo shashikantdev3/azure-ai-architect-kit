@@ -3,7 +3,8 @@
   python scripts/check.py           # everything that needs only Python
   python scripts/check.py --quick   # skip the docs build
 
-Bicep build and the docker build need tools you may not have; CI always runs them.
+Bicep build, the .NET build and the docker build need tools you may not have; CI always
+runs them. If the .NET 10 SDK is installed, the .NET build and tests run here too.
 """
 
 from __future__ import annotations
@@ -26,9 +27,9 @@ STUB_ENV = {
 }
 
 
-def step(name: str, cmd: list[str], env: dict[str, str] | None = None) -> bool:
+def step(name: str, cmd: list[str], env: dict[str, str] | None = None, cwd: Path = ROOT) -> bool:
     print(f"\n--> {name}: {' '.join(cmd)}")
-    result = subprocess.run(cmd, cwd=ROOT, env={**os.environ, **(env or {})}, check=False)
+    result = subprocess.run(cmd, cwd=cwd, env={**os.environ, **(env or {})}, check=False)
     print(f"    {'PASS' if result.returncode == 0 else 'FAIL'}")
     return result.returncode == 0
 
@@ -64,6 +65,18 @@ def main() -> int:
     )
     if not args.quick:
         results.append(step("docs build", [PY, "-m", "mkdocs", "build", "--strict", "-q"]))
+    if shutil.which("dotnet"):
+        solution = "src/dotnet/Fernhollow.slnx"
+        results.append(step(".NET build", ["dotnet", "build", solution, "-c", "Release"]))
+        results.append(
+            step(
+                ".NET tests",
+                ["dotnet", "test", "--solution", "Fernhollow.slnx", "-c", "Release", "--no-build"],
+                cwd=ROOT / "src" / "dotnet",
+            )
+        )
+    else:
+        print("\n--> .NET build and tests: skipped (dotnet not installed; CI runs them)")
     if shutil.which("bicep"):
         results.append(step("bicep build", ["bicep", "build", "infra/main.bicep", "--stdout"]))
     else:

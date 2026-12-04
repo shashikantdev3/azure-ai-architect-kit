@@ -16,6 +16,7 @@ Settings, Branches (or Rules, Rulesets), add a rule for `main`:
   - `Docs, links, cost labels, no keys`
   - `Secret scan`
   - `Container builds`
+  - `.NET build, tests, eval and container` (new with the .NET twin. Add it to the ruleset by hand after its first green run; nothing changes the ruleset automatically.)
 - Require branches to be up to date before merging.
 - Require conversation resolution before merging.
 - Require linear history.

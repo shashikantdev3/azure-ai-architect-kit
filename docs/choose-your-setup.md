@@ -18,6 +18,7 @@ Notes:
 
 - Credit-based subscriptions (free trial, Visual Studio credit) may have little or no model quota. Check quota in the Foundry portal first, or use path 5 with a shared endpoint.
 - Paths can be mixed. For example: your own Azure OpenAI deployment for models (path 5) with a local Qdrant index (path 2). Set `LLM_PROVIDER=azure` and `SEARCH_PROVIDER=qdrant` in `.env`.
+- **C# instead of Python:** path 1 also works with the .NET 10 SDK and no Python (`src/dotnet/README.md` in the repo). Deploying the .NET API with azd is not wired yet: `azd up` deploys the Python API on every path. The switch lands after the live Python deploy check passes; until then .NET runs locally and in CI. The module tasks and starters are Python for now; C# starters are next.
 - Nothing is capped for the sake of it. The small defaults in `free` and `payg` (model capacity, replicas, log cap, budget) are safety defaults; every one is a setting. See [profiles.md](profiles.md#sizes-and-caps).
 
 ## Which modules each path supports
