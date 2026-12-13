@@ -1,6 +1,6 @@
 # Verification: what is proven, and what is not
 
-Rule: nothing is marked **Proven** without a run log (a CI run, a deploy-test run, or a dated note with output). Everything else is **Not yet proven**. Last updated: 2026-12-03.
+Rule: nothing is marked **Proven** without a run log (a CI run, a deploy-test run, or a dated note with output). Everything else is **Not yet proven**. Last updated: 2026-12-13 (section 2, from the CI runs).
 
 ## 1. Proven locally (2026-12-03, on the maintainer's laptop, Windows 11, Python 3.12.10)
 
@@ -15,29 +15,30 @@ Rule: nothing is marked **Proven** without a run log (a CI run, a deploy-test ru
 | Bicep compiles and lints | Bicep CLI 0.49.2: `bicep build infra/main.bicep` and `bicep lint` on main and every module | pass, no warnings (2026-12-03, after fixing the error the first CI run found) |
 | `azure.yaml` against the azd schema | `check-jsonschema` with the azd v1.0 schema | pass |
 | Module 03 and 05 scripts, stub mode | `try_search.py` (similar, search, compare), `analyse_results.py` (analyse, compare), the Task 05.3 threshold sweep and a Task 05.4 custom golden file | run, output as the tasks describe (stub compare: vector hit rate 0.958, keyword 1.000, hybrid 1.000) |
-
-The laptop has no az, azd or Docker, so these were **not** run locally: container build, docker compose, any Azure step. Compiling Bicep does not prove it deploys: only section 3 proves that.
-
 | .NET build and tests (2026-12-04, .NET SDK 10.0.404) | `dotnet build src/dotnet/Fernhollow.slnx -c Release`, then `dotnet test` in `src/dotnet` | build clean with warnings as errors; 27 tests passed, including the golden-set parity test: every stub answer, retrieved document list and summary metric matches `eval/results/stub.json` |
 | .NET eval gate, stub (2026-12-04) | `Fernhollow.Eval` with the stub variables and `--min-hit-rate 0.9` | hit rate 0.958, MRR 0.938, keyword coverage 0.812, refusal 0.667: the same as Python |
 | .NET API runs in stub mode (2026-12-04) | `dotnet run --project src/dotnet/Fernhollow.Api`, then `/health`, `/`, `/api/chat` (answer has "15 m/s" and a citation), and an empty question gives 422 | pass |
 | `src/Dockerfile.api` agrees with the real Dockerfiles (2026-12-04) | `tests/test_api_stack.py`: its stages match `src/api/Dockerfile` and `src/dotnet/Dockerfile`. Not wired into `azure.yaml` yet | pass. No Docker on the laptop, so no image was built locally |
 
+The laptop has no az, azd or Docker, so these were **not** run locally: container build, docker compose, any Azure step. Compiling Bicep does not prove it deploys: only section 3 proves that.
+
 ## 2. Proven by CI on GitHub
 
-First push (commit `cf4315b`): python, docs, security and container jobs passed. The infra job failed on a Bicep type error (search tier) and the weekly links job failed on placeholder, localhost and not-yet-live URLs; both are fixed in the next commit. The docs site deploy fails until GitHub Pages is turned on (Settings > Pages > Source: GitHub Actions).
+All checks are green on `main` as of commit `076d3bb` (2026-12-04 UTC): [CI](https://github.com/shashikantdev3/azure-ai-architect-kit/actions/runs/47405953267), [external links](https://github.com/shashikantdev3/azure-ai-architect-kit/actions/runs/47881389075) (weekly run, 2026-12-07) and [docs site](https://github.com/shashikantdev3/azure-ai-architect-kit/actions/runs/47405953643). Dates below are UTC.
 
-| Check | Workflow job | First green run |
-|---|---|---|
-| Lint, tests, stub eval gate | `ci.yml` / python | `cf4315b` |
-| `bicep build` and `bicep lint` | `ci.yml` / infra | _pending_ |
-| `azure.yaml` against the azd schema | `ci.yml` / infra | _pending_ |
-| Markdown lint, links, cost labels, no keys, docs build | `ci.yml` / docs | `cf4315b` |
-| Secret scan | `ci.yml` / security | `cf4315b` |
-| Container builds and answers in stub mode; compose file valid | `ci.yml` / container | `cf4315b` |
-| .NET build, tests, stub eval gate, .NET image answers in stub mode, `src/Dockerfile.api` builds for both `API_STACK` values and with the classic builder | `ci.yml` / dotnet | _pending_ |
-| External links | `links.yml` / lychee | _pending_ |
-| Docs site published | `docs.yml` / deploy | _pending_ (needs Pages turned on) |
+| Check | Workflow job | First green | Date | Evidence |
+|---|---|---|---|---|
+| Lint, tests, stub eval gate | `ci.yml` / python | `cf4315b` | 2026-12-03 | [run](https://github.com/shashikantdev3/azure-ai-architect-kit/actions/runs/47031210444) |
+| `bicep build` and `bicep lint` | `ci.yml` / infra | `8ad1af7` | 2026-12-03 | [run](https://github.com/shashikantdev3/azure-ai-architect-kit/actions/runs/47032878256) |
+| `azure.yaml` against the azd schema | `ci.yml` / infra | `8ad1af7` | 2026-12-03 | [run](https://github.com/shashikantdev3/azure-ai-architect-kit/actions/runs/47032878256) |
+| Markdown lint, links, cost labels, no keys, docs build | `ci.yml` / docs | `cf4315b` | 2026-12-03 | [run](https://github.com/shashikantdev3/azure-ai-architect-kit/actions/runs/47031210444) |
+| Secret scan | `ci.yml` / security | `cf4315b` | 2026-12-03 | [run](https://github.com/shashikantdev3/azure-ai-architect-kit/actions/runs/47031210444) |
+| Container builds and answers in stub mode; compose file valid | `ci.yml` / container | `cf4315b` | 2026-12-03 | [run](https://github.com/shashikantdev3/azure-ai-architect-kit/actions/runs/47031210444) |
+| .NET build, tests, stub eval gate, .NET image answers in stub mode, `src/Dockerfile.api` builds for both `API_STACK` values and with the classic builder | `ci.yml` / dotnet | `f2082f3` (pull request 14) | 2026-12-04 | [run](https://github.com/shashikantdev3/azure-ai-architect-kit/actions/runs/47405166279) |
+| External links | `links.yml` / lychee | `8ad1af7` | 2026-12-03 | [run](https://github.com/shashikantdev3/azure-ai-architect-kit/actions/runs/47032878304) |
+| Docs site published | `docs.yml` / deploy | `8ad1af7` | 2026-12-03 | [run](https://github.com/shashikantdev3/azure-ai-architect-kit/actions/runs/47033370839) |
+
+The first push (`cf4315b`) shows as failed overall: its infra job stopped on a Bicep type error (search tier), and the links and docs site workflows failed too. The next commit fixed the Bicep error and the links, and the docs site was published once GitHub Pages was turned on.
 
 ## 3. Proven by a real Azure deployment
 
@@ -96,6 +97,8 @@ Do these in order. Copy each result (pass or fail, plus the key output) into sec
 3. From the repo root: `python scripts/check.py` passes. It runs the Bicep build only if the Bicep CLI is on PATH (azd keeps its own copy off PATH), so CI is the main Bicep check.
 
 ### B. Push and get CI green (15 minutes)
+
+Done for `076d3bb`: see section 2. Repeat only if you push changes first.
 
 1. Commit and push (commands are in the hand-over message).
 2. GitHub, Actions tab: the **CI** workflow must be green. Fix anything red before deploying.
