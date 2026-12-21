@@ -36,6 +36,23 @@ public class ChunkingTests
         Assert.Equal(9, docs.Count);
         Assert.Equal(47, docs.Sum(d => Chunking.ChunkDocument(d).Count));
     }
+
+    [Fact]
+    public void Chunk_size_and_overlap_are_applied()
+    {
+        var document = new Document(
+            "test",
+            "Test",
+            "test.md",
+            "# Limits\n" + string.Join("\n\n", Enumerable.Range(1, 6).Select(i =>
+                new string((char)('a' + i), 50))));
+
+        var chunks = Chunking.ChunkDocument(document, maxChars: 120, overlap: 10);
+
+        Assert.True(chunks.Count > 1);
+        Assert.All(chunks, chunk =>
+            Assert.True(chunk.Text.Length <= 120 + 30));
+    }
 }
 
 public class StubTests
@@ -128,5 +145,51 @@ public class EvaluationTests
         Assert.True(Evaluation.IsRefusal(Text.NoAnswer));
         Assert.True(Evaluation.IsRefusal("I don't know."));
         Assert.False(Evaluation.IsRefusal("Lock the rotor [1]."));
+    }
+}
+public class SettingsTests
+{
+    [Fact]
+    public void Chunk_settings_load_from_environment()
+    {
+        var settings = Settings.FromEnvironment(name => name switch
+        {
+            "LLM_PROVIDER" => "stub",
+            "SEARCH_PROVIDER" => "memory",
+            "CHUNK_MAX_CHARS" => "800",
+            "CHUNK_OVERLAP" => "100",
+            _ => null,
+        });
+
+        Assert.Equal(800, settings.ChunkMaxChars);
+        Assert.Equal(100, settings.ChunkOverlap);
+    }
+
+    [Fact]
+    public void Negative_overlap_is_rejected()
+    {
+        Assert.Throws<ArgumentException>(() =>
+            Settings.FromEnvironment(name => name switch
+            {
+                "LLM_PROVIDER" => "stub",
+                "SEARCH_PROVIDER" => "memory",
+                "CHUNK_MAX_CHARS" => "1200",
+                "CHUNK_OVERLAP" => "-1",
+                _ => null,
+            }));
+    }
+
+    [Fact]
+    public void Overlap_must_be_smaller_than_maximum()
+    {
+        Assert.Throws<ArgumentException>(() =>
+            Settings.FromEnvironment(name => name switch
+            {
+                "LLM_PROVIDER" => "stub",
+                "SEARCH_PROVIDER" => "memory",
+                "CHUNK_MAX_CHARS" => "500",
+                "CHUNK_OVERLAP" => "500",
+                _ => null,
+            }));
     }
 }

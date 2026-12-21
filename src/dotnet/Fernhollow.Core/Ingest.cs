@@ -12,11 +12,13 @@ public static class Ingestion
         IEmbeddingGenerator<string, Embedding<float>> embedder,
         IRetriever retriever,
         int dimensions,
+        int chunkMaxChars = 1200,
+        int chunkOverlap = 150,
         int batchSize = 16,
         CancellationToken ct = default)
     {
         var documents = Chunking.LoadFolder(source);
-        var chunks = documents.SelectMany(d => Chunking.ChunkDocument(d)).ToList();
+        var chunks = documents.SelectMany(d => Chunking.ChunkDocument(d, chunkMaxChars, chunkOverlap)).ToList();
         await retriever.EnsureIndexAsync(dimensions, ct);
         for (var start = 0; start < chunks.Count; start += batchSize)
         {
