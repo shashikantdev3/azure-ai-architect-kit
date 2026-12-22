@@ -49,23 +49,7 @@ async function ask(question) {
       return;
     }
     const div = addMessage("bot", data.answer);
-    if (Array.isArray(data.steps) && data.steps.length) {
-      const steps = document.createElement("ol");
-      steps.className = "steps";
-      for (const step of data.steps) {
-        const li = document.createElement("li");
-        li.textContent = step;
-        steps.appendChild(li);
-      }
-      div.appendChild(steps);
-    }
-    if (Array.isArray(data.safety_warnings) && data.safety_warnings.length) {
-      const warning = document.createElement("div");
-      warning.className = "safety-warning";
-      warning.textContent = `Safety: ${data.safety_warnings.join(" ")}`;
-      div.appendChild(warning);
-    }
-    addCitations(div, data.citations, `${data.model} - ${data.latency_ms} ms${data.parsed === undefined ? "" : ` - parsed ${data.parsed}`}`);
+    addCitations(div, data.citations, `${data.model} - ${data.latency_ms} ms`);
   } catch (err) {
     waiting.remove();
     addMessage("bot error", "Could not reach the API. Is it running?");
