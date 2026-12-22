@@ -43,6 +43,7 @@ def configure_telemetry() -> None:
 
 class ChatRequest(BaseModel):
     question: str = Field(..., min_length=1, max_length=4000)
+    doc_id: str | None = Field(default=None, min_length=1, max_length=200)
 
 
 class CitationOut(BaseModel):
@@ -93,7 +94,7 @@ def create_app(settings: Settings | None = None, service: RagService | None = No
     def chat(request: ChatRequest) -> ChatResponse:
         svc: RagService = app.state.service
         try:
-            answer = svc.answer(request.question)
+            answer = svc.answer(request.question, doc_id=request.doc_id)
         except QuestionError as err:
             raise HTTPException(status_code=400, detail=str(err)) from err
         except ModelError as err:

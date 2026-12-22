@@ -7,7 +7,7 @@ import pytest
 
 from fernhollow.chunking import Chunk
 from fernhollow.models import ModelError, OpenAICompatibleClient
-from fernhollow.retrieval import AzureSearchRetriever, QdrantRetriever
+from fernhollow.retrieval import AzureSearchRetriever, InMemoryRetriever, QdrantRetriever
 
 
 def _client(handler) -> httpx.Client:
@@ -121,6 +121,67 @@ def test_qdrant_upsert_uses_stable_uuids():
     retriever.upsert([chunk], [[0.1]])
     retriever.upsert([chunk], [[0.1]])
     assert bodies[0]["points"][0]["id"] == bodies[1]["points"][0]["id"]
+
+
+def test_memory_filter_applies_before_top_k():
+    retriever = InMemoryRetriever()
+    chunks = [
+        Chunk("a-0", "a", "A", "a.md", "", "a"),
+        Chunk("b-0", "b", "B", "b.md", "", "b"),
+    ]
+    retriever.upsert(chunks, [[1.0, 0.0], [0.0, 1.0]])
+    assert [h.chunk.doc_id for h in retriever.search("q", [1.0, 0.0], 1)] == ["a"]
+    assert [h.chunk.doc_id for h in retriever.search("q", [1.0, 0.0], 1, doc_id="b")] == ["b"]
+    assert retriever.search("q", [1.0, 0.0], 1, doc_id="missing") == []
+
+
+def test_qdrant_filter_is_sent_to_server():
+    chunks = [
+        Chunk("a-0", "a", "A", "a.md", "", "a"),
+        Chunk("b-0", "b", "B", "b.md", "", "b"),
+    ]
+
+    def handler(request):
+        body = json.loads(request.content)
+        assert body["filter"] == {"must": [{"key": "doc_id", "match": {"value": "b"}}]}
+        return httpx.Response(
+            200,
+            json={
+                "result": [
+                    {"payload": vars(chunk), "score": 1.0}
+                    for chunk in chunks
+                    if chunk.doc_id == body["filter"]["must"][0]["match"]["value"]
+                ]
+            },
+        )
+
+    retriever = QdrantRetriever("http://q", "idx", http=_client(handler))
+    assert [h.chunk.doc_id for h in retriever.search("q", [1.0], 1, doc_id="b")] == ["b"]
+
+
+@pytest.mark.parametrize("mode", ["hybrid", "vector", "keyword"])
+def test_azure_search_filter_escapes_values_and_prefilters_vectors(mode):
+    requested_id = "b' or doc_id eq 'a"
+
+    def handler(request):
+        body = json.loads(request.content)
+        assert body["filter"] == "doc_id eq 'b'' or doc_id eq ''a'"
+        if mode == "keyword":
+            assert "vectorFilterMode" not in body
+        else:
+            assert body["vectorFilterMode"] == "preFilter"
+        return httpx.Response(
+            200,
+            json={"value": [{"id": "b-0", "doc_id": requested_id, "@search.score": 1.0}]},
+        )
+
+    retriever = AzureSearchRetriever(
+        "https://s", "idx", lambda: "t", mode=mode, http=_client(handler)
+    )
+    assert [h.chunk.doc_id for h in retriever.search("q", [1.0], 1, doc_id=requested_id)] == [
+        requested_id
+    ]
+    assert "filter" not in retriever.search_body("q", [1.0], 1)
 
 
 def test_chat_sends_response_format_only_when_asked():

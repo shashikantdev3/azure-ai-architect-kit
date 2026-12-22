@@ -82,21 +82,21 @@ class RagService:
         self.min_score = min_score
         self.max_question_chars = max_question_chars
 
-    def retrieve(self, question: str) -> list[Hit]:
+    def retrieve(self, question: str, *, doc_id: str | None = None) -> list[Hit]:
         vector = self.embedder.embed([question])[0]
-        hits = self.retriever.search(question, vector, self.top_k)
+        hits = self.retriever.search(question, vector, self.top_k, doc_id=doc_id)
         if self.min_score is not None:
             hits = [h for h in hits if h.score >= self.min_score]
         return hits
 
-    def answer(self, question: str) -> Answer:
+    def answer(self, question: str, *, doc_id: str | None = None) -> Answer:
         question = (question or "").strip()
         if not question:
             raise QuestionError("Please ask a question.")
         if len(question) > self.max_question_chars:
             raise QuestionError(f"Questions must be under {self.max_question_chars} characters.")
         start = time.perf_counter()
-        hits = self.retrieve(question)
+        hits = self.retrieve(question, doc_id=doc_id)
         if not hits:
             return Answer(NO_ANSWER, [], [], "none", int((time.perf_counter() - start) * 1000))
         messages = [

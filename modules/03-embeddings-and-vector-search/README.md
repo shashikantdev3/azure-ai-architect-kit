@@ -60,6 +60,17 @@ flowchart LR
 
 ## Tasks
 
+To restrict an API answer to one document, pass its `doc_id` in the request. The ID
+is derived from the Markdown filename: lowercase, without `.md`, with non-alphanumeric
+characters replaced by hyphens. For example, with the local app running:
+
+```bash
+curl -X POST http://localhost:8000/api/chat -H "Content-Type: application/json" -d '{"question":"What is the climbing wind speed limit?","doc_id":"climbing-and-weather-limits"}'
+```
+
+Omit `doc_id` to search all documents. This optional user-supplied filter is **not**
+an authorization or document-access control.
+
 ### Task 03.1: See embeddings work (and fail)
 
 **Cost:** Local | **Time:** 30 min

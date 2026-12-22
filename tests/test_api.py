@@ -2,6 +2,7 @@ from fastapi.testclient import TestClient
 
 from app.main import create_app
 from fernhollow.config import Settings
+from fernhollow.models import NO_ANSWER
 
 
 def _client(monkeypatch) -> TestClient:
@@ -33,6 +34,22 @@ def test_chat_returns_answer_with_citations(monkeypatch):
 def test_chat_rejects_empty_question(monkeypatch):
     with _client(monkeypatch) as client:
         assert client.post("/api/chat", json={"question": ""}).status_code == 422
+
+
+def test_chat_filters_document_and_refuses_missing_doc(monkeypatch):
+    question = "What is the wind speed limit for climbing the tower?"
+    with _client(monkeypatch) as client:
+        found = client.post(
+            "/api/chat", json={"question": question, "doc_id": "climbing-and-weather-limits"}
+        )
+        missing = client.post("/api/chat", json={"question": question, "doc_id": "not-a-document"})
+        invalid = client.post("/api/chat", json={"question": question, "doc_id": ""})
+    assert found.status_code == 200
+    assert found.json()["citations"]
+    assert {c["source"] for c in found.json()["citations"]} == {"climbing-and-weather-limits.md"}
+    assert missing.json()["answer"] == NO_ANSWER
+    assert missing.json()["citations"] == []
+    assert invalid.status_code == 422
 
 
 def test_chat_page_is_served(monkeypatch):

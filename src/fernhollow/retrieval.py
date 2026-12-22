@@ -29,7 +29,9 @@ class Retriever(Protocol):
 
     def upsert(self, chunks: list[Chunk], vectors: list[list[float]]) -> None: ...
 
-    def search(self, query: str, vector: list[float], k: int) -> list[Hit]: ...
+    def search(
+        self, query: str, vector: list[float], k: int, *, doc_id: str | None = None
+    ) -> list[Hit]: ...
 
     def count(self) -> int: ...
 
@@ -54,8 +56,14 @@ class InMemoryRetriever:
             by_id[chunk.id] = (chunk, vector)
         self._items = list(by_id.values())
 
-    def search(self, query: str, vector: list[float], k: int) -> list[Hit]:
-        scored = [Hit(chunk, _cosine(vector, v)) for chunk, v in self._items]
+    def search(
+        self, query: str, vector: list[float], k: int, *, doc_id: str | None = None
+    ) -> list[Hit]:
+        scored = [
+            Hit(chunk, _cosine(vector, v))
+            for chunk, v in self._items
+            if doc_id is None or chunk.doc_id == doc_id
+        ]
         scored.sort(key=lambda h: -h.score)
         return scored[:k]
 
@@ -84,9 +92,13 @@ class QdrantRetriever:
         url = f"{self.url}/collections/{self.collection}/points?wait=true"
         self._http.put(url, json={"points": points}).raise_for_status()
 
-    def search(self, query: str, vector: list[float], k: int) -> list[Hit]:
+    def search(
+        self, query: str, vector: list[float], k: int, *, doc_id: str | None = None
+    ) -> list[Hit]:
         url = f"{self.url}/collections/{self.collection}/points/search"
-        body = {"vector": vector, "limit": k, "with_payload": True}
+        body: dict = {"vector": vector, "limit": k, "with_payload": True}
+        if doc_id is not None:
+            body["filter"] = {"must": [{"key": "doc_id", "match": {"value": doc_id}}]}
         response = self._http.post(url, json=body)
         response.raise_for_status()
         return [Hit(Chunk(**p["payload"]), float(p["score"])) for p in response.json()["result"]]
@@ -184,8 +196,15 @@ class AzureSearchRetriever:
             )
             response.raise_for_status()
 
-    def search_body(self, query: str, vector: list[float], k: int) -> dict:
+    def search_body(
+        self, query: str, vector: list[float], k: int, *, doc_id: str | None = None
+    ) -> dict:
         body: dict = {"top": k, "select": "id,doc_id,title,source,section,text"}
+        if doc_id is not None:
+            escaped = doc_id.replace("'", "''")
+            body["filter"] = f"doc_id eq '{escaped}'"
+            if self.mode in ("hybrid", "vector"):
+                body["vectorFilterMode"] = "preFilter"
         if self.mode in ("hybrid", "keyword"):
             body["search"] = query
         if self.mode in ("hybrid", "vector"):
@@ -194,10 +213,12 @@ class AzureSearchRetriever:
             ]
         return body
 
-    def search(self, query: str, vector: list[float], k: int) -> list[Hit]:
+    def search(
+        self, query: str, vector: list[float], k: int, *, doc_id: str | None = None
+    ) -> list[Hit]:
         response = self._http.post(
             self._url(f"/indexes/{self.index}/docs/search"),
-            json=self.search_body(query, vector, k),
+            json=self.search_body(query, vector, k, doc_id=doc_id),
             headers=self._headers(),
         )
         response.raise_for_status()
