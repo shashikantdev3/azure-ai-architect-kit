@@ -29,6 +29,7 @@ public sealed record Settings
     public bool IngestOnStartup { get; init; } = true;
     public string DataDir { get; init; } = "data/docs";
     public int MaxQuestionChars { get; init; } = 2000;
+    public string AnswerFormat { get; init; } = "text";
 
     /// <summary>
     /// A relative DATA_DIR is looked up from the current folder and then its parents, because
@@ -60,6 +61,7 @@ public sealed record Settings
 
         var llm = Env("LLM_PROVIDER", "stub");
         var search = Env("SEARCH_PROVIDER", "memory");
+        var answerFormat = Env("ANSWER_FORMAT", "text").ToLowerInvariant();
         if (!LlmProviders.Contains(llm))
         {
             throw new ArgumentException($"LLM_PROVIDER must be one of {string.Join(", ", LlmProviders)}, got '{llm}'");
@@ -67,6 +69,10 @@ public sealed record Settings
         if (!SearchProviders.Contains(search))
         {
             throw new ArgumentException($"SEARCH_PROVIDER must be one of {string.Join(", ", SearchProviders)}, got '{search}'");
+        }
+        if (answerFormat is not ("text" or "json"))
+        {
+            throw new ArgumentException($"ANSWER_FORMAT must be one of text, json, got '{answerFormat}'");
         }
         var defaultDims = llm switch { "stub" => "256", "azure" => "1536", _ => "768" };
         var minScore = Env("MIN_RETRIEVAL_SCORE");
@@ -92,6 +98,7 @@ public sealed record Settings
             IngestOnStartup = EnvBool("INGEST_ON_STARTUP", search == "memory"),
             DataDir = ResolveDataDir(Env("DATA_DIR", "data/docs")),
             MaxQuestionChars = int.Parse(Env("MAX_QUESTION_CHARS", "2000"), CultureInfo.InvariantCulture),
+            AnswerFormat = answerFormat,
         };
     }
 }
