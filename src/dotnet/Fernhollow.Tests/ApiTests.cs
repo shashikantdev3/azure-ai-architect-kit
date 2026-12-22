@@ -96,8 +96,6 @@ public class ApiTests(StubApiFactory factory) : IClassFixture<StubApiFactory>
         Assert.Contains("Fernhollow Assist", page);
         var script = await _client.GetAsync("/static/app.js", TestContext.Current.CancellationToken);
         Assert.Equal(HttpStatusCode.OK, script.StatusCode);
-        var scriptText = await script.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
-        Assert.Contains("JSON.stringify(data, null, 2)", scriptText);
     }
 
     [Fact]

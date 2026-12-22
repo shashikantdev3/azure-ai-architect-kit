@@ -48,14 +48,7 @@ async function ask(question) {
       addMessage("bot error", data.detail || `Error ${res.status}`);
       return;
     }
-    const structured = data.parsed !== undefined;
-    const div = addMessage("bot", structured ? "" : data.answer);
-    if (structured) {
-      const output = document.createElement("pre");
-      output.className = "structured-json";
-      output.textContent = JSON.stringify(data, null, 2);
-      div.appendChild(output);
-    }
+    const div = addMessage("bot", data.answer);
     if (Array.isArray(data.steps) && data.steps.length) {
       const steps = document.createElement("ol");
       steps.className = "steps";
@@ -72,9 +65,7 @@ async function ask(question) {
       warning.textContent = `Safety: ${data.safety_warnings.join(" ")}`;
       div.appendChild(warning);
     }
-    if (!structured) {
-      addCitations(div, data.citations, `${data.model} - ${data.latency_ms} ms`);
-    }
+    addCitations(div, data.citations, `${data.model} - ${data.latency_ms} ms${data.parsed === undefined ? "" : ` - parsed ${data.parsed}`}`);
   } catch (err) {
     waiting.remove();
     addMessage("bot error", "Could not reach the API. Is it running?");
