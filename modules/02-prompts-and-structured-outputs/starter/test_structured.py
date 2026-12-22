@@ -41,13 +41,19 @@ def test_response_format_is_strict_json_schema():
 
 def test_schema_problems_are_found():
     bad = copy.deepcopy(impl.answer_schema())
-    bad["properties"]["answer"]["maxLength"] = 500
+    bad["properties"]["answer"]["maxLength"] = 300
     bad["required"].remove("steps")
     bad["properties"]["extra"] = {"type": "object", "properties": {}}
     problems = " | ".join(impl.schema_problems(bad))
     assert "maxLength" in problems
     assert "required" in problems
     assert "additionalProperties" in problems
+
+
+def test_unsupported_keyword_in_definitions_is_found():
+    schema = impl.answer_schema()
+    schema["$defs"] = {"short_answer": {"type": "string", "maxLength": 300}}
+    assert any("maxLength" in problem for problem in impl.schema_problems(schema))
 
 
 def test_too_deep_nesting_is_found():
@@ -59,6 +65,29 @@ def test_too_deep_nesting_is_found():
         node["required"] = ["n"]
         node = child
     assert any("deeper" in p for p in impl.schema_problems(root))
+
+
+def test_objects_inside_array_items_count_toward_nesting_depth():
+    nested = {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": False,
+    }
+    for _ in range(4):
+        nested = {
+            "type": "object",
+            "properties": {"child": nested},
+            "required": ["child"],
+            "additionalProperties": False,
+        }
+    schema = {
+        "type": "object",
+        "properties": {"items": {"type": "array", "items": nested}},
+        "required": ["items"],
+        "additionalProperties": False,
+    }
+    assert any("deeper" in problem for problem in impl.schema_problems(schema))
 
 
 GOOD = {
@@ -101,6 +130,27 @@ def test_plain_text_falls_back_with_citations():
 def test_wrong_shape_or_types_fall_back():
     for reply in ({**GOOD, "extra": 1}, {**GOOD, "citations": ["1"]}, {**GOOD, "status": "ok"}):
         assert impl.parse_answer(json.dumps(reply), source_count=4)["parsed"] is False
+
+
+def test_boolean_citations_are_not_integers():
+    reply = {**GOOD, "citations": [True]}
+    assert impl.parse_answer(json.dumps(reply), source_count=4)["parsed"] is False
+
+
+def test_malformed_json_falls_back_without_raising():
+    out = impl.parse_answer('{"status":', source_count=4)
+    assert out["parsed"] is False
+    assert out["status"] == "answered"
+
+
+def test_oversized_numbers_fall_back_without_raising():
+    large_number = "9" * 5000
+    json_reply = '{"number": ' + large_number + "}"
+    text_reply = "Source [" + large_number + "] and [1]."
+    assert impl.parse_answer(json_reply, source_count=4)["parsed"] is False
+    result = impl.parse_answer(text_reply, source_count=4)
+    assert result["parsed"] is False
+    assert result["citations"] == [1]
 
 
 def test_refusal_text_and_empty_text():
