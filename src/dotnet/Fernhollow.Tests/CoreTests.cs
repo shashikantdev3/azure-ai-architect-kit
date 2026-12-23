@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using Fernhollow.Core;
 using Microsoft.Extensions.AI;
 
@@ -75,6 +76,41 @@ public class StubTests
 
 public class RagTests
 {
+    private sealed class RecordingChatClient : IChatClient
+    {
+        public ChatOptions? LastOptions { get; private set; }
+
+        public Task<ChatResponse> GetResponseAsync(
+            IEnumerable<ChatMessage> messages,
+            ChatOptions? options = null,
+            CancellationToken cancellationToken = default)
+        {
+            LastOptions = options;
+            const string reply = """{"status":"answered","answer":"Attach the lock [1].","steps":["Attach the lock"],"safety_warnings":[],"citations":[1]}""";
+            var response = new ChatResponse(new ChatMessage(ChatRole.Assistant, reply)) { ModelId = "fake" };
+            return Task.FromResult(response);
+        }
+
+        public async IAsyncEnumerable<ChatResponseUpdate> GetStreamingResponseAsync(
+            IEnumerable<ChatMessage> messages,
+            ChatOptions? options = null,
+            [EnumeratorCancellation] CancellationToken cancellationToken = default)
+        {
+            var response = await GetResponseAsync(messages, options, cancellationToken);
+            foreach (var update in response.ToChatResponseUpdates())
+            {
+                yield return update;
+            }
+        }
+
+        public object? GetService(Type serviceType, object? serviceKey = null) =>
+            serviceKey is null && serviceType.IsInstanceOfType(this) ? this : null;
+
+        public void Dispose()
+        {
+        }
+    }
+
     [Fact]
     public async Task Empty_and_long_questions_are_rejected()
     {
@@ -125,6 +161,24 @@ public class RagTests
                 _ => null,
             }));
         Assert.Contains("ANSWER_FORMAT", err.Message);
+    }
+
+    [Fact]
+    public async Task Json_request_enables_strict_schema_mode()
+    {
+        var chat = new RecordingChatClient();
+        var embedder = new HashEmbeddingGenerator(64);
+        var retriever = new InMemoryRetriever();
+        var chunk = new Chunk("c1", "d1", "Lockout", "lockout.md", "Steps", "Attach the lock.");
+        await retriever.UpsertAsync([chunk], [new[] { 1f }]);
+        var service = new RagService(chat, embedder, retriever, answerFormat: "json");
+
+        await service.AnswerAsync("lockout");
+
+        Assert.NotNull(chat.LastOptions);
+        Assert.NotNull(chat.LastOptions.AdditionalProperties);
+        Assert.True(chat.LastOptions.AdditionalProperties.TryGetValue("strict", out var strict));
+        Assert.Equal(true, strict);
     }
 
     [Fact]

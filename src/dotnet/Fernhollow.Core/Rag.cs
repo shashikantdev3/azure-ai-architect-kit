@@ -136,7 +136,11 @@ public sealed partial class RagService(
                 new(ChatRole.User, $"Sources:\n{BuildContext(hits)}\n\nQuestion: {question}"),
             ];
             ChatOptions? options = AnswerFormat == "json"
-                ? new ChatOptions { ResponseFormat = ChatResponseFormat.ForJsonSchema(AnswerSchema(), "fernhollow_answer", "A Fernhollow answer based only on the numbered sources.") }
+                ? new ChatOptions
+                {
+                    ResponseFormat = ChatResponseFormat.ForJsonSchema(AnswerSchema(), "fernhollow_answer", "A Fernhollow answer based only on the numbered sources."),
+                    AdditionalProperties = new() { ["strict"] = true },
+                }
                 : null;
             response = await Chat.GetResponseAsync(messages, options, ct);
         }
