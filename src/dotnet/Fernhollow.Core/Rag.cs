@@ -255,11 +255,14 @@ public sealed partial class RagService(
         }
         if (!root.TryGetProperty("status", out var status)
             || status.ValueKind != JsonValueKind.String
-            || status.GetString() is not ("answered" or "not_in_sources"))
+            || !TryGetValidString(status, out var statusText)
+            || statusText is not ("answered" or "not_in_sources"))
         {
             return false;
         }
-        if (!root.TryGetProperty("answer", out var answer) || answer.ValueKind != JsonValueKind.String)
+        if (!root.TryGetProperty("answer", out var answer)
+            || answer.ValueKind != JsonValueKind.String
+            || !TryGetValidString(answer, out _))
         {
             return false;
         }
@@ -281,13 +284,34 @@ public sealed partial class RagService(
         return true;
     }
 
+    private static bool TryGetValidString(JsonElement element, out string? text)
+    {
+        try
+        {
+            text = element.GetString();
+            return text is not null && text.All(character => !char.IsSurrogate(character));
+        }
+        catch (Exception exception) when (exception is InvalidOperationException or ArgumentException)
+        {
+            text = null;
+            return false;
+        }
+    }
+
     private static bool IsStringArray(JsonElement root, string name)
     {
         if (!root.TryGetProperty(name, out var array) || array.ValueKind != JsonValueKind.Array)
         {
             return false;
         }
-        return array.EnumerateArray().All(item => item.ValueKind == JsonValueKind.String);
+        foreach (var item in array.EnumerateArray())
+        {
+            if (item.ValueKind != JsonValueKind.String || !TryGetValidString(item, out _))
+            {
+                return false;
+            }
+        }
+        return true;
     }
 
     private static IReadOnlyList<string> GetStringList(JsonElement root, string name) =>

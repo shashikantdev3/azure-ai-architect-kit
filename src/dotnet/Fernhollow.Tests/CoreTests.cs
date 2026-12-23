@@ -214,6 +214,20 @@ public class RagTests
     }
 
     [Fact]
+    public void Structured_answer_parser_falls_back_for_invalid_unicode_surrogates()
+    {
+        var surrogate = RagService.ParseAnswer(
+            """{"status":"answered","answer":"bad \uD800 text","steps":[],"safety_warnings":[],"citations":[1]}""",
+            2);
+
+        Assert.False(surrogate.Parsed);
+        Assert.Equal("answered", surrogate.Status);
+        Assert.Contains("bad", surrogate.Answer);
+        Assert.Empty(surrogate.Steps);
+        Assert.Empty(surrogate.SafetyWarnings);
+    }
+
+    [Fact]
     public void Unknown_provider_fails_fast()
     {
         var err = Assert.Throws<ArgumentException>(() =>
