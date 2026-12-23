@@ -65,6 +65,16 @@ main { max-width: 820px; margin: 0 auto; padding: 1rem; }
 .msg.error { color: var(--error); }
 .msg small { display: block; margin-top: 0.5rem; color: var(--muted); font-size: 0.75rem; }
 .cites { margin: 0.5rem 0 0; padding-left: 1.5rem; font-size: 0.85rem; color: var(--muted); }
+.steps { margin: 0.75rem 0 0; padding-left: 1.5rem; }
+.safety-warnings {
+  margin-top: 0.75rem;
+  padding: 0.75rem;
+  border: 1px solid var(--error);
+  border-left-width: 4px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--error) 8%, var(--card));
+}
+.safety-warnings ul { margin: 0.25rem 0 0; padding-left: 1.25rem; }
 .tries { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
 .try {
   border: 1px solid var(--brand);
