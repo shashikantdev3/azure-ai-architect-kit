@@ -32,6 +32,42 @@ function addCitations(container, citations, meta) {
   container.appendChild(small);
 }
 
+function addStructuredDetails(container, data) {
+  if (Array.isArray(data.steps) && data.steps.length) {
+    const steps = document.createElement("ol");
+    steps.className = "steps";
+    for (const step of data.steps) {
+      if (typeof step !== "string") continue;
+      const li = document.createElement("li");
+      li.textContent = step;
+      steps.appendChild(li);
+    }
+    if (steps.children.length) container.appendChild(steps);
+  }
+
+  if (Array.isArray(data.safety_warnings) && data.safety_warnings.length) {
+    const warnings = document.createElement("div");
+    warnings.className = "safety-warnings";
+    warnings.setAttribute("role", "note");
+
+    const heading = document.createElement("strong");
+    heading.textContent = "Safety warnings";
+    warnings.appendChild(heading);
+
+    const list = document.createElement("ul");
+    for (const warning of data.safety_warnings) {
+      if (typeof warning !== "string") continue;
+      const li = document.createElement("li");
+      li.textContent = warning;
+      list.appendChild(li);
+    }
+    if (list.children.length) {
+      warnings.appendChild(list);
+      container.appendChild(warnings);
+    }
+  }
+}
+
 async function ask(question) {
   addMessage("me", question);
   const waiting = addMessage("bot pending", "Searching the documents...");
@@ -49,6 +85,7 @@ async function ask(question) {
       return;
     }
     const div = addMessage("bot", data.answer);
+    addStructuredDetails(div, data);
     addCitations(div, data.citations, `${data.model} - ${data.latency_ms} ms`);
   } catch (err) {
     waiting.remove();

@@ -3,6 +3,7 @@
 //   GET  /health      liveness and the active profile (no secrets)
 //   POST /api/chat    {"question": "..."} -> answer with citations
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using Azure.Monitor.OpenTelemetry.AspNetCore;
 using Fernhollow.Core;
 using Microsoft.Extensions.FileProviders;
@@ -43,7 +44,7 @@ if (settings.IngestOnStartup)
     }
 }
 
-app.MapGet("/health", () => new HealthResponse("ok", AppInfo.Version, settings.Profile, settings.LlmProvider, settings.SearchProvider));
+app.MapGet("/health", () => new HealthResponse("ok", AppInfo.Version, settings.Profile, settings.LlmProvider, settings.SearchProvider, settings.AnswerFormat));
 
 app.MapPost("/api/chat", async (ChatRequest? request, RagService service, CancellationToken ct) =>
 {
@@ -56,7 +57,11 @@ app.MapPost("/api/chat", async (ChatRequest? request, RagService service, Cancel
     {
         var answer = await service.AnswerAsync(question, ct);
         log.LogInformation("chat answered in {LatencyMs} ms with {Citations} citations", answer.LatencyMs, answer.Citations.Count);
-        return Results.Ok(new ChatResponseBody(answer.Text, answer.Citations, answer.Model, answer.LatencyMs));
+        var body = settings.AnswerFormat == "json"
+            ? new ChatResponseBody(answer.Text, answer.Citations, answer.Model, answer.LatencyMs,
+                answer.Status, answer.Steps ?? [], answer.SafetyWarnings ?? [], answer.Parsed)
+            : new ChatResponseBody(answer.Text, answer.Citations, answer.Model, answer.LatencyMs);
+        return Results.Ok(body);
     }
     catch (QuestionException err)
     {
@@ -94,9 +99,17 @@ public static class AppInfo
 
 public sealed record ChatRequest(string? Question);
 
-public sealed record ChatResponseBody(string Answer, IReadOnlyList<Citation> Citations, string Model, int LatencyMs);
+public sealed record ChatResponseBody(
+    string Answer,
+    IReadOnlyList<Citation> Citations,
+    string Model,
+    int LatencyMs,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Status = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<string>? Steps = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<string>? SafetyWarnings = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] bool? Parsed = null);
 
-public sealed record HealthResponse(string Status, string Version, string Profile, string LlmProvider, string SearchProvider);
+public sealed record HealthResponse(string Status, string Version, string Profile, string LlmProvider, string SearchProvider, string AnswerFormat);
 
 public sealed record ErrorResponse(string Detail);
 

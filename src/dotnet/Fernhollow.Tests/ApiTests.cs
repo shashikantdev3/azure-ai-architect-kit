@@ -14,6 +14,19 @@ public sealed class StubApiFactory : WebApplicationFactory<Program>
         builder.UseSetting("SEARCH_PROVIDER", "memory");
         builder.UseSetting("MIN_RETRIEVAL_SCORE", "0.2");
         builder.UseSetting("DATA_DIR", Repo.DataDir);
+        builder.UseSetting("ANSWER_FORMAT", "text");
+    }
+}
+
+public sealed class JsonStubApiFactory : WebApplicationFactory<Program>
+{
+    protected override void ConfigureWebHost(Microsoft.AspNetCore.Hosting.IWebHostBuilder builder)
+    {
+        builder.UseSetting("LLM_PROVIDER", "stub");
+        builder.UseSetting("SEARCH_PROVIDER", "memory");
+        builder.UseSetting("MIN_RETRIEVAL_SCORE", "0.2");
+        builder.UseSetting("DATA_DIR", Repo.DataDir);
+        builder.UseSetting("ANSWER_FORMAT", "json");
     }
 }
 
@@ -28,6 +41,7 @@ public class ApiTests(StubApiFactory factory) : IClassFixture<StubApiFactory>
         Assert.Equal("ok", body.GetProperty("status").GetString());
         Assert.Equal("stub", body.GetProperty("llm_provider").GetString());
         Assert.Equal("memory", body.GetProperty("search_provider").GetString());
+        Assert.Equal("text", body.GetProperty("answer_format").GetString());
     }
 
     [Fact]
@@ -44,6 +58,24 @@ public class ApiTests(StubApiFactory factory) : IClassFixture<StubApiFactory>
         Assert.Contains("parts-ordering.md", sources);
         var first = body.GetProperty("citations")[0];
         Assert.Equal(["number", "title", "source", "section"], first.EnumerateObject().Select(p => p.Name));
+    }
+
+    [Fact]
+    public async Task Json_answer_format_returns_the_structured_contract()
+    {
+        using var factory = new JsonStubApiFactory();
+        using var client = factory.CreateClient();
+        var response = await client.PostAsJsonAsync(
+            "/api/chat", new { question = "Who must approve a part order of 8,000 EUR?" }, TestContext.Current.CancellationToken);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var body = await response.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken);
+        Assert.True(body.TryGetProperty("status", out _));
+        Assert.True(body.TryGetProperty("answer", out _));
+        Assert.True(body.TryGetProperty("steps", out _));
+        Assert.True(body.TryGetProperty("safety_warnings", out _));
+        Assert.True(body.TryGetProperty("parsed", out var parsed));
+        Assert.True(parsed.GetBoolean(), "JSON mode should return a schema-shaped stub response");
+        Assert.True(body.TryGetProperty("citations", out _));
     }
 
     [Fact]

@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using Fernhollow.Core;
 using Microsoft.Extensions.AI;
 
@@ -75,6 +76,41 @@ public class StubTests
 
 public class RagTests
 {
+    private sealed class RecordingChatClient : IChatClient
+    {
+        public ChatOptions? LastOptions { get; private set; }
+
+        public Task<ChatResponse> GetResponseAsync(
+            IEnumerable<ChatMessage> messages,
+            ChatOptions? options = null,
+            CancellationToken cancellationToken = default)
+        {
+            LastOptions = options;
+            const string reply = """{"status":"answered","answer":"Attach the lock [1].","steps":["Attach the lock"],"safety_warnings":[],"citations":[1]}""";
+            var response = new ChatResponse(new ChatMessage(ChatRole.Assistant, reply)) { ModelId = "fake" };
+            return Task.FromResult(response);
+        }
+
+        public async IAsyncEnumerable<ChatResponseUpdate> GetStreamingResponseAsync(
+            IEnumerable<ChatMessage> messages,
+            ChatOptions? options = null,
+            [EnumeratorCancellation] CancellationToken cancellationToken = default)
+        {
+            var response = await GetResponseAsync(messages, options, cancellationToken);
+            foreach (var update in response.ToChatResponseUpdates())
+            {
+                yield return update;
+            }
+        }
+
+        public object? GetService(Type serviceType, object? serviceKey = null) =>
+            serviceKey is null && serviceType.IsInstanceOfType(this) ? this : null;
+
+        public void Dispose()
+        {
+        }
+    }
+
     [Fact]
     public async Task Empty_and_long_questions_are_rejected()
     {
@@ -101,6 +137,94 @@ public class RagTests
         var citations = RagService.ExtractCitations("A [2]. B [1]. C [2]. D [7].", hits);
         Assert.Equal([2, 1], citations.Select(c => c.Number));
         Assert.Equal("s2.md", citations[0].Source);
+    }
+
+    [Fact]
+    public void Answer_format_defaults_to_text_and_accepts_json()
+    {
+        var text = Settings.FromEnvironment(name => name == "LLM_PROVIDER" ? "stub" : null);
+        Assert.Equal("text", text.AnswerFormat);
+
+        var json = Settings.FromEnvironment(name => name switch
+        {
+            "LLM_PROVIDER" => "stub",
+            "ANSWER_FORMAT" => " JSON ",
+            _ => null,
+        });
+        Assert.Equal("json", json.AnswerFormat);
+
+        var err = Assert.Throws<ArgumentException>(() =>
+            Settings.FromEnvironment(name => name switch
+            {
+                "LLM_PROVIDER" => "stub",
+                "ANSWER_FORMAT" => "xml",
+                _ => null,
+            }));
+        Assert.Contains("ANSWER_FORMAT", err.Message);
+    }
+
+    [Fact]
+    public async Task Json_request_enables_strict_schema_mode()
+    {
+        var chat = new RecordingChatClient();
+        var embedder = new HashEmbeddingGenerator(64);
+        var retriever = new InMemoryRetriever();
+        var chunk = new Chunk("c1", "d1", "Lockout", "lockout.md", "Steps", "Attach the lock.");
+        await retriever.UpsertAsync([chunk], [new[] { 1f }]);
+        var service = new RagService(chat, embedder, retriever, answerFormat: "json");
+
+        await service.AnswerAsync("lockout");
+
+        Assert.NotNull(chat.LastOptions);
+        Assert.NotNull(chat.LastOptions.AdditionalProperties);
+        Assert.True(chat.LastOptions.AdditionalProperties.TryGetValue("strict", out var strict));
+        Assert.Equal(true, strict);
+    }
+
+    [Fact]
+    public void Structured_answer_parser_accepts_valid_json()
+    {
+        var parsed = RagService.ParseAnswer("""
+            {"status":"answered","answer":"Lock the rotor [1].","steps":["Attach the lock"],"safety_warnings":["Use LOTO"],"citations":[1,1,9]}
+            """, 2);
+        Assert.True(parsed.Parsed);
+        Assert.Equal("answered", parsed.Status);
+        Assert.Equal([1], parsed.Citations);
+        Assert.Equal(["Attach the lock"], parsed.Steps);
+        Assert.Equal(["Use LOTO"], parsed.SafetyWarnings);
+    }
+
+    [Fact]
+    public void Structured_answer_parser_falls_back_for_text_and_broken_json()
+    {
+        var plain = RagService.ParseAnswer("Lock the rotor [2].", 2);
+        Assert.False(plain.Parsed);
+        Assert.Equal("answered", plain.Status);
+        Assert.Equal([2], plain.Citations);
+
+        var broken = RagService.ParseAnswer("{broken", 2);
+        Assert.False(broken.Parsed);
+        Assert.Equal("answered", broken.Status);
+        Assert.Equal("{broken", broken.Answer);
+
+        var refused = RagService.ParseAnswer("I don't know.", 2);
+        Assert.False(refused.Parsed);
+        Assert.Equal("not_in_sources", refused.Status);
+        Assert.Equal(Text.NoAnswer, refused.Answer);
+    }
+
+    [Fact]
+    public void Structured_answer_parser_falls_back_for_invalid_unicode_surrogates()
+    {
+        var surrogate = RagService.ParseAnswer(
+            """{"status":"answered","answer":"bad \uD800 text","steps":[],"safety_warnings":[],"citations":[1]}""",
+            2);
+
+        Assert.False(surrogate.Parsed);
+        Assert.Equal("answered", surrogate.Status);
+        Assert.Contains("bad", surrogate.Answer);
+        Assert.Empty(surrogate.Steps);
+        Assert.Empty(surrogate.SafetyWarnings);
     }
 
     [Fact]
