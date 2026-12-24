@@ -139,6 +139,27 @@ resource app 'Microsoft.App/containerApps@2024-03-01' = {
           env: concat(envVars, [
             { name: 'AZURE_CLIENT_ID', value: identity.properties.clientId }
           ])
+          probes: apiExists ? [
+            {
+              type: 'Liveness'
+              httpGet: {
+                path: '/health'
+                port: 8000
+                scheme: 'HTTP'
+              }
+              initialDelaySeconds: 10
+              periodSeconds: 10
+            }
+            {
+              type: 'Readiness'
+              httpGet: {
+                path: '/health'
+                port: 8000
+                scheme: 'HTTP'
+              }
+              periodSeconds: 10
+            }
+          ] : []
         }
       ]
       scale: {

@@ -12,6 +12,7 @@ Rating: **Good** (meets the bar for a production pilot), **Partial**, **Gap**.
 | Model capacity limits | 30K tokens per minute per deployment, Global Standard | Partial | Module 12 (gateway, load balancing) |
 | Zone redundancy | Not enabled (Search Free/Basic with 1 replica; Container Apps not zone-redundant) | Gap | [ha-dr.md](ha-dr.md), module 15 |
 | Health endpoint | `/health` exists; no Container Apps probes configured yet | Partial | C00.4 |
+| Health endpoint | Liveness and readiness probe `/health` on port 8000 after the real API image exists; omitted for the initial port-80 placeholder | Good | C00.4 |
 | Index can be rebuilt | Yes, from `data/docs` with one command | Good | |
 
 ## Security
