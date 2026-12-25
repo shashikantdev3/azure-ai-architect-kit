@@ -95,7 +95,7 @@ jobs:
       - run: 'pip install --require-hashes --only-binary :all: -r requirements-dev.txt'
       - name: Cost label check
         run: python scripts/check_cost_labels.py
-      - name: Relative link check
+      - name: Links inside the repo
         run: python scripts/check_links.py
       - name: No keys check
         run: python scripts/check_no_keys.py
