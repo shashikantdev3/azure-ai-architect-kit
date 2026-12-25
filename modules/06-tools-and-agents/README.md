@@ -187,10 +187,11 @@ For each case, choose the simplest thing that works and write one reason.
 
 ## Clean up
 
-Nothing runs any more. Keep your new tool, or undo it with `git restore src tests`. No Git? Then take these two folders out of the ZIP again.
+Keep your new tool, or undo it with `git restore src tests`. No Git? Then take these two folders out of the ZIP again.
 
 ## Next
 
-In [module 07](../07-multi-agent-and-approval/README.md) several agents share the work, and a person approves the risky step.
-
-Want to see a real model choose the tools? That is the [second part](real-model.md), task 06.5. When you plan an agent for real users, read the [architect page](architect-depth.md): when not to use one, limits and prices.
+- **Go on:** in [module 07](../07-multi-agent-and-approval/README.md) several agents share the work, and a person approves the risky step.
+- **With Azure or a real model:** [watch a real model choose the tools](real-model.md).
+- **For your second visit:** the [architect page](architect-depth.md), about when not to use an agent, limits and prices.
+- **More to build:** the [challenges](CHALLENGES.md) of this module.

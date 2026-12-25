@@ -33,7 +33,7 @@ Notes:
 
 ## Which modules each path supports
 
-Legend: **Yes** = the whole module. **Most** = all tasks except the Azure-only ones, which are optional. **Read** = you can read and design, but not run it. Modules 11 to 14 and 16 are still being written, and 15 is an outline. Their rows show the plan.
+Legend: **Yes** = the whole module, with its second part. **Most** = the module itself, but not every task of its second part. **Read** = you can read and design, but not run it.
 
 | Module | 1 Stub | 2 Local | 3 Free | 4 / 5 Own subscription or resources | 6 Secure | 7 Full |
 |---|---|---|---|---|---|---|
@@ -48,12 +48,12 @@ Legend: **Yes** = the whole module. **Most** = all tasks except the Azure-only o
 | 08 MCP and A2A | Yes | Yes | Yes | Yes | Yes | Yes |
 | 09 Evaluation and safety | Most | Most (no Prompt Shields) | Most | Yes | Yes | Yes |
 | 10 Observability | Most (traces in the terminal) | Most | Most | Yes | Yes | Yes |
-| 11 Identity and security | Read | Read | Most | Most | Yes | Yes |
-| 12 AI gateway | Read | Read | Read | Yes (API Management Developer, about 48 USD a month) | Yes | Yes (larger tiers) |
-| 13 LLMOps and CI/CD | Yes (stub eval gate) | Yes | Yes | Yes (real-model gate) | Yes | Yes |
-| 14 Data for AI | Read | Most (emulator, to be confirmed) | Yes (Cosmos DB free tier) | Yes | Yes | Yes |
+| 11 Identity and security | Most | Most | Most | Yes (own lab, under 1 USD) | Yes | Yes |
+| 12 AI gateway and cost | Most (simulation) | Most | Most | Yes (own lab, about 5 USD a day) | Yes | Yes |
+| 13 LLMOps | Yes (reading for the Azure part) | Yes | Yes | Yes | Yes | Yes |
+| 14 Data for AI | Most | Most | Yes (Cosmos DB free tier) | Yes | Yes | Yes |
 | 15 Architecture practice | Yes | Yes | Yes | Yes | Yes | Yes |
-| 16 Bridge to low-code | Read | Read | Read | Needs a Copilot Studio licence | Needs licence | Needs licence |
+| 16 Bridge to low-code | Most | Most | Most | Most. The last one needs Copilot Studio, on any path | Most | Most |
 
 ## Bring your own resources, step by step
 

@@ -50,7 +50,7 @@ The word `stub` at the top right means that a simple stand-in plays the AI model
 | 00 to 05 | Answers from your own documents: first search, then write. This pattern is called RAG (retrieval-augmented generation) | build an assistant that names its sources, and measure how good its answers are |
 | 06 to 08 | Agents: an AI that looks things up and acts | give an AI tools, set limits, and let a person approve the risky step |
 | 09 and 10 | Safety, and a look inside | attack your own app, and find out why an answer was slow or wrong |
-| 11 to 16, in work | AI for a whole organisation | plan security, cost, releases and data for many teams |
+| 11 to 16 | AI for a whole organisation | plan security, cost, releases and data for many teams |
 
 **[See all modules](modules/README.md)** with their times. Nobody needs all of them. A module takes about 2 hours, and the top of its page names what to do if you have only 30 to 90 minutes.
 

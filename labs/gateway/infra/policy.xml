@@ -1,0 +1,21 @@
+<policies>
+  <inbound>
+    <base />
+    <!-- 1. Count and limit, for each team. Over the limit: HTTP 429 with a Retry-After header. -->
+    <llm-token-limit counter-key="@(context.Subscription.Id)" estimate-prompt-tokens="true"
+        tokens-per-minute="__TPM__" remaining-tokens-header-name="x-remaining-tokens" />
+    <!-- 2. The team's key stays here. Without this line it would travel on to the model. -->
+    <set-header name="team-key" exists-action="delete" />
+    <!-- 3. The gateway signs in to the model with its own managed identity. -->
+    <authentication-managed-identity resource="__AUDIENCE__" />
+  </inbound>
+  <backend>
+    <base />
+  </backend>
+  <outbound>
+    <base />
+  </outbound>
+  <on-error>
+    <base />
+  </on-error>
+</policies>

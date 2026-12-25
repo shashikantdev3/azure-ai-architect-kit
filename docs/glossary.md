@@ -118,10 +118,42 @@ The words of this kit in plain English. The first table is enough for the start.
 
 | Term | Plain English | Where it shows up |
 |---|---|---|
+| **Activity map** | A picture in Copilot Studio of what the agent did for one question: which tools ran, with which inputs. | Module 16 |
 | **AI gateway** | A front door (usually Azure API Management) between apps and models that controls tokens, cost, routing and logging. | Module 12 |
+| **Audit and deny (Azure Policy)** | Audit only reports what breaks a rule. Deny stops it. | Module 15 |
+| **Availability zone** | One of several separate buildings in an Azure region. Using two or three protects against the failure of one. | Module 15 |
+| **Azure Policy** | Rules that Azure checks when a resource is created or changed, such as "keys must be off". | Modules 11 and 15 |
+| **Base64** | Any data, written with letters, digits and a few signs such as `=`, so that it survives every transport. It is not a protection: everybody can turn it back. | Module 11 |
+| **Blue-green, canary** | Blue-green: the new version runs beside the old one, then you switch. Canary: a small part of the users gets it first. | Module 13 |
+| **Client secret** | A password for an app. It expires. A managed identity needs none. | Module 16 |
+| **Contract (between services)** | What two teams promise each other, such as names and inputs of tools. A change that breaks it needs a plan and a date. | Module 16 |
+| **Copilot Credits** | The currency of Copilot Studio. Most answers and tool calls cost some. | Module 16 |
+| **Custom connector** | A description of your service, so that Power Platform and Copilot Studio can call it. | Module 16 |
+| **Data policy (Power Platform)** | Rules of the administrator that say which connectors may be used, and which ones together. Also called DLP policy. | Module 16 |
+| **Federated credential** | A setting in Entra ID that says: trust this repository and this environment. It replaces a stored password. | Module 13 |
+| **Fine-tuning** | Training a model further with your own examples. Good for style and format, not reliable for facts. | Module 15 |
+| **Generative orchestration** | A setting in Copilot Studio: a model picks the tools, instead of fixed rules. | Module 16 |
+| **Harness (Copilot Studio)** | The engine that runs an agent. Copilot Studio has three, with different features and prices. | Module 16 |
+| **Ingress** | The way into an app from outside. It says who can reach the app at all. | Module 11 |
+| **Landing zone** | Azure prepared for new apps: subscriptions, network, rules and logs exist before the first app arrives. | Module 15 |
+| **Ledger (index sync)** | In this kit, a file that remembers which documents are in the index, so that only changes are loaded. | Module 14 |
+| **Low-code** | Building software mostly by clicking and writing sentences instead of code. | Module 16 |
+| **NSG (network security group)** | A list of allow and deny rules for traffic in a network. | Module 11 |
+| **Partition key** | The field by which Cosmos DB spreads records. It cannot be changed later. | Module 14 |
+| **Private DNS zone** | An address book that is valid only inside your network. Without it, apps do not find a private endpoint. | Module 11 |
 | **Private endpoint** | A private IP address inside your VNet for an Azure service, so traffic does not cross the public internet. | Module 11 |
-| **PTU (provisioned throughput)** | Reserved model capacity you pay for by the hour, for predictable latency at high volume. The opposite of pay per token. | Module 15 |
+| **Release record** | In this kit, the list of everything that can change an answer: code, model, prompt, search settings, index, documents, golden set. | Module 13 |
+| **RTO and RPO** | RTO: how long you may be down. RPO: how much data you may lose, measured in time. | Module 15 |
+| **RU (request unit)** | The currency of Cosmos DB. Reading one small record by its ID costs about 1. | Module 14 |
+| **Semantic cache** | A store of earlier answers. A new question that means nearly the same gets the stored answer. | Module 12 |
+| **Showback, chargeback** | Showback: a team sees its costs. Chargeback: a team pays them. | Module 12 |
+| **Smoke test** | A short test right after a deployment: does it start, and does it answer one question? | Module 13 |
+| **Solution (Power Platform)** | A package that moves an agent and its parts from test to production. | Module 16 |
+| **Swagger, OpenAPI** | A file that describes an API: addresses, inputs, answers, sign-in. Version 2.0 is called Swagger. Custom connectors read only this one. | Module 16 |
+| **Token limit (gateway)** | A rule in the AI gateway: this team may use so many tokens per minute. | Module 12 |
 | **VNet (virtual network)** | A private network inside Azure. Only what is connected to it can reach what is inside. | Module 11 |
+| **Web application firewall (WAF)** | A filter in front of a web page that stops known attacks. In Microsoft's pages, WAF can also mean the Well-Architected Framework. | Module 11 |
+| **What-if** | A preview of what a deployment would change. Helpful, but not a guarantee. | Module 13 |
 
 ## Azure and this kit
 

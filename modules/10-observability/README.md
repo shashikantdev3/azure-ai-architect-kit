@@ -119,6 +119,7 @@ Nothing stays behind.
 
 ## Next
 
-Module 11 is in work. There you decide who may talk to what, and over which network. Until then, pick a challenge.
-
-The optional [second part](in-azure.md) reads the same data in Azure. The [architect page](architect-depth.md) says what to measure first, and what storing it costs.
+- **Go on:** in [module 11](../11-identity-and-security/README.md) you decide who may talk to what, and over which network.
+- **With Azure or a real model:** [read the same data in Azure](in-azure.md).
+- **For your second visit:** the [architect page](architect-depth.md), about what to measure first, and what it costs to store it.
+- **More to build:** the [challenges](CHALLENGES.md) of this module.

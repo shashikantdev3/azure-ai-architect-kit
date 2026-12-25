@@ -1,8 +1,8 @@
 # Capstone, mini-projects and mock interviews
 
-The capstone is where you prove a level, not just a skill. You change Fernhollow Assist (or design around it), write the decisions down, and defend them in a design review. Pick the tier that matches the level you are aiming for: [AI architect, senior or principal](role-levels.md).
+In the capstone you show what level you work at. You change Fernhollow Assist (or design around it), write the decisions down, and defend them in a design review. Pick the tier that matches the level you are aiming for: [AI architect, senior or principal](role-levels.md).
 
-Plan about 20 hours for the Architect tier, 30 for Senior and 30 to 40 for Principal, spread over the last weeks of the program.
+Plan about 20 hours for the Architect tier, 30 for Senior and 30 to 40 for Principal.
 
 ## The scenario
 
@@ -33,7 +33,7 @@ Design the shared platform that Fernhollow Assist and the three new assistants b
 
 **You must decide and defend:** what is central and what each team owns, the landing zone and network model, the AI gateway and how teams get model access and quota, portfolio governance (intake, risk tiers, Responsible AI review), FinOps (showback or chargeback per team, budgets, PTU versus pay-as-you-go), model and vendor strategy including retirements, and build versus buy per use case (Copilot Studio, pro-code, or a SaaS product). Finish with a two-page strategy paper for the executive team.
 
-The planned [enterprise AI platform extension of module 15](https://github.com/shashikantdev3/azure-ai-architect-kit/blob/main/modules/15-architecture-practice/README.md) gives the outline.
+The [enterprise AI platform](https://github.com/shashikantdev3/azure-ai-architect-kit/blob/main/modules/15-architecture-practice/enterprise-platform.md) page of module 15 goes through the eight parts.
 
 ## Deliverables
 

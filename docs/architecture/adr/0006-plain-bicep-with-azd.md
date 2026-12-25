@@ -22,5 +22,5 @@ Plain Bicep in small modules under `infra/modules/`, one per concern, deployed w
 ## Consequences
 
 - Each module is short enough to read in a few minutes.
-- We must keep API versions current ourselves. Swapping a module for its AVM version is a challenge in module 13, and a good interview talking point ("when would you use AVM?").
+- We must keep API versions current ourselves. Swapping a module for its AVM version is challenge C13.3, and a good interview talking point ("when would you use AVM?").
 - Terraform is out of scope for the baseline; a Terraform port is a welcome alternative implementation.

@@ -2,8 +2,11 @@
 
 Written by hand against the specification of 2026-07-28 so that you can see the protocol:
 one HTTP endpoint, one JSON-RPC message per POST, and no session. It supports tools only (no
-resources, prompts or streaming) and only this protocol version. For a real server use the
-official SDK. See modules/08-mcp-and-a2a.
+resources, prompts or streaming). For a real server use the official SDK. See
+modules/08-mcp-and-a2a.
+
+Clients before that version open with `initialize`. They get an answer only if you switch
+`older_clients` on. See modules/16-bridge-to-low-code.
 """
 
 from __future__ import annotations
@@ -21,10 +24,13 @@ from .agent import Tool, ToolCall, run_tool
 from .tokens import EntraTokenChecker, ScopeError, TokenError
 
 VERSION = "2026-07-28"
+OLDER_VERSIONS = ("2025-11-25", "2025-06-18", "2025-03-26")  # newest first
+ABOUT = "Read-only facts about Fernhollow turbines, spare parts and manuals."
 META = "io.modelcontextprotocol/"
 MAX_BODY = 64_000
 INVALID_PARAMS, UNKNOWN_METHOD = -32602, -32601
 HEADER_MISMATCH, UNSUPPORTED_VERSION = -32020, -32022
+NAME = "fernhollow-technician-tools"
 log = logging.getLogger("fernhollow.mcp")
 CACHE = {"ttlMs": 300_000, "cacheScope": "public"}
 
@@ -49,17 +55,16 @@ def describe(tool: Tool) -> dict:
 def handle(tools: dict[str, Tool], method: str, params: dict) -> dict:
     """The three methods of this server. Nothing is remembered between two calls."""
     if method == "server/discover":
-        about = "Read-only facts about Fernhollow turbines, spare parts and manuals."
         return (
             {"supportedVersions": [VERSION], "capabilities": {"tools": {}}}
             | CACHE
-            | {"instructions": about}
+            | {"instructions": ABOUT}
         )
     if method == "tools/list":
         return {"tools": [describe(tool) for tool in tools.values()]} | CACHE
     if method == "tools/call":
         name = params.get("name")
-        if name not in tools:
+        if not isinstance(name, str) or name not in tools:
             raise RpcError(400, INVALID_PARAMS, f"Unknown tool: {name}")
         call = ToolCall("", name, json.dumps(params.get("arguments") or {}))
         result = run_tool(tools, call, approve=None).result
@@ -111,6 +116,52 @@ def note(headers, body: object) -> None:
     log.info("%.60r version %.60r program %.60r", what, version, name)
 
 
+def is_older(headers, body: object) -> bool:
+    """Newer clients name the method in a header and the version in `_meta`. Older ones never do."""
+    if not isinstance(body, dict) or "mcp-method" in headers:
+        return False
+    params = body.get("params")
+    meta = params.get("_meta") if isinstance(params, dict) else None
+    newer = isinstance(meta, dict) and f"{META}protocolVersion" in meta
+    return not newer and headers.get("mcp-protocol-version") != VERSION
+
+
+def handle_older(tools: dict[str, Tool], headers, body: dict) -> dict | None:
+    """One message from a client before 2026-07-28. None means: nothing to answer.
+
+    The client says hello with `initialize` and confirms with a notification. After that it sends
+    the same tools/list and tools/call. We remember nothing in between and hand out no session
+    ID, which those versions allow. So any copy of the server can answer.
+    """
+    method, message_id = body.get("method"), body.get("id")
+    version = headers.get("mcp-protocol-version", OLDER_VERSIONS[-1])
+    if version not in OLDER_VERSIONS:
+        data = {"supported": [VERSION, *OLDER_VERSIONS], "requested": version}
+        raise RpcError(400, UNSUPPORTED_VERSION, "Unsupported protocol version", data)
+    if not isinstance(method, str):
+        raise RpcError(400, -32600, "Send one JSON-RPC message with a method.")
+    if message_id is None:
+        return None
+    params = body.get("params") if isinstance(body.get("params"), dict) else {}
+    try:
+        if method == "initialize":
+            wanted = params.get("protocolVersion")
+            result = {
+                "protocolVersion": wanted if wanted in OLDER_VERSIONS else OLDER_VERSIONS[0],
+                "capabilities": {"tools": {}},
+                "serverInfo": {"name": NAME, "version": __version__},
+                "instructions": ABOUT,
+            }
+        elif method == "ping":
+            result = {}
+        else:
+            result = {k: v for k, v in handle(tools, method, params).items() if k not in CACHE}
+    except RpcError as err:
+        # HTTP 200 on purpose: for these clients 404 means "your session is gone, start again".
+        return {"jsonrpc": "2.0", "id": message_id, "error": err.body}
+    return {"jsonrpc": "2.0", "id": message_id, "result": result}
+
+
 def decode(value: str | None) -> str | None:
     """Values that are not plain ASCII arrive as =?base64?...?=."""
     if value and value.startswith("=?base64?") and value.endswith("?="):
@@ -127,6 +178,7 @@ def create_mcp_app(
     tokens: EntraTokenChecker | None = None,
     public_url: str = "http://127.0.0.1:8001",
     allowed_origins: tuple[str, ...] = (),
+    older_clients: bool = False,
 ) -> FastAPI:
     if any(tool.writes for tool in tools):
         raise ValueError("This server is read-only. Do not add a tool that changes something.")
@@ -158,6 +210,7 @@ def create_mcp_app(
     async def mcp(request: Request) -> Response:
         origin = request.headers.get("origin")
         if origin and origin not in allowed_origins:  # a web page is calling: DNS rebinding
+            log.info("403: origin %.60r is not allowed", origin)
             return JSONResponse({"error": "This origin is not allowed."}, 403)
         if tokens:
             try:
@@ -178,16 +231,21 @@ def create_mcp_app(
         try:
             try:
                 body = json.loads(raw)
-            except ValueError as err:
+            except (ValueError, RecursionError) as err:
                 raise RpcError(400, -32700, "The body is not JSON.") from err
+            if isinstance(body, dict) and not isinstance(body.get("id"), str | int | None):
+                body = None  # an ID that we could not send back
             note(request.headers, body)
+            if older_clients and is_older(request.headers, body):
+                reply = await run_in_threadpool(handle_older, by_name, request.headers, body)
+                return Response(status_code=202) if reply is None else JSONResponse(reply)
             method, params = check_request(request.headers, body)
             result = await run_in_threadpool(handle, by_name, method, params)
         except RpcError as err:
             message_id = body.get("id") if isinstance(body, dict) else None
             reply = {"jsonrpc": "2.0", "id": message_id, "error": err.body}
             return JSONResponse(reply, err.status)
-        info = {"name": "fernhollow-technician-tools", "version": __version__}
+        info = {"name": NAME, "version": __version__}
         done = {"resultType": "complete", "_meta": {f"{META}serverInfo": info}} | result
         return JSONResponse({"jsonrpc": "2.0", "id": body["id"], "result": done})
 
