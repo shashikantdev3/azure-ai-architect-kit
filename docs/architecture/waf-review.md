@@ -13,6 +13,7 @@ Rating: **Good** (good enough for a pilot, judged from the code: nobody has run 
 | Zone redundancy | Not enabled (Search Free/Basic with 1 replica; Container Apps not zone-redundant) | Gap | [ha-dr.md](ha-dr.md), module 15 |
 | Behaviour when a dependency fails | Model busy: clear message. No connection, or search down: a bare error 500. Empty index: "I don't know", with no alarm | Gap | C15.2 (seen with `scripts/failure_drill.py`) |
 | Health endpoint | `/health` exists; no Container Apps probes configured yet | Partial | C00.4 |
+| Health endpoint | Liveness and readiness probe `/health` on port 8000 after the real API image exists; omitted for the initial port-80 placeholder | Good | C00.4 |
 | Index can be rebuilt | Yes, from `data/docs` with one command | Good | |
 
 ## Security
