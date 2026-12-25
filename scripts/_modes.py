@@ -36,7 +36,7 @@ MODES: dict[str, dict[str, str]] = {
     "payg": {"LLM_PROVIDER": "azure", "SEARCH_PROVIDER": "azure"},
     "env": {},
 }
-AZD_PREFIXES = ("AZURE_", "APPLICATIONINSIGHTS_", "EMBEDDING_DIMENSIONS")
+AZD_PREFIXES = ("AZURE_", "APPLICATIONINSIGHTS_", "EMBEDDING_DIMENSIONS", "CHUNK_")
 
 
 def apply_mode(mode: str) -> list[str]:
@@ -60,3 +60,17 @@ def apply_mode(mode: str) -> list[str]:
     os.environ.setdefault("DEPLOYMENT_PROFILE", mode)
     os.environ.setdefault("DATA_DIR", str(ROOT / "data" / "docs"))
     return from_dotenv
+
+
+def load_documents(settings, rag) -> None:
+    """Fill the in-memory index. Qdrant and Azure AI Search keep their documents themselves."""
+    from fernhollow.ingest import ingest
+
+    if settings.search_provider == "memory":
+        ingest(
+            settings.data_dir,
+            rag.embedder,
+            rag.retriever,
+            chunk_max_chars=settings.chunk_max_chars,
+            chunk_overlap=settings.chunk_overlap,
+        )

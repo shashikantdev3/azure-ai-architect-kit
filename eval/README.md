@@ -69,3 +69,11 @@ rounded summary nDCG falls below the threshold.
 ## Adding questions
 
 Add a line to `golden.jsonl`. Keep questions realistic, use only facts from `data/docs`, and give each a new `id`. Adding a hard question that today's pipeline fails is a great first contribution.
+
+## Other test sets (module 09)
+
+| File | What it holds | Used by |
+|---|---|---|
+| [agent_cases.jsonl](agent_cases.jsonl) | Questions for the technician agent, with the tools it must use | `python scripts/run_quality.py agent` |
+| [judge_sample.jsonl](judge_sample.jsonl) | Answers that a person has already scored, to check the judge | `python scripts/run_quality.py judge` |
+| [attacks.jsonl](attacks.jsonl) | Attacks and harmless questions that only look dangerous | `python scripts/run_quality.py attacks` |

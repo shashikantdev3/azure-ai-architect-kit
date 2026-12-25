@@ -1,0 +1,172 @@
+"""A small MCP server: it offers the read-only technician tools to any MCP client.
+
+Written by hand against the specification of 2026-07-28 so that you can see the protocol:
+one HTTP endpoint, one JSON-RPC message per POST, and no session. It supports tools only (no
+resources, prompts or streaming) and only this protocol version. For a real server use the
+official SDK. See modules/08-mcp-and-a2a.
+"""
+
+from __future__ import annotations
+
+import base64
+import json
+
+from fastapi import FastAPI, Request, Response
+from fastapi.concurrency import run_in_threadpool
+from fastapi.responses import JSONResponse
+
+from . import __version__
+from .agent import Tool, ToolCall, run_tool
+from .tokens import EntraTokenChecker, ScopeError, TokenError
+
+VERSION = "2026-07-28"
+META = "io.modelcontextprotocol/"
+MAX_BODY = 64_000
+INVALID_PARAMS, UNKNOWN_METHOD = -32602, -32601
+HEADER_MISMATCH, UNSUPPORTED_VERSION = -32020, -32022
+CACHE = {"ttlMs": 300_000, "cacheScope": "public"}
+
+
+class RpcError(Exception):
+    def __init__(self, status: int, code: int, message: str, data: dict | None = None) -> None:
+        super().__init__(message)
+        self.status = status
+        self.body = {"code": code, "message": message} | ({"data": data} if data else {})
+
+
+def describe(tool: Tool) -> dict:
+    function = tool.spec()["function"]
+    return {
+        "name": tool.name,
+        "description": tool.description,
+        "inputSchema": function["parameters"],
+        "annotations": {"readOnlyHint": not tool.writes},
+    }
+
+
+def handle(tools: dict[str, Tool], method: str, params: dict) -> dict:
+    """The three methods of this server. Nothing is remembered between two calls."""
+    if method == "server/discover":
+        about = "Read-only facts about Fernhollow turbines, spare parts and manuals."
+        return (
+            {"supportedVersions": [VERSION], "capabilities": {"tools": {}}}
+            | CACHE
+            | {"instructions": about}
+        )
+    if method == "tools/list":
+        return {"tools": [describe(tool) for tool in tools.values()]} | CACHE
+    if method == "tools/call":
+        name = params.get("name")
+        if name not in tools:
+            raise RpcError(400, INVALID_PARAMS, f"Unknown tool: {name}")
+        call = ToolCall("", name, json.dumps(params.get("arguments") or {}))
+        result = run_tool(tools, call, approve=None).result
+        failed = "error" in result
+        text = result["error"] if failed else json.dumps(result, ensure_ascii=False)
+        reply = {"content": [{"type": "text", "text": text}], "isError": failed}
+        return reply if failed else reply | {"structuredContent": result}
+    raise RpcError(404, UNKNOWN_METHOD, f"Method not found: {method}")
+
+
+def check_request(headers, body: object) -> tuple[str, dict]:
+    """Headers repeat parts of the body so that gateways can route. Both must agree."""
+    if not isinstance(body, dict) or "id" not in body or not isinstance(body.get("method"), str):
+        raise RpcError(400, -32600, "Send one JSON-RPC request with an id and a method.")
+    params = body.get("params") or {}
+    meta = params.get("_meta") if isinstance(params, dict) else None
+    version = headers.get("mcp-protocol-version")
+    if not version or not headers.get("mcp-method"):
+        needs = f"Missing MCP headers. This server supports protocol version {VERSION} only."
+        raise RpcError(400, HEADER_MISMATCH, needs)
+    if not isinstance(meta, dict) or f"{META}clientCapabilities" not in meta:
+        raise RpcError(400, INVALID_PARAMS, f"params._meta needs {META}clientCapabilities.")
+    expected = {"mcp-protocol-version": meta.get(f"{META}protocolVersion")}
+    expected["mcp-method"] = body["method"]
+    if body["method"] == "tools/call":
+        expected["mcp-name"] = params.get("name")
+    for header, value in expected.items():
+        if decode(headers.get(header)) != value:
+            raise RpcError(400, HEADER_MISMATCH, f"Header {header} does not match the body.")
+    if version != VERSION:
+        data = {"supported": [VERSION], "requested": version}
+        raise RpcError(400, UNSUPPORTED_VERSION, "Unsupported protocol version", data)
+    return body["method"], params
+
+
+def decode(value: str | None) -> str | None:
+    """Values that are not plain ASCII arrive as =?base64?...?=."""
+    if value and value.startswith("=?base64?") and value.endswith("?="):
+        try:
+            return base64.b64decode(value[9:-2], validate=True).decode()
+        except ValueError:
+            return None
+    return value
+
+
+def create_mcp_app(
+    tools: list[Tool],
+    *,
+    tokens: EntraTokenChecker | None = None,
+    public_url: str = "http://127.0.0.1:8001",
+    allowed_origins: tuple[str, ...] = (),
+) -> FastAPI:
+    if any(tool.writes for tool in tools):
+        raise ValueError("This server is read-only. Do not add a tool that changes something.")
+    by_name = {tool.name: tool for tool in tools}
+    app = FastAPI(title="Fernhollow MCP server", docs_url=None, redoc_url=None, openapi_url=None)
+    metadata_path = "/.well-known/oauth-protected-resource/mcp"
+
+    scope = f"api://{tokens.audience}/{tokens.permission}" if tokens else ""
+
+    def refuse(status: int, message: str, error: str) -> Response:
+        challenge = f'Bearer error="{error}", resource_metadata="{public_url}{metadata_path}"'
+        headers = {"WWW-Authenticate": f'{challenge}, scope="{scope}"'}
+        return JSONResponse({"error": message}, status, headers)
+
+    @app.get("/health")
+    def health() -> dict:
+        return {"status": "ok"}
+
+    @app.get(metadata_path)
+    def resource_metadata() -> Response:
+        """Tells a client where to sign in (OAuth protected resource metadata, RFC 9728)."""
+        if tokens is None:
+            return Response(status_code=404)
+        body = {"resource": f"{public_url}/mcp", "authorization_servers": [tokens.issuer]}
+        body["scopes_supported"] = [scope]
+        return JSONResponse(body)
+
+    @app.post("/mcp")
+    async def mcp(request: Request) -> Response:
+        origin = request.headers.get("origin")
+        if origin and origin not in allowed_origins:  # a web page is calling: DNS rebinding
+            return JSONResponse({"error": "This origin is not allowed."}, 403)
+        if tokens:
+            try:
+                await run_in_threadpool(tokens.check, request.headers.get("authorization"))
+            except TokenError as err:
+                return refuse(401, str(err), "invalid_token")
+            except ScopeError as err:
+                return refuse(403, str(err), "insufficient_scope")
+        raw = b""
+        async for part in request.stream():
+            raw += part
+            if len(raw) > MAX_BODY:
+                return JSONResponse({"error": "The message is too large."}, 413)
+        body: object = None
+        try:
+            try:
+                body = json.loads(raw)
+            except ValueError as err:
+                raise RpcError(400, -32700, "The body is not JSON.") from err
+            method, params = check_request(request.headers, body)
+            result = await run_in_threadpool(handle, by_name, method, params)
+        except RpcError as err:
+            message_id = body.get("id") if isinstance(body, dict) else None
+            reply = {"jsonrpc": "2.0", "id": message_id, "error": err.body}
+            return JSONResponse(reply, err.status)
+        info = {"name": "fernhollow-technician-tools", "version": __version__}
+        done = {"resultType": "complete", "_meta": {f"{META}serverInfo": info}} | result
+        return JSONResponse({"jsonrpc": "2.0", "id": body["id"], "result": done})
+
+    return app

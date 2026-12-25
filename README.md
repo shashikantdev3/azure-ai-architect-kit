@@ -97,11 +97,11 @@ Each module has the concept in plain English, then architect depth, a diagram, t
 | 03 | [Embeddings and vector search](modules/03-embeddings-and-vector-search/README.md) | Vector, BM25 and hybrid (RRF) search by hand, index sizing | Local + Free tier | 2 | Ready |
 | 04 | [RAG pipeline end to end](modules/04-rag-pipeline/README.md) | Ingest, index, retrieve, answer with citations | Free tier + Pay-as-you-go | 3 | Ready |
 | 05 | [Advanced RAG and retrieval evaluation](modules/05-advanced-rag/README.md) | Precision, recall, nDCG, failure buckets, a release gate; semantic ranker and agentic retrieval | Local + Free tier | 4 | Ready |
-| 06 | Tool calling and single agents | A technician agent with tools (Microsoft Agent Framework) | Pay-as-you-go | 5 | Planned |
-| 07 | Multi-agent orchestration and human approval | Triage, parts and warranty agents with an approval step | Pay-as-you-go | 6 | Planned |
-| 08 | MCP server and client, A2A | A work-order MCP server used by Foundry Agent Service | Pay-as-you-go | 7 | Planned |
-| 09 | Evaluation, content safety, red teaming | Foundry evaluators, Prompt Shields, red team run | Pay-as-you-go | 8 | Planned |
-| 10 | Observability and tracing | OpenTelemetry traces and an operations dashboard | Pay-as-you-go | 9 | Planned |
+| 06 | [Tools and single agents](modules/06-tools-and-agents/README.md) | A technician agent that looks things up before it answers | Local | 5 | Ready |
+| 07 | [Multi-agent and human approval](modules/07-multi-agent-and-approval/README.md) | A visit plan by three agents that waits for a person | Local | 6 | Ready |
+| 08 | [MCP server and client, A2A](modules/08-mcp-and-a2a/README.md) | Tools behind the MCP standard, with a token check | Local | 7 | Ready |
+| 09 | [Evaluation, content safety, red teaming](modules/09-evaluation-and-safety/README.md) | Three measurements for a release decision, and a shield | Local + Pay-as-you-go | 8 | Ready |
+| 10 | [Observability and tracing](modules/10-observability/README.md) | Traces for each question, and an error budget | Local + Pay-as-you-go | 9 | Ready |
 | 11 | Identity and security architecture | The `secure` profile, explained and extended | Secure | 9 | Planned |
 | 12 | API Management AI gateway and cost control | Token limits, model routing, chargeback | Pay-as-you-go | 10 | Planned |
 | 13 | LLMOps: CI/CD, evaluation gates, IaC | OIDC pipeline with an eval gate | Pay-as-you-go | 11 | Planned |
