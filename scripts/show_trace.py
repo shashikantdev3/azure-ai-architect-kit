@@ -1,8 +1,10 @@
 """Show what happens inside one question: every step and its time. No Azure needed.
 
   python scripts/show_trace.py "What is the wind speed limit for climbing the tower?"
+  python scripts/show_trace.py --sources "What is the wind speed limit for climbing the tower?"
   python scripts/show_trace.py --puzzle 1 "What is the wind speed limit for climbing the tower?"
 
+With --sources you also see which manuals the search found.
 With --puzzle 1, 2 or 3 something is wrong with the app. Find out what, from the trace only.
 See modules/10-observability.
 """
@@ -29,6 +31,17 @@ def break_something(rag, puzzle: int) -> None:
         rag.retrieve = lambda question: [retrieve(question) for _ in range(6)][-1]
 
 
+def source_lines(hits: list, min_score: float | None) -> list[str]:
+    """The pieces that the model gets, best first."""
+    if not hits:
+        reason = "" if min_score is None else f" No piece had {min_score} points or more."
+        return [f"Manuals found: none.{reason}"]
+    return ["Manuals found:"] + [
+        f"  [{number}] {hit.score:.2f}  {hit.chunk.doc_id}: {hit.chunk.section}"
+        for number, hit in enumerate(hits, start=1)
+    ]
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawTextHelpFormatter
@@ -36,6 +49,7 @@ def main() -> int:
     parser.add_argument("question")
     parser.add_argument("--profile", choices=MODES, default="stub")
     parser.add_argument("--puzzle", type=int, choices=(1, 2, 3))
+    parser.add_argument("--sources", action="store_true", help="also show the manuals found")
     args = parser.parse_args()
     sys.stdout.reconfigure(encoding="utf-8")
     try:
@@ -63,6 +77,8 @@ def main() -> int:
     with record("answer one question") as traces:
         answer = rag.answer(args.question)
     print("\n".join(traces[0].lines()))
+    if args.sources:
+        print("\n".join(["", *source_lines(answer.hits, settings.min_score)]))
     print(f"\n{answer.text}")
     return 0
 

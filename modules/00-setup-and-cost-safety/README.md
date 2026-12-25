@@ -71,6 +71,16 @@ All other modules begin with these two steps, so do them once now.
 
 This is a second program, the **agent**. The chat page only reads manuals. The agent also looks up turbines and spare parts. It has no page of its own, so from module 06 on you work in the terminal. The stand-in lists what it found, as raw data; a real model would write sentences.
 
+### Open, search and undo
+
+You need this from module 01 on. Do you have an editor such as VS Code? Then you know all three.
+
+| You want to | Do this in Windows |
+|---|---|
+| Look into a file | In Explorer, click it with the right button, then **Open with**, then **Notepad**. Do not double-click a file that ends with `.py`: Windows may run it |
+| Find a word in the files of a folder | In the terminal: `Select-String -Path infra\modules\* -Pattern disableLocalAuth`. Put your own folder and word there. On a Mac or Linux: `grep -rn disableLocalAuth infra/modules` |
+| Undo a change in a file | Leave the file open after you save it. Then press Ctrl+Z until the old text is back, and save again. With Git, `git restore` and the name of the file does the same |
+
 ### Task 00.3: Know the price before you spend
 
 **Cost:** Local | **Time:** 5 min

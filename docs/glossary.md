@@ -15,7 +15,7 @@ The words of this kit in plain English. The first table is enough for the start.
 | **Fork** | Your own copy of a repository on GitHub. You need it to propose a change. |
 | **Pull request** | Your proposal to take a change into the original repository. |
 | **CI (continuous integration)** | Checks that GitHub runs by itself on every change. |
-| **Test, pytest** | A small program that checks other code. `pytest` runs all tests in a folder and counts how many pass. |
+| **Test, pytest** | A small program that checks other code. `pytest` runs all tests in a folder and counts how many pass. With `-x` it stops at the first one that fails. With `-k "words"` it runs only the tests with these words in their name, and calls the others "deselected". |
 | **Script** | A small program that you start with one command, such as `python scripts/start.py`. |
 | **Endpoint** | The web address at which a service answers. |
 | **Nacelle** | The housing at the top of a wind turbine. The machines are in it, and technicians work there. |
@@ -26,39 +26,49 @@ The words of this kit in plain English. The first table is enough for the start.
 
 | Term | Plain English | Where it shows up |
 |---|---|---|
+| **BM25** | The usual formula for a search by words. Rare words count more, and long texts get no advantage. | Module 03 |
+| **Chunk** | A small piece of a manual. The search finds pieces, not whole manuals. | Module 04 |
+| **Citation** | The number behind a sentence, such as `[2]`. It says which source the sentence comes from. | Module 04 |
+| **Cosine similarity** | How near two embeddings are. 1 means the same direction, 0 means no relation. | Module 03 |
+| **Deployment (model)** | A model in Azure, switched on under a name that you choose. The app only knows this name, for example `chat`. | Module 01 |
+| **Embedding** | A text, turned into a list of numbers. Texts with a similar meaning get similar numbers. | Module 03 |
+| **Failure bucket** | The reason why a test question failed. For example: the page was not found, or a fact is missing in the answer. | Module 05 |
+| **Foundry (Microsoft Foundry)** | The place in Azure for AI models and agents. Its earlier name was Azure AI Foundry. | Module 01 |
+| **Golden set** | The list of test questions with known answers, in `eval/golden.jsonl`. | Module 01 |
+| **Hit rate** | For how many of the test questions the search found the right document. | Module 01 |
+| **Hybrid search** | A search by words and a search by meaning, joined into one list. | Module 03 |
+| **JSON schema** | The description of a form: which fields it has, and what goes into each field. | Module 02 |
+| **MRR (mean reciprocal rank)** | How high up the right document is, on average. 1 means always in first place. | Module 03 |
+| **Quota (TPM)** | How many tokens a minute you may use. If you ask for more, Azure answers "too busy" (HTTP 429). | Module 01 |
+| **RAG (retrieval-augmented generation)** | First find the right pages, then let the model write an answer from them. | Module 04 |
+| **RRF (Reciprocal Rank Fusion)** | A simple way to join two result lists. What is near the top in both lists wins. | Module 03 |
+| **Structured outputs** | The model must fill in a form, so that a program can read the answer. | Module 02 |
+| **Token (model)** | A piece of a word. Models read and write tokens, and you pay for each of them. | [Costs](costs.md) |
+
+### More words from the architect pages 01 to 05
+
+| Term | Plain English | Where it shows up |
+|---|---|---|
 | **Agentic retrieval** | Azure AI Search lets a model split a question into smaller searches, run them in parallel and merge the results, with citations. | Module 05 |
-| **BM25** | The classic keyword scoring formula: matching words count, rare words count more, and very long chunks are slightly penalised. Azure AI Search uses it for full-text search. | Module 03 |
-| **Chunk** | A small piece of a document that is indexed and retrieved on its own. | Module 04 |
-| **Citation** | A pointer from a sentence in the answer to the source it came from, like `[2]`. | Module 04 |
-| **Cosine similarity** | A score for how close two embeddings point in the same direction: 1 is identical meaning, 0 unrelated. | Module 03 |
 | **Data Zone Standard** | A model deployment type that keeps processing inside a data zone such as the EU or US, billed per token. | Module 01 |
-| **Deployment (model)** | A named instance of a model in your Foundry resource, with its own capacity. The app calls the deployment name, for example `chat`. | Module 01 |
-| **Embedding** | A list of numbers that represents the meaning of text. Similar meanings give similar numbers. | Module 03 |
 | **Exhaustive KNN** | Finding nearest vectors by comparing the question with every vector. Exact but slow at scale; used to measure how much an approximate index (HNSW) misses. | Module 03 |
-| **Failure bucket** | In this kit, the reason a golden question failed (not retrieved, ranked low, wrongly refused, facts missing, not cited, missed refusal). Each bucket points to a different fix. | Module 05 |
 | **Few-shot prompting** | Putting one or more worked examples in the prompt so the model copies their format and style. Costs tokens on every call. | Module 02 |
-| **Foundry (Microsoft Foundry)** | Microsoft's platform for building AI apps and agents, formerly Azure AI Foundry. Holds models, projects, agents and evaluations. | Module 01 |
 | **Global Standard** | A model deployment type where Azure routes your requests to capacity anywhere in the world, billed per token. | Module 01 |
 | **Grounding** | Making the model answer from given sources instead of its own memory. | Module 04 |
 | **HNSW** | The algorithm Azure AI Search uses to find nearest vectors fast, trading a little accuracy for speed. | Module 03 |
-| **Hybrid search** | Running keyword search and vector search together and merging the results. | Module 04 |
 | **Ingestion** | Loading documents, chunking, embedding and storing them in the index. | Module 04 |
-| **JSON schema** | A description of the fields, types and required parts of a JSON document. Structured outputs use it as the form the model must fill in. | Module 02 |
 | **Knowledge base (Foundry IQ)** | The Azure AI Search object that runs agentic retrieval over one or more knowledge sources, such as an index. | Module 05 |
 | **Model retirement** | The date after which a model version stops working. Before that it is "deprecated": subscriptions that never used it cannot deploy it. | Module 01 |
 | **nDCG** | A score from 0 to 1 for whether the relevant results are near the top of the list, not just somewhere in it. | Module 05 |
 | **Pre-filter** | Applying a filter (for example site or document type) before the vector search, so you still get k results that all match. The default for new Azure AI Search indexes. | Module 03 |
 | **Precision@k / Recall@k** | Precision: how much of the top k is relevant. Recall: how much of what is relevant made it into the top k. | Module 05 |
 | **Prompt caching** | Azure reuses work for an identical prompt start (at least 1,024 tokens), and bills those cached input tokens at a lower price. | Module 02 |
+| **PTU (provisioned throughput)** | Reserved model capacity you pay for by the hour, for predictable latency at high volume. The opposite of pay per token. | Modules 01 and 12 |
 | **Quantisation (vectors)** | Storing each vector number in fewer bits (for example 8 instead of 32) to cut memory and cost, at some loss of accuracy that rescoring can win back. | Module 03 |
 | **Query rewriting** | Asking the search the same question in several ways (by a model or by rules) and merging the results, to catch different wording. | Module 05 |
-| **Quota (TPM)** | How many tokens per minute a subscription may use for a model, per region and deployment type. Requests above it get HTTP 429. | Module 01 |
-| **RAG (retrieval-augmented generation)** | Find relevant passages first, then have the model answer from them. | Module 04 |
 | **Reasoning tokens** | Tokens a reasoning model spends thinking before it answers. Not shown in the answer, but billed as output tokens. | Module 01 |
 | **Reranker score** | The semantic ranker's score from 0 (irrelevant) to 4 (answers the question completely). | Module 05 |
-| **RRF (Reciprocal Rank Fusion)** | A simple way to merge two ranked lists: items ranked high in either list rise to the top. Used in hybrid search. | Module 04 |
 | **Semantic ranker** | An Azure AI Search feature that re-orders the top results using a language model, for better relevance. | Module 05 |
-| **Structured outputs** | A model feature that makes the reply follow your JSON schema exactly (strict mode), so code can rely on its shape. | Module 02 |
 | **Top k** | How many search results are passed on, for example the top 4 chunks. | Module 04 |
 | **Vector index size** | The memory an index needs for its vectors: roughly chunks x dimensions x bytes per number, plus overhead. Often what decides the search tier. | Module 03 |
 
@@ -69,6 +79,7 @@ The words of this kit in plain English. The first table is enough for the start.
 | **A2A (Agent2Agent)** | An open protocol for AI agents built by different teams or vendors to talk to each other. Version 1.0, run under the Linux Foundation. | Module 08 |
 | **Agent** | A program in which a model decides the next step, such as which tool to use, inside limits that your code sets. | Module 06 |
 | **Agent card** | A small public file in which an agent says what it can do and how to reach it. Part of A2A. | Module 08 |
+| **App registration** | The entry of your app in Entra ID. It has an ID, and it says who may ask for access to the app. | Modules 08 and 16 |
 | **Approval** | A stop where a person reads exactly what will happen and says yes or no. If the plan changes afterwards, the yes no longer counts. | Module 07 |
 | **Attack success rate** | The share of attacks that got through. Lower is better. | Module 09 |
 | **Audience, issuer** | Two fields in a sign-in token. Audience: which app the token is for. Issuer: who made it. Check both. | Module 08 |
@@ -93,9 +104,12 @@ The words of this kit in plain English. The first table is enough for the start.
 | **Prompt injection** | Text that tries to make the model ignore its instructions. Direct: in the question. Indirect: hidden in documents or tool results. | Module 09 |
 | **Red teaming** | Attacking your own AI system on purpose to find unsafe behaviour before others do. | Module 09 |
 | **Sampling** | Keeping only some of the traces to save money. Each kept one says how many it stands for. | Module 10 |
+| **Scope (permission)** | What a user allows an app to do in their name, such as `read`. In the token it is the field `scp`. | Modules 08 and 16 |
 | **SLA and SLO** | SLA: a contract with money back. SLO: your own goal, usually stricter in what it measures. | Modules 10 and 15 |
 | **Span, trace** | A trace is the story of one request. A span is one step in it, with a start and an end. | Module 10 |
 | **Stateless** | The server remembers nothing between two requests, so any copy of it can answer. | Module 08 |
+| **Streamable HTTP** | The way MCP messages travel over the internet: normal web requests to one address. | Modules 08 and 16 |
+| **Tenant** | Your organisation's own area in Microsoft's cloud, with its users, apps and rules. | Modules 08 and 16 |
 | **Token (sign-in)** | A kind of entry ticket. You get it when you sign in, and a service checks it before it lets you in. | Module 08 |
 | **Tool (function calling)** | A function that the model may ask your code to run. The model only asks; your code decides. | Module 06 |
 | **Workflow** | Steps in a fixed order that your code controls. Agents can work inside some of the steps. | Module 07 |
@@ -113,6 +127,7 @@ The words of this kit in plain English. The first table is enough for the start.
 
 | Term | Plain English | Where it shows up |
 |---|---|---|
+| **ADR (architecture decision record)** | One page that says what was decided, why, and what it costs you. | [architecture](architecture/README.md#decisions), module 15 |
 | **azd (Azure Developer CLI)** | A command-line tool that provisions infrastructure and deploys code with one command, `azd up`, and removes it with `azd down`. | Module 00 |
 | **Bicep** | Microsoft's language for describing Azure resources as code. It compiles to ARM templates. | `infra/` |
 | **Budget** | A cost limit in Azure Cost Management that sends alerts. It does not stop spending. | Module 00 |
@@ -123,14 +138,11 @@ The words of this kit in plain English. The first table is enough for the start.
 | **Evaluation (eval)** | Measuring an AI system with a fixed set of questions and scores, so you can compare changes with numbers, not feelings. | `eval/` |
 | **Foundry IQ** | The new name of Azure AI Search since November 2026. Before that, it meant only a knowledge layer on top of it. See [old and new names](service-names.md). | ADR 0002 |
 | **Foundry Local** | A Microsoft runtime that runs small models on your own device, with an OpenAI-compatible API. | ADR 0004 |
-| **Golden set** | The fixed list of test questions with expected answers or sources. | `eval/golden.jsonl` |
-| **Hit rate** | The share of questions where retrieval found an expected document in the top results. | `eval/` |
 | **Hook** | A script that runs by itself before or after a step, for example after a deployment. | `azure.yaml` |
 | **Level (challenge)** | In this kit, which kind of judgment a challenge proves: Architect, Senior or Principal. | [role-levels.md](role-levels.md) |
 | **LTS (long-term support)** | A .NET release supported for three years. .NET 10 is the current LTS (support ends 14 November 2028); the releases in between are STS, with shorter support. | `src/dotnet` |
 | **Managed identity** | An identity Azure gives to a resource (like our Container App) so it can sign in to other services without any password or key. | ADR 0005 |
 | **Microsoft.Extensions.AI** | .NET libraries with one interface for chat (`IChatClient`) and one for embeddings (`IEmbeddingGenerator`), so the code does not depend on which model provider is behind them. | `src/dotnet` |
-| **MRR (mean reciprocal rank)** | How high the first correct result is ranked, averaged over questions. 1.0 means always first. | `eval/` |
 | **OIDC (OpenID Connect) federation** | Lets GitHub Actions sign in to Azure with short-lived tokens instead of stored secrets. | Deploy test workflow |
 | **Profile** | In this kit, a named deployment option: stub, local, free, payg, secure or full (plus env for your own resources). | [profiles.md](profiles.md) |
 | **RBAC (role-based access control)** | Giving identities roles (like "Search Index Data Reader") that allow specific actions. | ADR 0005 |
@@ -138,5 +150,4 @@ The words of this kit in plain English. The first table is enough for the start.
 | **Semantic Kernel** | Microsoft's earlier open-source library for AI apps and agents. Microsoft Agent Framework is its successor; this kit does not use it. | ADR 0010 |
 | **Soft delete / purge** | Some Azure resources are kept for a while after deletion (soft delete). Purge deletes them for good. | Module 00 |
 | **System prompt** | The fixed instructions sent to the model with every request, defining its rules and role. | `src/fernhollow/rag.py` |
-| **Token (model)** | A piece of a word that models read and write. Models are billed per million tokens. | [costs.md](costs.md) |
 | **Well-Architected Framework (WAF)** | Microsoft's guidance for good cloud design across five pillars: reliability, security, cost, operations, performance. | [waf-review.md](architecture/waf-review.md) |

@@ -1,7 +1,8 @@
 """Tests for Task 02.3.
 
-  pytest modules/02-prompts-and-structured-outputs/starter -q                        # starter
-  STARTER_IMPL=solution pytest modules/02-prompts-and-structured-outputs/starter -q  # CI
+  pytest modules/02-prompts-and-structured-outputs/starter -x
+
+It tests your starter file. CI sets STARTER_IMPL=solution to test solution.py.
 """
 
 import copy
@@ -99,7 +100,8 @@ def test_plain_text_falls_back_with_citations():
 
 
 def test_wrong_shape_or_types_fall_back():
-    for reply in ({**GOOD, "extra": 1}, {**GOOD, "citations": ["1"]}, {**GOOD, "status": "ok"}):
+    wrong = [{**GOOD, "extra": 1}, {**GOOD, "citations": ["1"]}, {**GOOD, "status": "ok"}]
+    for reply in (*wrong, 5, None, [GOOD]):  # the last three are valid JSON, but no form
         assert impl.parse_answer(json.dumps(reply), source_count=4)["parsed"] is False
 
 

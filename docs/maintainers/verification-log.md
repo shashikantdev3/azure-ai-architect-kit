@@ -85,7 +85,7 @@ Nothing yet. Every row below needs a real test.
 | A second deployment `chat-nano` (gpt-5.4-nano) can be added and evaluated next to `chat` | payg | Not yet proven (Task 01.5) |
 | Semantic ranker works on the AI Search Free tier (Learn and the pricing page disagree) | free | Not yet proven (Task 05.5) |
 | Search explorer steps in Tasks 03.6 and 05.5 match the current portal | free | Not yet proven |
-| A local embedding model (`nomic-embed-text`) scores paraphrases higher than the stub in `try_search.py similar` | local | Not yet proven (Task 03.1) |
+| A local embedding model (`nomic-embed-text`) scores paraphrases higher than the stub in `try_search.py similar` | local | Not yet proven (Task 03.7) |
 
 ## 4. The deployment test
 

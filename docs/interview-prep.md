@@ -130,3 +130,7 @@ Best practised at Principal level; see [role-levels.md](role-levels.md).
 **Evaluation.** "A fixed set of questions with expected sources and facts. Every change to prompts, models or retrieval runs it, and CI blocks changes that make it worse."
 
 **Private networking.** "Each AI service gets a private IP in our network and its public access is turned off, so data never crosses the internet and only our apps can reach it."
+
+## Microsoft exams
+
+You need no exam to start, and none to finish. The modules fit these Microsoft exams: AI-103 (AI apps and agents), AI-500 (multi-agent solutions), AZ-305 (Azure architecture) and AB-100 (agentic business solutions). The architect pages say which skills they cover. AI-102 and AI-900 ended on 30 June 2026. Sources: [research notes](research-notes.md).

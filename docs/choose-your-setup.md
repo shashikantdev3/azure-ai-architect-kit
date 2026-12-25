@@ -33,16 +33,16 @@ Notes:
 
 ## Which modules each path supports
 
-Legend: **Yes** = the whole module. **Most** = all tasks except the Azure-only ones, which are marked in the module and are optional in modules 06 to 10. **Read** = you can read and design, but not run it. Modules 11 to 14 and 16 are still being written, and 15 is an outline. Their rows show the plan.
+Legend: **Yes** = the whole module. **Most** = all tasks except the Azure-only ones, which are optional. **Read** = you can read and design, but not run it. Modules 11 to 14 and 16 are still being written, and 15 is an outline. Their rows show the plan.
 
 | Module | 1 Stub | 2 Local | 3 Free | 4 / 5 Own subscription or resources | 6 Secure | 7 Full |
 |---|---|---|---|---|---|---|
 | 00 Setup and cost safety | Most | Most | Yes | Yes | Yes | Yes |
-| 01 Models and model selection | Most (6 of 8 tasks) | Most (local models) | Most | Yes | Yes | Yes (adds PTU) |
+| 01 Models and model selection | Most (with practice numbers) | Most (local models) | Most | Yes | Yes | Yes (adds PTU) |
 | 02 Prompts and structured outputs | Most (stub shows the fallback path) | Yes (schema following varies by model) | Yes | Yes | Yes | Yes |
-| 03 Embeddings and vector search | Most (6 of 7 tasks; hashing embeddings, not real meaning) | Yes (local embedding model) | Yes | Yes | Yes | Yes |
+| 03 Embeddings and vector search | Most (compares words, not meaning) | Yes (local embedding model) | Yes | Yes | Yes | Yes |
 | 04 RAG pipeline | Most | Yes | Yes | Yes | Yes | Yes |
-| 05 Advanced RAG | Most (5 of 7 tasks) | Most (no semantic ranker) | Yes (semantic ranker on Free not confirmed) | Yes | Yes | Yes |
+| 05 Advanced RAG | Most | Most (no semantic ranker) | Yes (semantic ranker on Free not confirmed) | Yes | Yes | Yes |
 | 06 Tools and agents | Most | Yes (model with tool calling) | Yes, with the local model | Yes | Yes | Yes |
 | 07 Multi-agent and human approval | Most | Yes | Yes, with the local model | Yes | Yes | Yes |
 | 08 MCP and A2A | Yes | Yes | Yes | Yes | Yes | Yes |
