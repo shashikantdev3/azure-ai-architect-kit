@@ -52,7 +52,10 @@ What to tear down, and the command.
 
 ## Next
 
-Link to the next module, to `architect-depth.md` and to this module's [challenges](CHALLENGES.md).
+- **Go on:** the next module, with one sentence about what you do there.
+- **With Azure or a real model:** the optional second page, if there is one.
+- **For your second visit:** `architect-depth.md`, and what it is about.
+- **More to build:** the [challenges](CHALLENGES.md) of this module.
 
 ## Tasks that need a real model or Azure
 

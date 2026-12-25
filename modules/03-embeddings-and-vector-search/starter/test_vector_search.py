@@ -1,7 +1,8 @@
 """Tests for Task 03.2.
 
-  pytest modules/03-embeddings-and-vector-search/starter -q                        # starter
-  STARTER_IMPL=solution pytest modules/03-embeddings-and-vector-search/starter -q  # CI
+  pytest modules/03-embeddings-and-vector-search/starter -x
+
+It tests your starter file. CI sets STARTER_IMPL=solution to test solution.py.
 """
 
 import importlib

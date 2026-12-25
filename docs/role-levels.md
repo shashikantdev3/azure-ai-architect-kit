@@ -35,7 +35,7 @@ Use this page to choose challenges, to plan the [capstone](capstone.md), and to 
 | Evidence | Where in the kit |
 |---|---|
 | Deployed and torn down the reference solution on your chosen path | Module 00 tasks |
-| Traced a request through the code and explained it in 60 seconds | Task 04.1, Task 04.7 |
+| Followed one question through the code and explained it to somebody | Task 04.1 |
 | Chose a model with numbers, not habit | Module 01 tasks, challenge C01.1 |
 | Built a structured output with a schema and a fallback | Module 02, challenge C02.1 |
 | At least two merged Architect-level challenges | Any module |

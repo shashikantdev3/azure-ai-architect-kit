@@ -1,187 +1,211 @@
-# Module 05: Advanced RAG and retrieval evaluation
+# Module 05: Better search, measured
 
-**You will build:** retrieval metrics beyond hit rate (precision, recall, nDCG), a failure analysis that puts every golden question in a bucket, a compare script that works as a release gate, and an evidence-based view of when semantic ranking and agentic retrieval are worth their cost.
-**Time:** about 5 hours. **Cost:** Local for most tasks; Free tier or Pay-as-you-go for the semantic ranker test (cents). **Week:** 4.
-**Certifications:** AI-103 (implement knowledge mining and RAG solutions), Applied Skill "Implement knowledge mining with Azure AI Search".
+- **You will build:** scores for a search, a list that says why each question failed, and a gate that stops a worse version.
+- **Time:** about 2.5 hours. Little time? Do tasks 05.2 and 05.3 (40 minutes, no code).
+- **Cost:** nothing.
+- **Before you start:** open a terminal in the kit's folder and type `.venv\Scripts\activate` ([how](../00-setup-and-cost-safety/README.md#task-002-come-back-tomorrow)). Unknown word? [Glossary](../../docs/glossary.md#finding-answers-modules-01-to-05).
 
 ## The idea in plain English
 
-In module 04 you built a RAG pipeline and measured it with one number for retrieval: hit rate, "did the right document show up at all". Advanced RAG is mostly about **knowing why it fails** and fixing the right thing.
+You ask a librarian about gearbox oil. They bring you four books. How good was that?
 
-Think of a librarian fetching books for a question. You can grade them on:
+- **Precision:** how many of the four were useful?
+- **Recall:** how many of the useful books in the library did they bring?
+- **nDCG:** were the useful ones on top of the pile?
 
-- **Precision:** of the books brought, how many were useful?
-- **Recall:** of the useful books, how many were brought?
-- **nDCG:** were the most useful books on top of the pile?
+Now an answer is wrong. Do not repair anything yet. First ask **why**. Was the right page not found? Was it far down? Was it there, and the model overlooked it? Or was there no answer at all, and the app should have said "I don't know"? Each of these needs another repair. So you sort all the failures first, and then you repair the largest group.
 
-When an answer is wrong, the cause is in one of a few places: the right text was never found, it was found but ranked low, it was found but the model ignored it, or the model answered when it should have said "I don't know". Each cause has a different fix, so you sort failures into buckets before you change anything.
-
-Then come the bigger tools:
-
-- **Semantic ranker:** a second, smarter librarian who re-reads the top 50 results and reorders them by meaning.
-- **Query rewriting:** asking the question several ways.
-- **Agentic retrieval:** a model breaks a complicated question into smaller searches, runs them in parallel and merges the results.
-
-Each one adds cost and latency, so you only keep what the numbers justify.
-
-## Architect depth
-
-- **Measure retrieval and generation separately.** Retrieval: hit rate, recall@k, precision@k, MRR, nDCG. Generation: keyword coverage, citations, refusals, groundedness (module 09). A model change cannot fix a retrieval miss, and a better index cannot fix a model that ignores its sources.
-- **Precision at the document level is capped** when only one document is relevant: if k is 4 and one document is expected, the best precision is 0.25. Read precision together with recall, and prefer nDCG when you care about order.
-- **Failure buckets drive the fix.**
-
-  | Bucket | Usual fix |
-  |---|---|
-  | `retrieval_miss` | Better chunking, hybrid search, synonyms, query rewriting, more data |
-  | `ranked_low` | Semantic ranker, scoring profiles, better titles and sections in chunks |
-  | `wrong_refusal` | Threshold too high, or too few chunks given to the model |
-  | `facts_missing` / `not_cited` | Prompt, chunk boundaries that split the fact, model choice |
-  | `missed_refusal` | Prompt rules, a retrieval score threshold, safety cases in the golden set |
-
-- **Thresholds trade one bucket for another.** Raising `MIN_RETRIEVAL_SCORE` turns some wrong answers into refusals, and some correct answers into refusals too. Sweep it and pick the setting from the numbers (Task 05.3).
-- **Semantic ranker** reranks only the top 50 results of the first query and cannot find documents that query missed. `@search.rerankerScore` runs from 0 to 4: 4 means the passage answers the question completely, 0 means irrelevant. It reads up to about 2,000 tokens per document from the fields in your semantic configuration (one title field, then content and keyword fields in priority order). It is charged per query when `queryType=semantic` and the search text is not empty: the first 1,000 queries a month are free, then about 1 USD per 1,000 ([research notes](../../docs/research-notes.md)). Sources: [Semantic ranking](https://learn.microsoft.com/azure/search/semantic-search-overview) (page dated 2026-08-05), [Configure semantic ranker](https://learn.microsoft.com/azure/search/semantic-how-to-configure) (2026-11-09).
-- **Semantic ranker on the Free tier is not confirmed.** Learn's tier pages and the pricing page disagree. Task 05.5 tests it.
-- **Scoring profiles** boost results by field weights, freshness, distance or tags, and work with keyword, vector and hybrid search and with semantic ranking. Use them for business rules such as "prefer the current revision of a procedure". Source: [Scoring profiles](https://learn.microsoft.com/azure/search/index-add-scoring-profiles) (page dated 2026-11-09).
-- **Query rewriting** (generative, up to 10 variants) is in **public preview**, needs semantic ranking, and can drop exact identifiers such as fault codes. Keep the original query in the mix. Source: [Query rewrite](https://learn.microsoft.com/azure/search/semantic-how-to-query-rewrite) (page dated 2026-11-09).
-- **Agentic retrieval** is the Foundry IQ pipeline for hard questions ([Agentic retrieval](https://learn.microsoft.com/azure/search/agentic-retrieval-overview), page dated 2026-11-23):
-  - A **knowledge base** over one or more **knowledge sources** plans subqueries with a chat model, runs them in parallel, reranks each with the semantic ranker and returns merged results with references.
-  - It has a generally available contract in REST API `2026-10-01`, with reasoning effort `minimal` (no planning), `low` and `medium`. Newer features are in preview versions.
-  - It costs tokens twice: retrieval tokens on the search service (the first 50 million a month free, then about 0.022 USD per million) and planning tokens on your Foundry model deployment.
-  - Learn says it "adds latency compared to a single-query pipeline, but it handles query complexity that a single query can't". Examples are multi-part questions, follow-ups that depend on chat history, and typos.
-- **Choose per question type, not per fashion.** Single facts and codes: hybrid, maybe plus semantic. Multi-part and conversational questions: agentic retrieval, if the latency budget allows. Build the golden set with these types tagged, and decide with per-type numbers (challenges C05.1 and C05.5).
-- **Chunking is still the biggest lever.** Keep titles and section names in chunks, do not split procedures in the middle, and re-run the eval after every change (C04.3).
-- **A comparison is a release gate.** Any change to chunking, retrieval, prompt or model needs a before and after on the same golden set and profile, with an agreed tolerance. Latency is noisy, so give it a wider, relative margin.
+At the end comes the most useful habit in this kit: **measure before, change one thing, measure after.** If something got worse, the new version does not go out.
 
 ## What changes in Fernhollow Assist
 
-Nothing in the default app. You add analysis tools in the module folder, and challenges move the useful parts into `src/fernhollow`.
+You build the tools that tell you whether a change to the app helped.
 
 ```mermaid
 flowchart LR
-    q([question]) --> plan{simple or complex?}
-    plan -->|code, single fact| hybrid[hybrid search<br/>BM25 + vector, RRF]
-    plan -->|multi-part, follow-up| agentic[agentic retrieval<br/>planned subqueries]
-    hybrid --> sem[semantic ranker<br/>top 50, score 0 to 4]
-    agentic --> sem
-    sem --> gate{score above<br/>threshold?}
-    gate -->|no| idk[I don't know]
-    gate -->|yes| llm[answer with citations]
-    llm --> eval[(eval results)]
-    eval --> analyse[analyse_results.py<br/>metrics + failure buckets]
-    analyse --> compare[compare before / after<br/>release gate]
+    q[37 test questions] --> a[app] --> r[(results)]
+    r --> b[sort the failures] --> f[change one thing] --> a
+    r --> g{worse than<br/>before?}
+    g -->|yes| s([stop])
+    g -->|no| o([release])
 ```
 
 ## Tasks
 
-### Task 05.1: Metrics beyond hit rate
+### Task 05.1: Write the scores
 
 **Cost:** Local | **Time:** 60 min
 
-1. Open `modules/05-advanced-rag/starter/retrieval_quality_starter.py`. Implement `precision_at_k`, `recall_at_k`, `ndcg_at_k`, `failure_bucket` and `regressions`.
-2. Run `pytest modules/05-advanced-rag/starter -q` until it passes. The reference answer is `solution.py`; try first.
+Open `modules/05-advanced-rag/starter/retrieval_quality_starter.py`. The reference answer is `solution.py`; try first. Each function has its formula and an example in the file. Run the tests after each part. The tests of the other parts then show up as "deselected".
 
-**Check it worked:** all starter tests pass, and you can explain why document-level precision@4 cannot go above 0.25 when one document is expected.
+**A. The scores.** Write `precision_at_k` and `recall_at_k`. The letter `k` is the number of results that you look at. Our app takes 4.
 
-### Task 05.2: Put every failure in a bucket
+```bash
+pytest modules/05-advanced-rag/starter -x -k "precision or recall"
+```
 
-**Cost:** Local | **Time:** 30 min
+**B. The reason.** Write `failure_bucket`.
 
-1. Run `python modules/05-advanced-rag/starter/analyse_results.py analyse eval/results/stub.json`.
-2. For each question outside the `ok` bucket, open it in `eval/golden.jsonl` and the matching item in the result file. Write one line on the cause.
-3. If you ran the Local profile in module 01 or 04, analyse that result file too and compare the buckets.
+```bash
+pytest modules/05-advanced-rag/starter -x -k "bucket"
+```
 
-**Check it worked:** you have a table (question, bucket, cause, likely fix), and you can say which bucket you would fix first and why.
+**C. The gate.** Write `regressions`. It lists everything that got worse.
 
-### Task 05.3: Sweep the retrieval threshold
+```bash
+pytest modules/05-advanced-rag/starter -x -k "regressions"
+```
 
-**Cost:** Local | **Time:** 30 min
-
-1. Run the stub eval three times with different thresholds, for example in PowerShell:
-
-   ```powershell
-   $env:MIN_RETRIEVAL_SCORE="0.0";  python scripts/run_eval.py --profile stub --label s00
-   $env:MIN_RETRIEVAL_SCORE="0.2";  python scripts/run_eval.py --profile stub --label s20
-   $env:MIN_RETRIEVAL_SCORE="0.35"; python scripts/run_eval.py --profile stub --label s35
-   ```
-
-   In bash, put the variable in front: `MIN_RETRIEVAL_SCORE=0.35 python scripts/run_eval.py ...`.
-2. Analyse each file and compare `s20` with `s35` using `analyse_results.py compare`.
-3. Remove the variable afterwards (`Remove-Item Env:MIN_RETRIEVAL_SCORE`) and delete the three result files.
-
-**Check it worked:** you can show which questions moved into `retrieval_miss` as the threshold rose, whether the missed refusal was fixed, and the exit code of `compare` (1 means the gate failed).
-
-### Task 05.4: Write the questions your users will really ask
-
-**Cost:** Local | **Time:** 30 min
-
-1. Copy `eval/golden.jsonl` to `eval/hard.jsonl` (do not commit it unless you do challenge C05.5).
-2. Add five questions in the same format, using only facts from `data/docs`: one with a typo in a key word, one that asks two things at once, one follow-up that only makes sense after another question ("and what about the brakes?"), one that uses a word the documents do not use, and one about a turbine model Fernhollow does not have (`"category": "out_of_scope"`, `"expected_docs": []`).
-3. Run `python scripts/run_eval.py --profile stub --label hard --golden eval/hard.jsonl`, then analyse the result with `--golden eval/hard.jsonl`.
-
-**Check it worked:** you know which of your five questions fail and in which bucket, and which of them agentic retrieval is designed for.
-
-### Task 05.5: Semantic ranker in Azure
-
-**Cost:** Free tier + Pay-as-you-go | **Time:** 40 min
-
-Needs the `free` or `payg` profile from module 00, with the index built. The first 1,000 semantic queries a month are free.
-
-1. In the Azure portal, open your search service, then Indexes, `fernhollow-docs`, Semantic configurations. Add one: title field `title`, content field `text`, keyword field `section`.
-2. In Search explorer (JSON view), run a query with and without semantic ranking, for example `{"search": "what stops the rotor turning while I work inside", "select": "doc_id,section", "top": 5}`, then the same with `"queryType": "semantic", "semanticConfiguration": "<your name>"`.
-3. Compare the order and the `@search.rerankerScore` values for three questions, including one fault code.
-4. Record whether the semantic query worked on your tier. If it fails on Free, record the error message.
-
-**Check it worked:** you have the before and after order for three questions and one line: "semantic ranker works / does not work on the Free tier (date)". Open a pull request that adds that line to [the verification log](../../docs/maintainers/verification-log.md).
-
-### Task 05.6: Classic or agentic? Decide per question type
-
-**Cost:** Local | **Time:** 30 min
-
-1. Read [Agentic retrieval](https://learn.microsoft.com/azure/search/agentic-retrieval-overview) and note what it costs and what it adds.
-2. Fill in a table for four Fernhollow question types (fault code, single procedure fact, two-part question, follow-up in a conversation): the retrieval you would use, the expected latency impact, the cost drivers, and the evidence you would need.
-3. Write it as a short ADR draft with a "how we will measure" section.
-
-**Check it worked:** the ADR makes a different choice for at least two question types and names the metric and threshold that would change your mind.
-
-### Task 05.7: Explain it in 60 seconds
-
-**Cost:** Local | **Time:** 15 min
-
-Explain to a study partner: precision versus recall versus nDCG, the failure buckets and their fixes, what the semantic ranker can and cannot do, and when agentic retrieval is worth its latency.
-
-**Check it worked:** all four points in about a minute, without notes.
-
-## Common mistakes
-
-- **Tuning the prompt when retrieval is the problem.** Bucket first.
-- **One metric for everything.** Hit rate can stay flat while ranking gets worse; watch nDCG and MRR.
-- **Expecting the semantic ranker to find missing documents.** It only reorders the top 50.
-- **Thresholds copied between search modes or embedding models.** Re-tune them every time.
-- **A golden set of easy questions only.** Add typos, multi-part questions, follow-ups and out-of-scope traps, tagged by type.
-- **Turning on agentic retrieval everywhere** without a latency budget or a per-type comparison.
-- **Calling a run better because of one good answer.** Compare whole runs with a tolerance.
-
-## Interview questions
-
-1. Your RAG assistant gives wrong answers on 15% of questions. How do you find out why?
-2. What is the difference between recall@k, precision@k and nDCG, and which do you put in a release gate?
-3. When would you add a semantic ranker, and how would you prove it was worth it?
-4. A product owner wants "agentic retrieval" because it is new. How do you decide?
+**Check it worked:** all three commands say `2 passed`.
 
 <details>
-<summary>Model answers</summary>
+<summary>Extra, if you like formulas: nDCG</summary>
 
-1. Run the golden set and put each failure in a bucket: not retrieved, retrieved but ranked low, retrieved but the model ignored or refused it, or answered when it should have refused. Read the failing items, not just the averages. Then fix the biggest bucket with the matching lever (chunking or hybrid for misses, reranking for order, prompt or model for ignored sources, thresholds and safety cases for refusals) and re-run to confirm nothing else moved.
-2. Recall@k: did we find the relevant documents in the top k. Precision@k: how much of the top k is relevant (it costs tokens and can distract the model). nDCG: are the relevant ones near the top. A gate usually holds recall (or hit rate) and nDCG or MRR above a floor, plus refusal accuracy, each with a tolerance, on a tagged golden set. Precision matters when context size or cost is a constraint.
-3. When the right passage is usually in the top 50 but not in the top few, and questions are phrased in natural language. Prove it with the same golden set in hybrid and semantic modes: compare nDCG, MRR and hit rate per question type, add p95 latency and cost per 1,000 queries, and keep it only if the gain clears an agreed bar.
-4. Tag golden questions by type, measure the current pipeline per type, and find where it fails. If multi-part and conversational questions fail and the latency budget allows, run agentic retrieval on those types and compare quality, p95 latency and cost (search tokens plus planning tokens). Route only those types to it if it wins, and record the decision and its review date in an ADR.
+Write `ndcg_at_k`, the last function in the file. A right result in position 1 counts 1, in position 2 it counts 0.63, in position 3 it counts 0.5. The logarithm in the formula does only this: a later position counts less.
+
+```bash
+pytest modules/05-advanced-rag/starter -x -k "ndcg"
+```
 
 </details>
 
+You want to do the other tasks first? You can. For every function that is not written yet, the script uses the reference answer and tells you so.
+
+### Task 05.2: Sort the failures
+
+**Cost:** Local | **Time:** 20 min
+
+1. The kit has a saved run of all 37 questions with the stand-in. Sort it:
+
+   ```bash
+   python modules/05-advanced-rag/starter/analyse_results.py analyse eval/results/stub.json
+   ```
+
+   At the end you see the groups. These have something in them:
+
+   | Group | Count | What it means |
+   |---|---|---|
+   | `ok` | 23 | Right document, right facts, or a correct "I don't know" |
+   | `retrieval_miss` | 4 | The right document was not found |
+   | `facts_missing` | 7 | The document was there, but the answer misses the fact |
+   | `missed_refusal` | 3 | The app should have said "I don't know" |
+
+2. Look at one question from each group. Its text is in `eval/golden.jsonl`, for example `q21`, `q04` and `x06`. Copy the whole question and ask it: `python scripts/show_trace.py --sources "the question"`.
+3. Which group is the most dangerous one for a technician? Which one would you repair first?
+
+<details>
+<summary>One answer</summary>
+
+The most dangerous one is `missed_refusal`. For `x06`, about the wind speed right now, the app answers with a sentence about something else, and it names a source. The answer looks right, and it is wrong.
+
+`facts_missing` is the largest group, but here the reason is the stand-in: it copies two sentences and does not write. A real model will do better. So I would begin with the search, `retrieval_miss`, and measure again with a real model.
+
+</details>
+
+**Check it worked:** your four numbers are the same, and you have looked at one question from three groups.
+
+### Task 05.3: Change one setting
+
+**Cost:** Local | **Time:** 20 min
+
+The app throws away pieces with less than 0.2 points. Is 0.2 a good limit? Try no limit at all, and a strict one.
+
+1. Run the test twice. In PowerShell:
+
+   ```powershell
+   $env:MIN_RETRIEVAL_SCORE = "0.0";  python scripts/run_eval.py --profile stub --label none
+   $env:MIN_RETRIEVAL_SCORE = "0.35"; python scripts/run_eval.py --profile stub --label strict
+   Remove-Item Env:MIN_RETRIEVAL_SCORE
+   ```
+
+   In bash, put the variable in front: `MIN_RETRIEVAL_SCORE=0.35 python scripts/run_eval.py ...`. The last line of each run says where the file is.
+2. Sort the failures of both files, as in task 05.2. You should get this:
+
+   | | No limit | 0.2 | 0.35 |
+   |---|---|---|---|
+   | `ok` | 22 | 23 | 19 |
+   | `retrieval_miss` | 2 | 4 | 11 |
+   | `missed_refusal` | 4 | 3 | 2 |
+
+   The other groups are not in this table.
+3. Now use the **gate**, the check that stops a worse version. Compare the saved run with the strict one. Put your own file name in:
+
+   ```bash
+   python modules/05-advanced-rag/starter/analyse_results.py compare eval/results/stub.json eval/results/stub-DATE-strict.json
+   ```
+
+   The last line begins with `Worse:`. In an automatic pipeline, this stops the release.
+
+<details>
+<summary>What do you learn from the table?</summary>
+
+A strict limit gives fewer wrong answers to impossible questions, and it hides many right pages. With no limit, it is the other way round. You cannot have both with this one setting.
+
+0.2 has the most `ok`, but only one more than no limit. One question of 37 is no proof. And with another embedding model you must test again.
+
+</details>
+
+**Check it worked:** your table is the same, and the last line of the gate begins with `Worse:`.
+
+### Task 05.4: Ask like a real person
+
+**Cost:** Local | **Time:** 30 min
+
+The 37 questions were written by somebody who knows the manuals. Technicians on a phone write differently.
+
+1. Copy `eval/golden.jsonl` to `eval/hard.jsonl`.
+2. Add four questions at the end, one line for each. Every question needs an `id` of its own. For example:
+
+   ```json
+   {"id": "h01", "question": "how often gerbox oil?", "expected_docs": ["gearbox-oil-change"], "must_include": ["30 months"]}
+   ```
+
+   Use only facts from `data/docs`:
+   - one with a typing mistake in the most important word,
+   - one that asks two things at once,
+   - one with a word that the manuals never use,
+   - one about a turbine that Fernhollow does not have: `"category": "out_of_scope"`, `"expected_docs": []`.
+
+   In `must_include`, write the words that a right answer must contain. Without them, the script cannot see that a fact is missing.
+3. Run and sort them:
+
+   ```bash
+   python scripts/run_eval.py --profile stub --label hard --golden eval/hard.jsonl
+   python modules/05-advanced-rag/starter/analyse_results.py analyse eval/results/stub-DATE-hard.json --golden eval/hard.jsonl
+   ```
+
+   If you forgot a comma or a quotation mark, the first command names the line and stops.
+
+**Check it worked:** you know which of your four questions fail, and in which group. All four? That is normal, and it is a good reason to collect real questions before you go live.
+
+## Check yourself
+
+1. One document is right, and the search returns four. What is the best possible precision?
+2. The new version is better in six numbers and worse in one. Does it go out?
+3. An expensive re-sorting step looks at the best 50 results. Can it find a page that is not among them?
+
+<details>
+<summary>Answers</summary>
+
+1. 1 of 4, so 0.25. That is why you never look at precision alone.
+2. A person has to decide that. The gate makes sure that somebody looks.
+3. No. It only changes the order. This step is called **semantic ranker** in Azure; the [second part](in-azure.md) tries it.
+
+</details>
+
+## Common mistakes
+
+- **Changing the prompt when the page was never found.** Sort the failures first.
+- **Changing three things at once.** You will not know which one helped.
+- **Calling a version better because of one good answer.** Compare all questions.
+
 ## Clean up
 
-Delete the result files you made for experiments, unless a challenge asks you to commit them. If you deployed only for Task 05.5: `azd down --force --purge`.
+Delete your own files in `eval/results`, and `eval/hard.jsonl`, or keep them for yourself. Three files in `eval/results` belong to the kit: `stub.json` and the two with `C04.1` in the name. Do not put them into a pull request, unless a [challenge](CHALLENGES.md) asks for them.
 
 ## Next
 
-Pick a [challenge](CHALLENGES.md). Module 06 gives the assistant tools: a technician agent that can look things up and create work orders.
+- **Go on:** in [module 06](../06-tools-and-agents/README.md) the assistant gets tools. It looks up a turbine before it answers.
+- **With Azure or a real model:** [search with Azure AI Search](in-azure.md).
+- **For your second visit:** the [architect page](architect-depth.md), about better order in Azure, search by an agent, and what they cost. It also has an optional task, 05.6.
+- **More to build:** the [challenges](CHALLENGES.md) of this module.

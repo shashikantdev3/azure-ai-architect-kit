@@ -5,24 +5,23 @@
   python modules/03-embeddings-and-vector-search/starter/try_search.py compare --mode local
 
 Only the embedding model comes from the mode (stub hashing, a local model, or Azure in payg).
-The index is built in memory by this script with your vector_search_starter.py functions,
-or solution.py when STARTER_IMPL=solution. Nothing is written to Qdrant or Azure AI Search.
+The index is built in memory with your functions from vector_search_starter.py. For one that
+you have not written yet, the script uses the reference answer and says so. Nothing is written
+to Qdrant or Azure AI Search.
 """
 
 from __future__ import annotations
 
 import argparse
-import importlib
-import os
 import sys
 from pathlib import Path
 
 HERE = Path(__file__).parent
 ROOT = HERE.parents[2]
-sys.path[:0] = [str(HERE), str(ROOT / "scripts")]
-impl = importlib.import_module(
-    "solution" if os.environ.get("STARTER_IMPL") == "solution" else "vector_search_starter"
-)
+sys.path.insert(0, str(ROOT / "scripts"))
+from _starter import load_starter
+
+impl = load_starter(HERE, "vector_search_starter")
 
 SENTENCES = [
     "Lock the rotor with the rotor lock pin before entering the nacelle.",

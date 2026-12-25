@@ -1,4 +1,4 @@
-"""Tasks 05.2 and 05.3: read eval result files like a retrieval engineer.
+"""Tasks 05.2 and 05.3: sort the failures of a run, and compare two runs.
 
   python modules/05-advanced-rag/starter/analyse_results.py analyse eval/results/stub.json
   python modules/05-advanced-rag/starter/analyse_results.py compare BEFORE.json AFTER.json
@@ -6,25 +6,24 @@
 analyse: precision, recall and nDCG at k, then every question put in a failure bucket.
 compare: summary metrics side by side; exits with 1 if anything got worse (a release gate).
 Expected documents come from the golden file (default eval/golden.jsonl).
-Uses your retrieval_quality_starter.py, or solution.py when STARTER_IMPL=solution.
+Uses your functions from retrieval_quality_starter.py. For one that you
+have not written yet, it uses the reference answer and says so.
 """
 
 from __future__ import annotations
 
 import argparse
-import importlib
 import json
-import os
 import sys
 from collections import defaultdict
 from pathlib import Path
 
 HERE = Path(__file__).parent
 ROOT = HERE.parents[2]
-sys.path.insert(0, str(HERE))
-impl = importlib.import_module(
-    "solution" if os.environ.get("STARTER_IMPL") == "solution" else "retrieval_quality_starter"
-)
+sys.path.insert(0, str(ROOT / "scripts"))
+from _starter import load_starter
+
+impl = load_starter(HERE, "retrieval_quality_starter")
 
 
 def load(path: str) -> dict:
@@ -61,7 +60,7 @@ def cmd_analyse(args) -> int:
     buckets: dict[str, list[str]] = defaultdict(list)
     for item in run["items"]:
         buckets[impl.failure_bucket(item)].append(item["id"])
-    print("\n| Bucket | Count | Questions |\n|---|---|---|")
+    print("\n| Group | Count | Questions |\n|---|---|---|")
     for name in impl.BUCKETS:
         ids = buckets.get(name, [])
         shown = ", ".join(ids) if name != "ok" else ""
@@ -70,7 +69,13 @@ def cmd_analyse(args) -> int:
 
 
 def cmd_compare(args) -> int:
-    before, after = load(args.before)["summary"], load(args.after)["summary"]
+    runs = load(args.before), load(args.after)
+    before, after = (dict(run["summary"]) for run in runs)
+    if all(run.get("profile") == "stub" for run in runs):
+        # The stand-in answers in a few milliseconds. Its times depend on your computer only.
+        for summary in (before, after):
+            for metric in ("avg_latency_ms", "p95_latency_ms"):
+                summary.pop(metric, None)
     print("| Metric | Before | After |\n|---|---|---|")
     for metric in sorted(set(before) | set(after)):
         print(f"| {metric} | {before.get(metric, '')} | {after.get(metric, '')} |")

@@ -52,7 +52,7 @@ The word `stub` at the top right means that a simple stand-in plays the AI model
 | 09 and 10 | Safety, and a look inside | attack your own app, and find out why an answer was slow or wrong |
 | 11 to 16, in work | AI for a whole organisation | plan security, cost, releases and data for many teams |
 
-**[See all modules](modules/README.md)** with their times and costs. Nobody needs all of them. A module takes 2 to 5 hours, and the top of its page names the two tasks to do if you have less time.
+**[See all modules](modules/README.md)** with their times. Nobody needs all of them. A module takes about 2 hours, and the top of its page names what to do if you have only 30 to 90 minutes.
 
 ## Good to know
 
@@ -71,4 +71,4 @@ Unknown word? [Glossary](docs/glossary.md). Microsoft changed a name? [Old and n
 
 ---
 
-Fernhollow Wind Services does not exist, and all its data is made up. This is training material: AI answers can be wrong, and prices change (checked on 3 December 2026). Community project, not affiliated with or endorsed by Microsoft. [MIT licence](LICENSE), [intended use](TRANSPARENCY_FAQ.md), [report a problem](SECURITY.md).
+Fernhollow Wind Services does not exist, and all its data is made up. This is training material: AI answers can be wrong, and prices change (checked in December 2026). Community project, not affiliated with or endorsed by Microsoft. [MIT licence](LICENSE), [intended use](TRANSPARENCY_FAQ.md), [report a problem](SECURITY.md).
