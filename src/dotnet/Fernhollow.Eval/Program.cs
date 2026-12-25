@@ -1,5 +1,5 @@
 // Evaluate the .NET app on the golden set. Run it from the repository root:
-//   dotnet run --project src/dotnet/Fernhollow.Eval -- --out eval-dotnet-stub.json --min-hit-rate 0.9
+//   dotnet run --project src/dotnet/Fernhollow.Eval -- --out eval-dotnet-stub.json --min-hit-rate 0.87
 // It reads the same environment variables as the API and writes the same JSON as the Python harness.
 using System.Globalization;
 using System.Text.Json;

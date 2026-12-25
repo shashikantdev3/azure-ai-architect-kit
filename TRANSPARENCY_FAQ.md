@@ -16,7 +16,7 @@ Learning. It shows how to design, deploy, evaluate and secure a retrieval-augmen
 
 ## How was it evaluated?
 
-With a golden set of 27 questions in [eval/golden.jsonl](eval/golden.jsonl): 24 answerable and 3 out of scope. We measure retrieval (did it find the right document?) and answers (does it cite sources, include the key facts, and refuse out-of-scope questions?). Results and their dates are in [eval/README.md](eval/README.md). Results from the stub model only prove the pipeline works; they say nothing about answer quality. Real-model scores are added only after a real run.
+With a golden set of 37 questions in [eval/golden.jsonl](eval/golden.jsonl): 31 answerable and 6 out of scope. We measure retrieval (did it find the right document?) and answers (does it cite sources, include the key facts, and refuse out-of-scope questions?). Results and their dates are in [eval/README.md](eval/README.md). Results from the stub model only prove the pipeline works; they say nothing about answer quality. Real-model scores are added only after a real run.
 
 ## What are the limits, and how do we reduce them?
 

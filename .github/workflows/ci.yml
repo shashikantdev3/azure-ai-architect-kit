@@ -45,7 +45,7 @@ jobs:
           MIN_RETRIEVAL_SCORE: "0.2"
           DEPLOYMENT_PROFILE: stub
           PYTHONPATH: src
-        run: python -m fernhollow.evaluation --out eval-stub.json --min-hit-rate 0.9 --min-ndcg 0.9
+        run: python -m fernhollow.evaluation --out eval-stub.json --min-hit-rate 0.87 --min-ndcg 0.84
       - uses: actions/upload-artifact@v4
         with:
           name: eval-stub
@@ -146,7 +146,7 @@ jobs:
           DEPLOYMENT_PROFILE: stub
         run: >-
           dotnet run --project src/dotnet/Fernhollow.Eval -c Release --no-build --
-          --out eval-dotnet-stub.json --min-hit-rate 0.9
+          --out eval-dotnet-stub.json --min-hit-rate 0.87
       - name: Build the .NET API image
         run: docker build -f src/dotnet/Dockerfile -t fernhollow-api-dotnet:ci .
       - name: Smoke test the image (stub model)

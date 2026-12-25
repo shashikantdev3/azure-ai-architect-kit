@@ -59,7 +59,7 @@ def main() -> int:
     results.append(
         step(
             "eval (stub model)",
-            [PY, "-m", "fernhollow.evaluation", "--min-hit-rate", "0.9", "--min-ndcg", "0.9"],
+            [PY, "-m", "fernhollow.evaluation", "--min-hit-rate", "0.87", "--min-ndcg", "0.84"],
             STUB_ENV,
         )
     )

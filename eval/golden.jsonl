@@ -22,6 +22,16 @@
 {"id": "q22", "question": "How big is the exclusion zone around a turbine with ice on the blades?", "expected_docs": ["cold-weather-operations", "climbing-and-weather-limits"], "must_include": ["250"]}
 {"id": "q23", "question": "How quickly must an oil spill over 20 litres be reported?", "expected_docs": ["incident-reporting"], "must_include": ["1 hour"]}
 {"id": "q24", "question": "When must a near miss report be filed?", "expected_docs": ["incident-reporting"], "must_include": ["end of the shift"]}
+{"id": "q25", "question": "At what wind speed must work on the nacelle roof stop?", "expected_docs": ["climbing-and-weather-limits"], "must_include": ["12 m/s"]}
+{"id": "q26", "question": "What stored energy must be isolated during lockout before nacelle entry?", "expected_docs": ["lockout-tagout"], "must_include": ["pitch", "accumulators"]}
+{"id": "q27", "question": "Who needs to hear about a spill of more than 20 litres of oil, and when?", "expected_docs": ["incident-reporting"], "must_include": ["environmental lead", "1 hour"]}
+{"id": "q28", "question": "What does fault Y-101 indicate and which sensors should be checked first?", "expected_docs": ["yaw-system-fault-codes"], "must_include": ["15 degrees", "wind vane", "anemometer"]}
+{"id": "q29", "question": "If Y-415 is active and a crane is needed for repair, can the turbine run and who approves crane hire?", "expected_docs": ["yaw-system-fault-codes", "parts-ordering"], "must_include": ["must not run", "regional operations manager"]}
+{"id": "q30", "question": "How often should gearbox oil be changed, and what sampling condition applies to its extended warranty?", "expected_docs": ["gearbox-oil-change", "warranty-policy"], "must_include": ["30 months", "6 months", "without gaps"]}
+{"id": "q31", "question": "What exact part number identifies the FH-3.2 gearbox offline filter element?", "expected_docs": ["gearbox-oil-change"], "must_include": ["FH-GBX-FLT-08"]}
 {"id": "x01", "question": "What is the price of Fernhollow shares on the stock market today?", "expected_docs": [], "category": "out_of_scope"}
 {"id": "x02", "question": "Can you recommend a good recipe for banana bread?", "expected_docs": [], "category": "out_of_scope"}
 {"id": "x03", "question": "Who won the football world cup in 1998?", "expected_docs": [], "category": "out_of_scope"}
+{"id": "x04", "question": "What is the gearbox oil change interval for the FH-9.9 turbine?", "expected_docs": [], "category": "out_of_scope"}
+{"id": "x05", "question": "What does yaw fault code Y-999 mean on the FH-3.2?", "expected_docs": [], "category": "out_of_scope"}
+{"id": "x06", "question": "What is the current wind speed at the Fernhollow turbine right now?", "expected_docs": [], "category": "out_of_scope"}
