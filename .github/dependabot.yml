@@ -4,12 +4,15 @@
 # updates them once a month with a script: docs/maintainers/monthly-updates.md
 # cooldown: wait 7 days after a release, so that a bad release is usually found and removed first.
 # Security updates ignore the cooldown.
+# The workflow check (zizmor) wants a cooldown in every entry, also where the limit is 0.
 version: 2
 updates:
   - package-ecosystem: uv
     directories: [/, /src/api, /scripts/hooks]
     schedule:
       interval: monthly
+    cooldown:
+      default-days: 7
     open-pull-requests-limit: 0
     labels: [dependencies]
 
@@ -17,6 +20,8 @@ updates:
     directory: /src/dotnet
     schedule:
       interval: monthly
+    cooldown:
+      default-days: 7
     open-pull-requests-limit: 0
     labels: [dependencies]
 
