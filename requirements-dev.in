@@ -3,7 +3,7 @@
 # How to update it: docs/supply-chain.md
 -r src/api/requirements.in
 pytest>=9.2
-ruff>=0.17
-mkdocs-material>=9.8
+ruff>=0.17.8
+mkdocs-material>=9.8.3
 check-jsonschema>=0.40
-pyyaml>=6
+pyyaml>=6.0.5

@@ -1,7 +1,7 @@
 # Runtime dependencies for the Fernhollow Assist API container: the ranges we accept.
 # The exact versions and hashes are in requirements.txt, which is generated from this file.
 # How to update it: docs/supply-chain.md
-fastapi>=0.165,<1
+fastapi>=0.168.3,<1
 uvicorn[standard]>=0.55,<1
 httpx>=0.29,<1
 pydantic>=2.14,<3
