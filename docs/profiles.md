@@ -116,8 +116,9 @@ are added separately. When changing settings for a persistent index, use a fresh
 or rebuild it: upserting does not remove chunks left from an earlier configuration.
 For Azure profiles, set them with `azd env set CHUNK_MAX_CHARS 1200` and
 `azd env set CHUNK_OVERLAP 150` before provisioning; use the same values when ingesting.
-The API only auto-ingests when the index is empty. These settings currently apply to
-Python only; the .NET twin retains its existing defaults. See the
+The API only auto-ingests when the index is empty. These settings apply to both
+Python and .NET. `azd up` currently deploys the Python API; the .NET twin supports
+the same settings for local runs and tests. See the
 [chunking experiment](experiments/chunking.md).
 
 ## Switching models locally

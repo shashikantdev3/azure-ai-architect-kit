@@ -29,6 +29,8 @@ public sealed record Settings
     public bool IngestOnStartup { get; init; } = true;
     public string DataDir { get; init; } = "data/docs";
     public int MaxQuestionChars { get; init; } = 2000;
+    public int ChunkMaxChars { get; init; } = 1200;
+    public int ChunkOverlap { get; init; } = 150;
 
     /// <summary>
     /// A relative DATA_DIR is looked up from the current folder and then its parents, because
@@ -70,6 +72,29 @@ public sealed record Settings
         }
         var defaultDims = llm switch { "stub" => "256", "azure" => "1536", _ => "768" };
         var minScore = Env("MIN_RETRIEVAL_SCORE");
+        var chunkMaxChars = int.Parse(
+            Env("CHUNK_MAX_CHARS", "1200"),
+            CultureInfo.InvariantCulture);
+
+        var chunkOverlap = int.Parse(
+            Env("CHUNK_OVERLAP", "150"),
+            CultureInfo.InvariantCulture);
+
+        if (chunkMaxChars <= 0)
+        {
+            throw new ArgumentException("CHUNK_MAX_CHARS must be greater than zero.");
+        }
+
+        if (chunkOverlap < 0)
+        {
+            throw new ArgumentException("CHUNK_OVERLAP cannot be negative.");
+        }
+
+        if (chunkOverlap >= chunkMaxChars)
+        {
+            throw new ArgumentException(
+                "CHUNK_OVERLAP must be smaller than CHUNK_MAX_CHARS.");
+        }
         return new Settings
         {
             Profile = Env("DEPLOYMENT_PROFILE", "local"),
@@ -92,6 +117,8 @@ public sealed record Settings
             IngestOnStartup = EnvBool("INGEST_ON_STARTUP", search == "memory"),
             DataDir = ResolveDataDir(Env("DATA_DIR", "data/docs")),
             MaxQuestionChars = int.Parse(Env("MAX_QUESTION_CHARS", "2000"), CultureInfo.InvariantCulture),
+            ChunkMaxChars = chunkMaxChars,
+            ChunkOverlap = chunkOverlap
         };
     }
 }

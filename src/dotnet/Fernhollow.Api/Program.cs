@@ -32,7 +32,13 @@ if (settings.IngestOnStartup)
     {
         if (await service.Retriever.CountAsync() == 0)
         {
-            var report = await Ingestion.IngestAsync(settings.DataDir, service.Embedder, service.Retriever, settings.EmbeddingDimensions);
+            var report = await Ingestion.IngestAsync(
+                settings.DataDir,
+                service.Embedder,
+                service.Retriever,
+                settings.EmbeddingDimensions,
+                settings.ChunkMaxChars,
+                settings.ChunkOverlap);
             log.LogInformation("Indexed {Chunks} chunks on startup", report.Chunks);
         }
     }

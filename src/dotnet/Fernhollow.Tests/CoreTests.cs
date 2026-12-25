@@ -36,6 +36,25 @@ public class ChunkingTests
         Assert.Equal(9, docs.Count);
         Assert.Equal(47, docs.Sum(d => Chunking.ChunkDocument(d).Count));
     }
+
+    [Fact]
+    public void Long_synthetic_document_is_split_at_paragraphs_with_overlap()
+    {
+        var paragraphs = Enumerable.Range(1, 4)
+            .Select(i => new string((char)('a' + i), 300))
+            .ToList();
+        var document = new Document(
+            "test",
+            "Test",
+            "test.md",
+            "# Limits\n" + string.Join("\n\n", paragraphs));
+
+        var chunks = Chunking.ChunkDocument(document, maxChars: 150, overlap: 20);
+
+        Assert.Equal(4, chunks.Count);
+        Assert.Contains(paragraphs[0][^20..], chunks[1].Text);
+        Assert.Contains(paragraphs[1], chunks[1].Text);
+    }
 }
 
 public class StubTests
@@ -128,5 +147,65 @@ public class EvaluationTests
         Assert.True(Evaluation.IsRefusal(Text.NoAnswer));
         Assert.True(Evaluation.IsRefusal("I don't know."));
         Assert.False(Evaluation.IsRefusal("Lock the rotor [1]."));
+    }
+}
+public class SettingsTests
+{
+    [Fact]
+    public void Chunk_settings_load_from_environment()
+    {
+        var settings = Settings.FromEnvironment(name => name switch
+        {
+            "LLM_PROVIDER" => "stub",
+            "SEARCH_PROVIDER" => "memory",
+            "CHUNK_MAX_CHARS" => "800",
+            "CHUNK_OVERLAP" => "100",
+            _ => null,
+        });
+
+        Assert.Equal(800, settings.ChunkMaxChars);
+        Assert.Equal(100, settings.ChunkOverlap);
+    }
+
+    [Fact]
+    public void Negative_overlap_is_rejected()
+    {
+        Assert.Throws<ArgumentException>(() =>
+            Settings.FromEnvironment(name => name switch
+            {
+                "LLM_PROVIDER" => "stub",
+                "SEARCH_PROVIDER" => "memory",
+                "CHUNK_MAX_CHARS" => "1200",
+                "CHUNK_OVERLAP" => "-1",
+                _ => null,
+            }));
+    }
+
+    [Fact]
+    public void Overlap_must_be_smaller_than_maximum()
+    {
+        Assert.Throws<ArgumentException>(() =>
+            Settings.FromEnvironment(name => name switch
+            {
+                "LLM_PROVIDER" => "stub",
+                "SEARCH_PROVIDER" => "memory",
+                "CHUNK_MAX_CHARS" => "500",
+                "CHUNK_OVERLAP" => "500",
+                _ => null,
+            }));
+    }
+
+    [Fact]
+    public void Zero_maximum_chunk_size_is_rejected()
+    {
+        Assert.Throws<ArgumentException>(() =>
+            Settings.FromEnvironment(name => name switch
+            {
+                "LLM_PROVIDER" => "stub",
+                "SEARCH_PROVIDER" => "memory",
+                "CHUNK_MAX_CHARS" => "0",
+                "CHUNK_OVERLAP" => "0",
+                _ => null,
+            }));
     }
 }
