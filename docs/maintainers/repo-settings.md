@@ -41,7 +41,17 @@ Settings, General, Features: turn on Discussions. Create categories: **Q&A** (an
 
 ## 5. Security
 
-Settings, Code security: turn on private vulnerability reporting, Dependabot alerts, and secret scanning push protection.
+Settings, Code security: turn on private vulnerability reporting, the dependency graph, Dependabot alerts, and secret scanning push protection.
+
+Settings, Actions, General:
+
+- Workflow permissions: **Read repository contents and packages permissions**. Leave "Allow GitHub Actions to create and approve pull requests" off.
+- Turn on **Require actions to be pinned to a full-length commit SHA**. Every workflow here already is.
+- Fork pull requests: require approval for all outside collaborators, so that a stranger's change to a workflow never runs before you read it.
+
+After the first green run of the `Security` workflow, add `Workflow safety (zizmor)` and `New dependencies have no known vulnerability` to the required checks in section 1.
+
+Dependabot ([.github/dependabot.yml](../../.github/dependabot.yml)) opens grouped pull requests once a month and waits 7 days after a release. The Python image stays on 3.12 until one deliberate pull request moves the Dockerfiles, CI, `pyproject.toml` and the docs together. How to update by hand: [supply chain safety](../supply-chain.md).
 
 ## 6. Labels
 

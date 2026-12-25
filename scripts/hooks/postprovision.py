@@ -26,10 +26,11 @@ def ensure_dependencies() -> None:
         import azure.identity  # noqa: F401
         import httpx  # noqa: F401
     except ImportError:
-        print("Installing httpx and azure-identity for the ingestion step...")
+        lock = Path(__file__).with_name("requirements.txt")
+        print(f"Installing httpx and azure-identity into {sys.executable} (hashes checked)...")
+        options = ["--quiet", "--require-hashes", "--only-binary", ":all:"]
         subprocess.run(
-            [sys.executable, "-m", "pip", "install", "--quiet", "httpx", "azure-identity"],
-            check=True,
+            [sys.executable, "-m", "pip", "install", *options, "-r", str(lock)], check=True
         )
 
 

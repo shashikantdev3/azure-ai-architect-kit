@@ -47,7 +47,7 @@ def test_dotnet_stages_match_the_dotnet_dockerfile():
     assert selector["dotnet-build"] == dotnet["build"]
     # The selector names the build stage dotnet-build, so its COPY --from says so too.
     runtime = [line.replace("--from=dotnet-build", "--from=build") for line in selector["dotnet"]]
-    assert runtime == dotnet["mcr.microsoft.com/dotnet/aspnet:10.0"]
+    assert runtime == dotnet["runtime"]
 
 
 def test_selector_defaults_to_python_and_ends_with_the_switch():

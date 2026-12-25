@@ -1,0 +1,4 @@
+# The two packages the azd postprovision hook needs, if they are missing on your machine.
+# The exact versions and hashes are in requirements.txt. How to update it: docs/supply-chain.md
+httpx>=0.29,<1
+azure-identity>=1.27,<2
