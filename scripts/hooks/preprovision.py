@@ -92,13 +92,13 @@ def cost_estimate(values: dict[str, str], name: str) -> list[str]:
     if name == "secure":
         endpoints = int(not existing_search) + int(not existing_ai)
         endpoint_cost = endpoints * PRICES["private_endpoint_monthly"]
-        low += endpoint_cost
-        high += endpoint_cost + PRICES["secure_environment_monthly_max"]
+        low += endpoint_cost + PRICES["secure_network_monthly"]
+        high += endpoint_cost + PRICES["secure_network_monthly"]
         rows.append((f"Private endpoints ({endpoints})", f"${endpoint_cost:.2f}"))
         rows.append(
             (
-                "VNet environment management",
-                f"$0.00-${PRICES['secure_environment_monthly_max']:.2f} (unconfirmed)",
+                "App network (2 public IPs, load balancer)",
+                f"${PRICES['secure_network_monthly']:.2f}",
             )
         )
 
@@ -193,9 +193,7 @@ def review(values: dict[str, str]) -> tuple[bool, list[str]]:
         lines.append(f"  Deployment names used: chat='{chat}', embedding='{emb}'.")
         if not values.get("AZURE_EXISTING_AI_RESOURCE_ID"):
             lines.append("  No resource ID given: ask the owner to grant your app identity")
-            lines.append(
-                "  'Foundry User' and 'Cognitive Services OpenAI User' (ID printed later)."
-            )
+            lines.append("  'Cognitive Services OpenAI User' (ID printed later).")
     if existing_search:
         lines += ["", f"Bring your own search: {existing_search} (no search service created)."]
         if not values.get("AZURE_EXISTING_SEARCH_RESOURCE_ID"):

@@ -36,7 +36,7 @@ The first table is about your own computer. The others are about Azure, and the 
 |---|---|---|
 | postprovision: 403 from Search or Foundry | New role assignments still applying | Wait 5 minutes, then `azd hooks run postprovision` |
 | App URL shows a hello-world page | Deploy did not run or failed | `azd deploy` |
-| `/api/chat` returns 502 | The app cannot reach the model | In the portal, check the Container App logs; check the app identity has Foundry User and Cognitive Services OpenAI User |
+| `/api/chat` returns 502 | The app cannot reach the model | In the portal, check the Container App logs; check the app identity has Cognitive Services OpenAI User |
 | `/api/chat` returns 429 | Model capacity reached | Wait, or raise `AZURE_AI_CHAT_CAPACITY` within your quota |
 | Every answer is "I don't know" | Index empty, or `MIN_RETRIEVAL_SCORE` too high | Check the index document count in the portal; unset `MIN_RETRIEVAL_SCORE` |
 | First answer after a pause is slow | Container Apps scaled to zero | Expected; see ADR 0001 |

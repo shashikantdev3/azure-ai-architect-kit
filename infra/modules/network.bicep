@@ -5,6 +5,8 @@ param location string
 param tags object
 param token string
 
+var appsPrefix = '10.40.0.0/23'
+var endpointsPrefix = '10.40.2.0/24'
 var foundryZones = [
   'privatelink.cognitiveservices.azure.com'
   'privatelink.openai.azure.com'
@@ -12,6 +14,43 @@ var foundryZones = [
 ]
 var searchZone = 'privatelink.search.windows.net'
 var zoneNames = concat([searchZone], foundryZones)
+
+// Only the app may reach the private endpoints, and only on port 443.
+resource endpointRules 'Microsoft.Network/networkSecurityGroups@2023-11-01' = {
+  name: 'nsg-private-endpoints-${token}'
+  location: location
+  tags: tags
+  properties: {
+    securityRules: [
+      {
+        name: 'allow-apps-https'
+        properties: {
+          priority: 100
+          direction: 'Inbound'
+          access: 'Allow'
+          protocol: 'Tcp'
+          sourceAddressPrefix: appsPrefix
+          sourcePortRange: '*'
+          destinationAddressPrefix: endpointsPrefix
+          destinationPortRange: '443'
+        }
+      }
+      {
+        name: 'deny-all-other'
+        properties: {
+          priority: 4000
+          direction: 'Inbound'
+          access: 'Deny'
+          protocol: '*'
+          sourceAddressPrefix: '*'
+          sourcePortRange: '*'
+          destinationAddressPrefix: '*'
+          destinationPortRange: '*'
+        }
+      }
+    ]
+  }
+}
 
 resource vnet 'Microsoft.Network/virtualNetworks@2023-11-01' = {
   name: 'vnet-${token}'
@@ -27,7 +66,7 @@ resource vnet 'Microsoft.Network/virtualNetworks@2023-11-01' = {
       {
         name: 'snet-apps'
         properties: {
-          addressPrefix: '10.40.0.0/23'
+          addressPrefix: appsPrefix
           delegations: [
             {
               name: 'container-apps'
@@ -41,7 +80,12 @@ resource vnet 'Microsoft.Network/virtualNetworks@2023-11-01' = {
       {
         name: 'snet-private-endpoints'
         properties: {
-          addressPrefix: '10.40.2.0/24'
+          addressPrefix: endpointsPrefix
+          networkSecurityGroup: {
+            id: endpointRules.id
+          }
+          // Without this setting the rules above are ignored for private endpoints.
+          privateEndpointNetworkPolicies: 'NetworkSecurityGroupEnabled'
         }
       }
     ]
@@ -72,8 +116,8 @@ resource links 'Microsoft.Network/privateDnsZones/virtualNetworkLinks@2020-06-01
 ]
 
 output vnetId string = vnet.id
-output appsSubnetId string = vnet.properties.subnets[0].id
-output privateEndpointSubnetId string = vnet.properties.subnets[1].id
+output appsSubnetId string = '${vnet.id}/subnets/snet-apps'
+output privateEndpointSubnetId string = '${vnet.id}/subnets/snet-private-endpoints'
 output searchZoneId string = zones[0].id
 output foundryZoneIds array = [
   zones[1].id

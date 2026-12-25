@@ -21,9 +21,9 @@ For your second visit, after the tasks in [module 00](README.md). You need this 
 <summary>Model answers</summary>
 
 1. Layers: small capacity and replica limits in IaC, a budget with alerts (which only warn), tags for cost analysis, scale to zero, and above all automated teardown or expiry. Make teardown one command and make it a habit; for shared subscriptions, add Azure Policy for allowed SKUs and a scheduled clean-up of expired resource groups.
-2. Keys are shared secrets that leak through code and logs and bypass role checks. Replace them with Entra ID: managed identities for apps and people's own sign-in, with least-privilege roles such as Search Index Data Reader and Foundry User. Set `disableLocalAuth` so keys cannot be used at all.
+2. Keys are shared secrets that leak through code and logs and bypass role checks. Replace them with Entra ID: managed identities for apps and people's own sign-in, with least-privilege roles such as Search Index Data Reader and Cognitive Services OpenAI User. Set `disableLocalAuth` so keys cannot be used at all.
 3. Several Azure AI resources are soft-deleted and keep their name (and sometimes quota) for days. `--purge` deletes them permanently so nothing lingers and you can redeploy with the same names.
-4. Run one shared Foundry project with the quota, put API Management in front with a token limit per team, and give each engineer's app identity the Foundry User role. This kit supports it with `AZURE_EXISTING_OPENAI_ENDPOINT`; module 12 adds the gateway.
+4. Run one shared Foundry project with the quota, put API Management in front with a token limit per team, and give each engineer's app identity the Cognitive Services OpenAI User role. This kit supports it with `AZURE_EXISTING_OPENAI_ENDPOINT`; module 12 adds the gateway.
 
 </details>
 

@@ -21,7 +21,7 @@ The rest of this page is for looking things up: two larger setups, which module 
 | **3. Azure free account** (`free` profile) | Azure free account (needs a card), plus path 2 for the model | about 0 (free tiers) | `azd provision` with `DEPLOYMENT_PROFILE=free` |
 | **4. Your own subscription, new resources** (`payg` profile) | Any subscription where you can create resources and have model quota: pay-as-you-go, Visual Studio subscription credit, a team, enterprise or shared subscription | about 5 USD a month idle plus tokens; under 1 USD per study session | `azd up` |
 | **5. Bring your own resources** | An existing Foundry or Azure OpenAI deployment and/or an existing AI Search service, and roles on them | Only what those resources already cost you, plus about 5 USD a month for the app if you deploy it | `azd up` with `AZURE_EXISTING_*` values, or `run_local.py --mode env` with a `.env` file |
-| **6. Secure** (`secure` profile) | As path 4 | about 100 to 200 USD a month while it exists | `azd up` with `DEPLOYMENT_PROFILE=secure` |
+| **6. Secure** (`secure` profile) | As path 4 | about 120 USD a month while it exists | `azd up` with `DEPLOYMENT_PROFILE=secure` |
 | **7. Full** (`full` profile, bigger budgets) | As path 4, with budget for production-sized resources | roughly 200 USD a month or more before usage (estimate) | `azd up` with `DEPLOYMENT_PROFILE=full`, then raise any size you like |
 
 Notes:
@@ -86,7 +86,9 @@ No models (or search service) are created. If you leave out a resource ID, the h
 
 | Resource | Your account (to build the index and test) | The app's identity |
 |---|---|---|
-| Foundry / Azure OpenAI | Foundry User, Cognitive Services OpenAI User | Foundry User, Cognitive Services OpenAI User |
+| Foundry / Azure OpenAI | Foundry User, Cognitive Services OpenAI User | Cognitive Services OpenAI User |
 | AI Search | Search Index Data Contributor, Search Service Contributor | Search Index Data Reader |
+
+A model from another maker than OpenAI needs the wider role **Cognitive Services User** instead ([Microsoft Learn](https://learn.microsoft.com/azure/foundry/foundry-models/how-to/configure-entra-id), page dated 2026-08-31). The kit does not assign that role, so ask the owner of the resource.
 
 Keys are never used. If an existing resource only allows keys (local auth on, no role-based access), ask its owner to enable Entra ID access; the kit will not store a key.

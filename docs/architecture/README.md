@@ -46,7 +46,7 @@ flowchart LR
     end
     browser([Browser]) -->|HTTPS| api
     api -->|Search Index Data Reader| search
-    api -->|Foundry User, OpenAI User| foundry
+    api -->|OpenAI User| foundry
     api -.->|traces, logs| appi
     acr -->|AcrPull| api
     hook[[postprovision hook<br/>runs on your machine]] -->|chunk, embed, upload| search
