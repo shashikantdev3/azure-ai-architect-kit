@@ -5,7 +5,7 @@
 | On your computer | 0 | 0 |
 | `free`: only the search runs in Azure | about 0 | about 0 |
 | `payg`: everything runs in Azure, the normal setup | about 5 USD a month | about 0.22 USD for 100 questions |
-| `secure`: the same, in a private network | about 100 to 200 USD a month | the same |
+| `secure`: the same, in a private network | about 120 USD a month | the same |
 | `full`: like `secure`, and you may choose larger sizes | 200 USD a month or more | the same |
 
 You pay while the resources exist, also when nobody uses them. So delete them after each session. A budget alert warns you, but it stops nothing. All prices are estimates from Microsoft's price list, because nobody has deployed the kit yet.
@@ -14,9 +14,9 @@ The rest of this page is for the person who sets it up.
 
 ## Where the prices come from
 
-Prices are USD list prices from the Azure Retail Prices API, checked on **3 December 2026** (sources in [research-notes.md](research-notes.md)). Your price depends on region, currency, agreement and offers. Always check the [Azure pricing calculator](https://azure.microsoft.com/pricing/calculator/).
+Prices are USD list prices from the Azure Retail Prices API, checked on **3 December 2026**; the prices in the preprovision estimate were checked again on 25 December 2026 (sources in [research-notes.md](research-notes.md)). Your price depends on region, currency, agreement and offers. Always check the [Azure pricing calculator](https://azure.microsoft.com/pricing/calculator/).
 
-Before each deployment, the kit prints an estimate for the setup that you chose. Its prices are in `scripts/hooks/cost_prices.json`; change them, and the date in that file, when you change this page. The estimate leaves out what you use, unknown prices, and resources that you already had. For `secure`, one Azure charge is not confirmed, so you see a range.
+Before each deployment, the kit prints an estimate for the setup that you chose. Its prices are in `scripts/hooks/cost_prices.json`; change them, and the date in that file, when you change this page. The estimate leaves out what you use, unknown prices, and resources that you already had.
 
 ## The rules
 
@@ -49,7 +49,7 @@ The free account itself: 200 USD credit for 30 days, then you must move to pay-a
 | Container Apps | Consumption | 0 (scales to zero) | Free grant: 180,000 vCPU-seconds, 360,000 GiB-seconds, 2M requests a month |
 | AI Search | Free (default) | 0 | Basic is about 74 USD a month if you cannot use Free |
 | Foundry models | Global Standard | 0 | Per token, see below |
-| Log Analytics | Pay per GB | 0 | 5 GB a month free, then 2.76 USD per GB |
+| Log Analytics | Pay per GB | 0 | 5 GB a month free, then 2.30 USD per GB in East US |
 
 **Token prices (per 1M tokens):**
 
@@ -59,20 +59,20 @@ The free account itself: 200 USD credit for 30 days, then you must move to pay-a
 | gpt-5.4-nano (cheaper option) | 0.20 USD | 1.25 USD |
 | text-embedding-3-small | 0.02 USD | n/a |
 
-**Worked example.** Indexing the sample documents is about 10,000 tokens of embeddings: well under 1 cent. One question uses about 2,000 input tokens (system prompt plus 4 chunks) and 150 output tokens: about 0.0022 USD. **100 questions cost about 0.22 USD.** Running the module 04 eval (27 questions) twice: about 0.12 USD.
+**Worked example.** Indexing the sample documents is about 10,000 tokens of embeddings: well under 1 cent. One question uses about 2,000 input tokens (system prompt plus 4 chunks) and 150 output tokens: about 0.0022 USD. **100 questions cost about 0.22 USD.** Running the module 04 eval (37 questions) twice: about 0.16 USD.
 
 So a learner who deploys for a 3-hour session, asks 100 questions and tears down pays well under 1 USD.
 
-### secure: about 100 to 200 USD a month while it exists
+### secure: about 120 USD a month while it exists
 
 | Resource | Why it costs more | Price |
 |---|---|---|
 | AI Search | Basic is required for a private endpoint | about 74 USD a month |
 | Private endpoints (2) | Search and Foundry | about 7.30 USD a month each, plus 0.01 USD per GB |
-| Container Apps environment with VNet | Management charge may apply | up to about 73 USD a month (not confirmed, see research notes) |
+| Network of the Container Apps environment | With your own VNet, Azure adds two public IPs and a load balancer and bills them to you | about 25.50 USD a month |
 | Everything in payg | | as above |
 
-A full day costs a few dollars. A forgotten week costs 25 to 50 USD. **Deploy, test and tear down on the same day.**
+A full day costs about 4 USD. A forgotten week costs about 30 USD. **Deploy, test and tear down on the same day.**
 
 ### full: roughly 200 USD a month or more
 
@@ -81,16 +81,16 @@ For people with a bigger budget who want production-sized defaults. Estimate bef
 | Resource | full default | Price |
 |---|---|---|
 | AI Search | Basic, 2 replicas | about 147 USD a month (73.73 per replica) |
-| Container Apps | 1 to 10 replicas of 1 vCPU / 2 GiB, always warm | one always-on replica is roughly 50 to 80 USD a month (estimate, not checked against the price list) |
+| Container Apps | 1 to 10 replicas of 1 vCPU / 2 GiB, always warm | one always-on replica costs about 24 USD a month when idle and about 79 USD when busy all month |
 | Container Registry | Basic | about 5 USD a month |
-| Log Analytics | no daily cap | 5 GB a month free, then 2.76 USD per GB |
+| Log Analytics | no daily cap | 5 GB a month free, then 2.30 USD per GB in East US |
 | Models | as payg, unless you choose provisioned throughput | per token |
 
 Every one of these is a setting ([profiles.md](profiles.md#sizes-and-caps)), so `full` can be as large as your budget allows: Standard search tiers, more partitions, bigger replicas.
 
 ### Provisioned throughput (PTU)
 
-Set `AZURE_AI_CHAT_DEPLOYMENT_TYPE` to `GlobalProvisionedManaged` (or a Data Zone or regional provisioned type) and `AZURE_AI_CHAT_CAPACITY` to the number of PTUs. PTUs are **reserved capacity billed per hour whether you use them or not**, with a minimum number of PTUs per model. They give predictable latency for steady, high traffic; they are not a saving for a training environment. We have not verified current PTU minimums or hourly prices for gpt-5.4-mini: check the [provisioned throughput docs](https://learn.microsoft.com/azure/foundry/openai/concepts/provisioned-throughput) before you deploy. The preprovision hook prints a warning when you choose a provisioned type.
+Set `AZURE_AI_CHAT_DEPLOYMENT_TYPE` to `GlobalProvisionedManaged` (or a Data Zone or regional provisioned type) and `AZURE_AI_CHAT_CAPACITY` to the number of PTUs. PTUs are **reserved capacity billed per hour whether you use them or not**, with a minimum number of PTUs per model. They give predictable latency for steady, high traffic; they are not a saving for a training environment. For gpt-5.4-mini the smallest Global deployment is 15 PTUs at 1.00 USD an hour each in East US, about 10,950 USD a month (checked 25 December 2026). Check the [provisioned throughput docs](https://learn.microsoft.com/azure/foundry/openai/concepts/provisioned-throughput) before you deploy. The preprovision hook prints a warning when you choose a provisioned type.
 
 ### Bring your own resources
 

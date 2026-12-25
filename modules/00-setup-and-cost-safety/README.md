@@ -83,7 +83,7 @@ If you put the app into your own Azure subscription (the setup `payg`), you pay 
 | Questions to the AI model | about 0.22 USD for 100 questions |
 
 1. You deploy the app, ask 100 questions, and forget it for a month. What do you pay?
-2. The setup `secure`, with a private network, costs about 100 to 200 USD a month. You finish your test on Friday at five. What do you do?
+2. The setup `secure`, with a private network, costs about 120 USD a month. You finish your test on Friday at five. What do you do?
 
 <details>
 <summary>Answers</summary>

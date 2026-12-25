@@ -153,4 +153,5 @@ Based on what could not be checked without Azure:
 3. **Search Free without keys:** if the Free tier rejects `disableLocalAuth`, use Basic and record it.
 4. **Token scope:** on error 401 from Foundry, try `AZURE_AI_TOKEN_SCOPE=https://cognitiveservices.azure.com/.default` as an app setting, and record which one works.
 5. **Error 403 right after the deployment:** new roles need some minutes. The hook retries for 3 minutes; if that is not enough, run `azd hooks run postprovision` after 5 minutes.
-6. **No .NET deployment yet:** `azure.yaml` deploys the Python API only (ADR 0009, step 2).
+6. **Error 403 that stays:** since 2026-12-25 the app has one role fewer on Foundry. If the app cannot call the model, this is the first thing to check (`infra/modules/roles.bicep`).
+7. **No .NET deployment yet:** `azure.yaml` deploys the Python API only (ADR 0009, step 2).

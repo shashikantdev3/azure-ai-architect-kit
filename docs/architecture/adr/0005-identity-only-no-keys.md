@@ -13,7 +13,7 @@ API keys leak through code, logs and screenshots, and a key bypasses role checks
 - The API uses a **user-assigned** managed identity (it exists before the app, so roles can be granted first, and it survives app re-creation).
 - People use their own Entra ID sign-in (`azd auth login`) through `DefaultAzureCredential`.
 - Roles, least privilege:
-  - App: Search Index Data Reader; Foundry User and Cognitive Services OpenAI User on the Foundry resource; AcrPull on the registry.
+  - App: Search Index Data Reader; Cognitive Services OpenAI User on the Foundry resource; AcrPull on the registry. (Changed 2026-12-25: the app also had Foundry User, which it never used and which can list keys.)
   - Person running azd: Search Index Data Contributor and Search Service Contributor (to build the index); Foundry User and Cognitive Services OpenAI User.
   - **Exception:** in `secure` the app also gets write roles on Search, because only the app can reach the private index to build it. Moving ingestion to a separate job identity removes this exception (a challenge in module 11).
 - No Key Vault in the baseline, because there are no secrets to store. It comes in when a module needs a real secret (for example a third-party API).
