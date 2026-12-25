@@ -1,16 +1,26 @@
 # Costs and cost safety
 
+| Setup | While it exists | When you use it |
+|---|---|---|
+| On your computer | 0 | 0 |
+| `free`: only the search runs in Azure | about 0 | about 0 |
+| `payg`: everything runs in Azure, the normal setup | about 5 USD a month | about 0.22 USD for 100 questions |
+| `secure`: the same, in a private network | about 100 to 200 USD a month | the same |
+| `full`: like `secure`, and you may choose larger sizes | 200 USD a month or more | the same |
+
+You pay while the resources exist, also when nobody uses them. So delete them after each session. A budget alert warns you, but it stops nothing. All prices are estimates from Microsoft's price list, because nobody has deployed the kit yet.
+
+The rest of this page is for the person who sets it up.
+
+## Where the prices come from
+
 Prices are USD list prices from the Azure Retail Prices API, checked on **3 December 2026** (sources in [research-notes.md](research-notes.md)). Your price depends on region, currency, agreement and offers. Always check the [Azure pricing calculator](https://azure.microsoft.com/pricing/calculator/).
 
-The preprovision hook prints an approximate monthly idle-cost table using the selected
-profile and settings. Its price inputs are in `scripts/hooks/cost_prices.json`; update
-them and their checked date when updating this cost model. Unknown prices, existing
-resource charges and usage are not included in its subtotal. In particular, the
-secure environment management charge is unconfirmed and shown as a range.
+Before each deployment, the kit prints an estimate for the setup that you chose. Its prices are in `scripts/hooks/cost_prices.json`; change them, and the date in that file, when you change this page. The estimate leaves out what you use, unknown prices, and resources that you already had. For `secure`, one Azure charge is not confirmed, so you see a range.
 
 ## The rules
 
-1. **You pay for what exists, not what you use.** Some resources charge per hour even when idle.
+1. **You also pay while nobody uses it.** Some resources charge for every hour in which they exist.
 2. **Budgets alert, they do not stop.** A budget is created for you, but only teardown stops spending.
 3. **Tear down after every session:** `azd down --force --purge`.
 4. **Check the next day** in the Azure portal: Cost Management, Cost analysis, filtered to your resource group.

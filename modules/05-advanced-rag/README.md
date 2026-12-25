@@ -131,7 +131,7 @@ Needs the `free` or `payg` profile from module 00, with the index built. The fir
 3. Compare the order and the `@search.rerankerScore` values for three questions, including one fault code.
 4. Record whether the semantic query worked on your tier. If it fails on Free, record the error message.
 
-**Check it worked:** you have the before and after order for three questions and one line: "semantic ranker works / does not work on the Free tier (date)". Open a pull request that adds that line to [docs/verification.md](../../docs/verification.md).
+**Check it worked:** you have the before and after order for three questions and one line: "semantic ranker works / does not work on the Free tier (date)". Open a pull request that adds that line to [the verification log](../../docs/maintainers/verification-log.md).
 
 ### Task 05.6: Classic or agentic? Decide per question type
 

@@ -1,0 +1,23 @@
+{
+  "name": "Fernhollow Technician Agent",
+  "description": "Answers questions about Fernhollow turbines, spare parts and maintenance manuals. Read-only.",
+  "version": "0.1.0",
+  "supportedInterfaces": [
+    {
+      "url": "https://agents.fernhollow.example/technician",
+      "protocolBinding": "JSONRPC",
+      "protocolVersion": "1.0"
+    }
+  ],
+  "capabilities": { "streaming": false },
+  "defaultInputModes": ["text/plain"],
+  "defaultOutputModes": ["text/plain"],
+  "skills": [
+    {
+      "id": "turbine-status",
+      "name": "Turbine status",
+      "description": "Explains why a turbine is stopped and what the manual says about it.",
+      "tags": ["turbine", "fault code"]
+    }
+  ]
+}

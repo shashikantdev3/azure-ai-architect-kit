@@ -51,7 +51,10 @@ Two more habits from the same advice:
 | Script | Your computer | Your Azure subscription |
 |---|---|---|
 | `scripts/check*.py`, `run_eval.py --profile stub` | Reads files; the eval writes one result file | Nothing |
+| `scripts/start.py` | Makes the folder `.venv` in the kit, installs the packages of `requirements-dev.txt` into it, starts the API on 127.0.0.1 and opens your browser | Nothing |
 | `scripts/run_local.py` | Starts the API on 127.0.0.1 | Nothing in `stub` and `local` mode. In `free` and `payg` mode it calls your search service and models |
+| `run_agent.py`, `run_visit.py`, `run_quality.py`, `show_trace.py` | Print results. `run_visit.py` keeps a small file, `.visits.db` | Nothing in `stub` and `local` mode. In `payg` mode they use your search service and pay for tokens |
+| `run_mcp_server.py` | Listens on 127.0.0.1, port 8001 | Nothing in `stub` mode |
 | `scripts/hooks/preprovision.py` | Prints what will be created and the cost. If `httpx` or `azure-identity` is missing, it installs both and everything they need (18 packages) | Nothing |
 | `scripts/hooks/postprovision.py` | Installs the same packages, if they are still missing | Writes the sample documents to your search index; pays for a few embeddings |
 | `scripts/hooks/check_profile_for_deploy.py`, `predown.py` | Print a message | Nothing |

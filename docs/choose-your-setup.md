@@ -1,8 +1,18 @@
 # Choose your setup
 
-Use whatever you have. Every path runs the same code, and you can switch later. No path is the "real" one: a learner with no Azure at all and a learner with an enterprise subscription do the same modules, and the paid paths add the Azure-specific parts.
+**New here? Take the stub.** It needs only Python, costs nothing and is enough for the main tasks: `python scripts/start.py`. All setups run the same code, so you can switch at any time.
 
-## The paths
+| You have | Take | It costs |
+|---|---|---|
+| A computer | **Stub**: a simple stand-in plays the AI model | nothing |
+| Also Docker, and 8 GB of free memory | **Local**: a small real model on your computer | nothing |
+| An Azure free account | **Free**: a local model, and the search in Azure | about nothing |
+| A subscription in which you may create things | **Payg**: everything in Azure | about 5 USD a month while it exists, plus about 0.22 USD for 100 questions |
+| An AI model or a search service that already runs | **Bring your own** | what you use |
+
+The rest of this page is for looking things up: two larger setups, which module works where, and how to connect what you already have.
+
+## All setups in detail
 
 | Path | What you need | What it costs | How you start |
 |---|---|---|---|
@@ -23,7 +33,7 @@ Notes:
 
 ## Which modules each path supports
 
-Legend: **Yes** = the whole module. **Most** = all tasks except the Azure-only ones, which are marked in the module. **Read** = you can read and design, but not run it. Modules 06 to 14 and 16 are still being written, and 15 is an outline; their column shows the plan.
+Legend: **Yes** = the whole module. **Most** = all tasks except the Azure-only ones, which are marked in the module and are optional in modules 06 to 10. **Read** = you can read and design, but not run it. Modules 11 to 14 and 16 are still being written, and 15 is an outline. Their rows show the plan.
 
 | Module | 1 Stub | 2 Local | 3 Free | 4 / 5 Own subscription or resources | 6 Secure | 7 Full |
 |---|---|---|---|---|---|---|
@@ -33,11 +43,11 @@ Legend: **Yes** = the whole module. **Most** = all tasks except the Azure-only o
 | 03 Embeddings and vector search | Most (6 of 7 tasks; hashing embeddings, not real meaning) | Yes (local embedding model) | Yes | Yes | Yes | Yes |
 | 04 RAG pipeline | Most | Yes | Yes | Yes | Yes | Yes |
 | 05 Advanced RAG | Most (5 of 7 tasks) | Most (no semantic ranker) | Yes (semantic ranker on Free not confirmed) | Yes | Yes | Yes |
-| 06 Tools and single agents | Read | Most (local tool-calling model) | Most | Yes | Yes | Yes |
-| 07 Multi-agent and human approval | Read | Most | Most | Yes | Yes | Yes |
-| 08 MCP and A2A | Most (local MCP server) | Yes (local server and client) | Most | Yes (adds Foundry Agent Service) | Yes | Yes |
-| 09 Evaluation and safety | Most (local metrics) | Most (no Content Safety) | Most | Yes | Yes | Yes |
-| 10 Observability | Most (console traces) | Most (local OpenTelemetry) | Yes | Yes | Yes | Yes |
+| 06 Tools and agents | Most | Yes (model with tool calling) | Yes, with the local model | Yes | Yes | Yes |
+| 07 Multi-agent and human approval | Most | Yes | Yes, with the local model | Yes | Yes | Yes |
+| 08 MCP and A2A | Yes | Yes | Yes | Yes | Yes | Yes |
+| 09 Evaluation and safety | Most | Most (no Prompt Shields) | Most | Yes | Yes | Yes |
+| 10 Observability | Most (traces in the terminal) | Most | Most | Yes | Yes | Yes |
 | 11 Identity and security | Read | Read | Most | Most | Yes | Yes |
 | 12 AI gateway | Read | Read | Read | Yes (API Management Developer, about 48 USD a month) | Yes | Yes (larger tiers) |
 | 13 LLMOps and CI/CD | Yes (stub eval gate) | Yes | Yes | Yes (real-model gate) | Yes | Yes |
