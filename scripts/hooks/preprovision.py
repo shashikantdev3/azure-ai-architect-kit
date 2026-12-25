@@ -1,15 +1,18 @@
 """azd preprovision hook: check the settings and say what will be created and what it costs.
 
-It never changes anything. It stops early with a clear message when a setting is wrong.
+It changes nothing in Azure. It stops early with a clear message when a setting is wrong, or when
+the Python packages of the postprovision hook cannot be installed.
 """
 
 from __future__ import annotations
 
 import json
+import subprocess
 import sys
 from pathlib import Path
 
 from _azd import banner, env_values, profile
+from postprovision import ensure_dependencies
 
 PROFILES = {
     "free": (
@@ -217,7 +220,8 @@ def review(values: dict[str, str]) -> tuple[bool, list[str]]:
 
 
 def main() -> int:
-    ok, lines = review(env_values())
+    values = env_values()
+    ok, lines = review(values)
     if not ok:
         for line in lines:
             print(line)
@@ -226,6 +230,13 @@ def main() -> int:
     for line in lines[1:]:
         print(f"  {line}" if line else "")
     print()
+    if profile(values) in ("payg", "full"):
+        try:
+            ensure_dependencies()  # now, because after this step the resources exist and cost money
+        except subprocess.CalledProcessError:
+            print("The Python packages for the next step could not be installed (see above).")
+            print("Nothing was created in Azure. See docs/troubleshooting.md, 'cryptography'.")
+            return 1
     return 0
 
 

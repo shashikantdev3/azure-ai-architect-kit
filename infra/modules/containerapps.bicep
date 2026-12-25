@@ -26,7 +26,10 @@ param apiExists bool = false
 
 var acrPullRoleId = '7f951dda-4ed3-4680-a7ca-43fe172d538d'
 var appName = 'ca-api-${token}'
-var placeholderImage = 'mcr.microsoft.com/azuredocs/containerapps-helloworld:latest'
+// In Azure the app signs in with its managed identity and tries nothing else.
+var identityVars = [{ name: 'AZURE_TOKEN_CREDENTIALS', value: 'ManagedIdentityCredential' }]
+// Shown only until the first 'azd deploy'. Pinned by digest, so it cannot change under you.
+var placeholderImage = 'mcr.microsoft.com/azuredocs/containerapps-helloworld@sha256:e9b3e7c34664c7cffd7144864b0e4eec369bfde80068f9095dc63b37058bec48'
 
 resource identity 'Microsoft.ManagedIdentity/userAssignedIdentities@2023-01-31' = {
   name: 'id-api-${token}'
@@ -34,7 +37,7 @@ resource identity 'Microsoft.ManagedIdentity/userAssignedIdentities@2023-01-31' 
   tags: tags
 }
 
-resource registry 'Microsoft.ContainerRegistry/registries@2023-07-01' = {
+resource registry 'Microsoft.ContainerRegistry/registries@2025-11-01' = {
   name: 'cr${token}'
   location: location
   tags: tags
@@ -43,6 +46,8 @@ resource registry 'Microsoft.ContainerRegistry/registries@2023-07-01' = {
   }
   properties: {
     adminUserEnabled: false
+    // The AcrPull role below works in this mode only, so do not depend on the default.
+    roleAssignmentMode: 'LegacyRegistryPermissions'
   }
 }
 
@@ -136,7 +141,7 @@ resource app 'Microsoft.App/containerApps@2024-03-01' = {
             cpu: json(cpu)
             memory: memory
           }
-          env: concat(envVars, [
+          env: concat(envVars, identityVars, [
             { name: 'AZURE_CLIENT_ID', value: identity.properties.clientId }
           ])
         }

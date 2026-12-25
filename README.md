@@ -65,7 +65,7 @@ The full table per module, and how to point the kit at existing resources: [docs
 **Try it in two minutes, no Azure, no Docker:**
 
 ```bash
-pip install -r requirements-dev.txt
+pip install --only-binary :all: -r requirements-dev.txt
 python scripts/run_local.py --mode stub     # then open http://localhost:8000
 ```
 

@@ -12,6 +12,7 @@
 | `AuthorizationFailed` on role assignments | You are Contributor only | Ask for Owner, or Role Based Access Control Administrator on the resource group |
 | `AuthorizationFailed` on `existing-ai-roles` or `existing-search-roles` | You cannot assign roles on the existing resource | Unset `AZURE_EXISTING_AI_RESOURCE_ID` / `AZURE_EXISTING_SEARCH_RESOURCE_ID` and ask the resource owner to grant the roles in [choose-your-setup.md](choose-your-setup.md#roles-you-need-on-existing-resources) |
 | Answers fail with a vector size error on an existing index | `EMBEDDING_DIMENSIONS` does not match the index | Use a new index name (`AZURE_SEARCH_INDEX`) or the matching embedding model |
+| `No matching distribution found for cryptography` | Your computer has no ready-made package: Windows with Arm Python, or an Intel Mac | See [computers that need an extra step](supply-chain.md#computers-that-need-an-extra-step). If resources already exist, remove them with `azd down --force --purge` |
 | Name already exists after a teardown | Soft-deleted resource still holds the name | Always use `azd down --force --purge`; or pick a new environment name |
 
 ## After provisioning

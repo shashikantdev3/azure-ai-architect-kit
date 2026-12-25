@@ -46,6 +46,7 @@ def main() -> int:
         ("cost labels", [PY, "scripts/check_cost_labels.py"]),
         ("relative links", [PY, "scripts/check_links.py"]),
         ("no keys", [PY, "scripts/check_no_keys.py"]),
+        ("pins and hashes", [PY, "scripts/check_pins.py"]),
     ]
     results = [step(name, cmd) for name, cmd in checks]
     for starter in sorted(ROOT.glob("modules/*/starter")):
@@ -78,7 +79,9 @@ def main() -> int:
     else:
         print("\n--> .NET build and tests: skipped (dotnet not installed; CI runs them)")
     if shutil.which("bicep"):
-        results.append(step("bicep build", ["bicep", "build", "infra/main.bicep", "--stdout"]))
+        for main_file in ["infra/main.bicep", *sorted(ROOT.glob("labs/*/infra/main.bicep"))]:
+            command = ["bicep", "build", str(main_file), "--stdout"]
+            results.append(step(f"bicep build ({main_file})", command))
     else:
         print("\n--> bicep build: skipped (bicep not installed; CI runs it)")
 

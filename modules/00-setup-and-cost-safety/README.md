@@ -69,7 +69,7 @@ flowchart TB
    ```bash
    python -m venv .venv
    # Windows: .venv\Scripts\activate    macOS/Linux: source .venv/bin/activate
-   pip install -r requirements-dev.txt
+   pip install --only-binary :all: -r requirements-dev.txt
    ```
 
 3. Start the app in stub mode: `python scripts/run_local.py --mode stub`

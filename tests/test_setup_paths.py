@@ -1,6 +1,7 @@
 """Bring-your-own and profile settings: .env loading and the preprovision review."""
 
 import os
+import subprocess
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -8,6 +9,7 @@ from types import SimpleNamespace
 from fernhollow.config import Settings, load_env_file
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts" / "hooks"))
+import preprovision  # noqa: E402
 from preprovision import review  # noqa: E402
 
 
@@ -96,6 +98,17 @@ def test_review_explains_bring_your_own_and_ptu():
     assert "private endpoints are created only for NEW resources" in text
     assert "PTU" in text
     assert "Budget alerts are OFF" in text
+
+
+def test_a_failed_install_stops_before_anything_is_created(monkeypatch, capsys):
+    def fail():
+        raise subprocess.CalledProcessError(1, "pip")
+
+    monkeypatch.setattr(preprovision, "ensure_dependencies", fail)
+    for name, code in (("payg", 1), ("full", 1), ("secure", 0), ("free", 0)):
+        monkeypatch.setattr(preprovision, "env_values", lambda n=name: {"DEPLOYMENT_PROFILE": n})
+        assert preprovision.main() == code
+        assert ("Nothing was created in Azure" in capsys.readouterr().out) == bool(code)
 
 
 def test_cost_estimates_follow_profile_defaults():

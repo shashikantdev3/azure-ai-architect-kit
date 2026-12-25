@@ -8,7 +8,7 @@
 ARG API_STACK=python
 
 # ---------- python: the same steps as src/api/Dockerfile ----------
-FROM python:3.12-slim AS python
+FROM python:3.12.16-slim-trixie@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76 AS python
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
@@ -18,7 +18,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 WORKDIR /app
 
 COPY src/api/requirements.txt src/api/requirements.txt
-RUN pip install --no-cache-dir -r src/api/requirements.txt
+RUN pip install --no-cache-dir --require-hashes --only-binary :all: -r src/api/requirements.txt
 
 COPY src/fernhollow src/fernhollow
 COPY src/api/app src/api/app
@@ -31,20 +31,20 @@ EXPOSE 8000
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
 
 # ---------- dotnet: the same steps as src/dotnet/Dockerfile ----------
-FROM mcr.microsoft.com/dotnet/sdk:10.0 AS dotnet-build
+FROM mcr.microsoft.com/dotnet/sdk:10.0.405@sha256:20ea3ff66cb468380b277c332b64cf816a385e44179a11f43fbd9385de4b0f60 AS dotnet-build
 WORKDIR /src
 
-COPY src/dotnet/global.json src/dotnet/Directory.Build.props src/dotnet/Directory.Packages.props src/dotnet/
-COPY src/dotnet/Fernhollow.Core/Fernhollow.Core.csproj src/dotnet/Fernhollow.Core/
-COPY src/dotnet/Fernhollow.Api/Fernhollow.Api.csproj src/dotnet/Fernhollow.Api/
-RUN dotnet restore src/dotnet/Fernhollow.Api/Fernhollow.Api.csproj
+COPY src/dotnet/global.json src/dotnet/nuget.config src/dotnet/Directory.Build.props src/dotnet/Directory.Packages.props src/dotnet/
+COPY src/dotnet/Fernhollow.Core/Fernhollow.Core.csproj src/dotnet/Fernhollow.Core/packages.lock.json src/dotnet/Fernhollow.Core/
+COPY src/dotnet/Fernhollow.Api/Fernhollow.Api.csproj src/dotnet/Fernhollow.Api/packages.lock.json src/dotnet/Fernhollow.Api/
+RUN dotnet restore src/dotnet/Fernhollow.Api/Fernhollow.Api.csproj --locked-mode
 
 COPY src/dotnet/Fernhollow.Core src/dotnet/Fernhollow.Core
 COPY src/dotnet/Fernhollow.Api src/dotnet/Fernhollow.Api
 COPY src/api/app/static src/api/app/static
 RUN dotnet publish src/dotnet/Fernhollow.Api/Fernhollow.Api.csproj -c Release -o /app/publish --no-restore
 
-FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS dotnet
+FROM mcr.microsoft.com/dotnet/aspnet:10.0.16@sha256:482bca7e7729e4a3231f67968b91a9ae167943e8d9f1c9b3e8f4ec0216c3afeb AS dotnet
 ENV ASPNETCORE_HTTP_PORTS=8000 \
     DATA_DIR=/app/data/docs
 WORKDIR /app
