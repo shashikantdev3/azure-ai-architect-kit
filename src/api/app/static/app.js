@@ -74,6 +74,7 @@ for (const button of document.querySelectorAll(".try")) {
 fetch("/health")
   .then((r) => r.json())
   .then((h) => {
-    document.getElementById("profile").textContent = `${h.profile} - ${h.llm_provider} / ${h.search_provider}`;
+    document.getElementById("profile").textContent =
+      h.profile === "stub" ? "stub: no real AI model" : `${h.profile} - ${h.llm_provider} / ${h.search_provider}`;
   })
   .catch(() => {});

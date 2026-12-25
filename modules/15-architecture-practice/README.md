@@ -1,50 +1,242 @@
-# Module 15: Architecture practice (Planned)
+# Module 15: Architecture practice
 
-> **Status: Planned.** This page is the outline. Tasks and challenges are not written yet, so nothing here is checked by CI or tested. Ideas and corrections are welcome: open an issue with the **New task, challenge or module idea** template.
+- **You will build:** a small review of Fernhollow Assist: what breaks, what users see then, and one written decision.
+- **Time:** about 2.5 hours. Little time? Do tasks 15.1 and 15.2 (60 minutes, no code).
+- **Cost:** nothing.
+- **Before you start:** open a terminal in the kit's folder and type `.venv\Scripts\activate` ([how](../00-setup-and-cost-safety/README.md#task-002-come-back-tomorrow)). Unknown word? [Glossary](../../docs/glossary.md#security-cost-releases-and-data-modules-11-to-16).
 
-**You will build:** a Well-Architected review, HA/DR design and ADR set for Fernhollow Assist (core), and, in the enterprise extension, the design and business case for a shared AI platform used by many teams.
-**Time:** about 6 hours (core) plus about 10 hours (enterprise extension). **Cost:** Local for almost everything; one optional Pay-as-you-go lab. **Week:** 11 (core); the extension feeds the Principal [capstone](../../docs/capstone.md).
-**Certifications:** AZ-305 (design infrastructure, data, identity and business continuity), AB-100 (architect agentic AI business solutions).
+## The idea in plain English
 
-## Core module (planned)
+Before you buy a house, you pay for a survey. At the end you get a list: this is fine, this must be repaired now, this can wait. You decide, because you know your budget.
 
-1. **Well-Architected review** of Fernhollow Assist against the five pillars and the AI workload guidance, extending [docs/architecture/waf-review.md](../../docs/architecture/waf-review.md).
-2. **Landing zone basics:** where Fernhollow would sit in an Azure landing zone (subscriptions, management groups, policy, hub networking).
-3. **HA/DR:** turn [docs/architecture/ha-dr.md](../../docs/architecture/ha-dr.md) into tested targets: RTO and RPO, a second region, model and search failover, an index rebuild runbook.
-4. **ADR practice:** review the kit's eight ADRs, supersede one with a better decision, and write one for "AKS or Container Apps at 50 services".
-5. **Cost model at scale:** 50,000 users, with sources and dates.
+An architecture review is a survey for a system. Microsoft's **Well-Architected Framework** is such a checklist. It has five parts:
 
-## Enterprise AI platform extension (planned, Principal level)
+| Pillar | The question behind it |
+|---|---|
+| **Reliability** | What breaks, who notices, how long until it works again? |
+| **Security** | Who could do harm, and what stops them? |
+| **Cost optimization** | What do we pay for, and is it worth it? |
+| **Operational excellence** | Can we change and run it calmly? |
+| **Performance efficiency** | Is it fast enough when everybody uses it? |
 
-The core module looks at one solution. The extension looks at **many teams** and asks what a principal AI architect must decide, own and defend. Each part ends with a written deliverable that goes into the Principal capstone. Role expectations: [docs/role-levels.md](../../docs/role-levels.md).
+Nobody gets full marks in all five. Two **regions** (places in the world where Azure has its buildings) cost more than one. A stricter check makes answers slower. So you choose which weakness you can live with, and you write it down.
 
-| # | Part | What you will decide | Planned deliverable |
+## What changes in Fernhollow Assist
+
+A new script, `scripts/failure_drill.py`, breaks one part of the app at a time.
+
+```mermaid
+flowchart LR
+    r[Review<br/>five pillars] --> g[Gap]
+    d[Drill<br/>what really happens] --> g
+    n[Numbers<br/>downtime, load, cost] --> g
+    g --> q{Decide}
+    q --> fix[Fix now]
+    q --> later[Later,<br/>with a date]
+    q --> accept[Accept,<br/>with a name]
+```
+
+## Tasks
+
+### Task 15.1: Argue with a review
+
+**Cost:** Local | **Time:** 25 min
+
+This kit has a review of itself. Here are five lines from it, in short:
+
+| | What was checked | What the review found | Rating |
 |---|---|---|---|
-| E1 | **AI landing zone** | Subscription and management group layout for AI workloads; shared versus per-team Foundry resources; network model (hub and spoke, private endpoints, DNS); policy guardrails (for example "no public model endpoints", "local auth off", allowed regions and deployment types) | Landing zone diagram and an ADR; a list of Azure Policy assignments with reasons |
-| E2 | **Shared AI gateway** | API Management as the single door to models and MCP servers: authentication per team, token limits, routing across deployments and regions, fallback from provisioned to pay-as-you-go, semantic caching, logging | Gateway design and policy outline; builds on module 12 |
-| E3 | **Multi-team model access** | How a team requests a model, gets quota, and is onboarded; approved model catalogue; per-team isolation of data and logs; what a team can self-serve | An onboarding runbook and a one-page "how to get model access" for teams |
-| E4 | **Portfolio governance** | Use-case intake; risk tiers and the review each tier needs (Responsible AI, security, privacy, legal); a model, data and agent inventory; who can say no | Governance process diagram, risk-tier table and an intake form |
-| E5 | **FinOps and chargeback** | Showback versus chargeback; cost allocation from gateway token metrics; budgets and alerts per team; pay-as-you-go versus provisioned versus batch; unit cost per business outcome | A chargeback model with numbers for four teams, and a monthly cost report layout |
-| E6 | **Model and vendor strategy** | How many model families; version pinning and the retirement calendar; evaluation before any change; multi-vendor and open-weight models; avoiding lock-in through the gateway and contracts | A model strategy one-pager and a retirement runbook (builds on challenge C01.3) |
-| E7 | **Build versus buy** | Criteria for Copilot Studio (low-code), pro-code on Foundry, or a SaaS product, per use case; total cost of ownership; skills and support | A decision matrix applied to the four capstone assistants; links to module 16 and the sister low-code repo |
-| E8 | **Strategy paper for executives** | Turning the above into a decision: problem in money and risk, options, recommendation, investment, risks, 90-day success measures | A two-page paper and a 10-minute talk (the Principal capstone's executive review) |
+| 1 | Keys and passwords | None. Search and models refuse a sign-in with a key | Good |
+| 2 | The search is down | The app shows a bare error, and the page says something wrong | Gap |
+| 3 | One building of Azure fails | Everything runs in one place, so the app is down | Gap |
+| 4 | Speed | Nobody has said how fast an answer must be | Gap |
+| 5 | Tricks in a question ("ignore your rules") | The instructions warn the model. There is no filter in front of it | Partial |
 
-### Planned challenges for the extension (all Principal level)
+1. Is line 1 true? Let the terminal search the Azure files for the setting that switches keys off:
 
-These are ideas, not yet published challenges. They will get full cost labels and "done when" lines when the extension is written.
+   ```powershell
+   Select-String -Path infra\modules\* -Pattern disableLocalAuth
+   ```
 
-- Write an Azure Policy initiative for AI workloads and test it against the kit's `secure` profile.
-- Build per-team token limits and a token-metrics workbook on the gateway (with module 12).
-- Write the model lifecycle and approved-model standard for all teams (see C01.3 and C02.3 for the single-team versions).
-- Produce a chargeback report for four teams from real or simulated gateway logs.
-- Write the executive strategy paper for the capstone scenario and have it reviewed with the rubric.
+   On a Mac or Linux: `grep -rn disableLocalAuth infra/modules`
+2. Take the lines 2 to 5. Write one sentence for each: what can go wrong, and who is hurt?
+3. Decide for each one: fix now, later, or accept.
 
-### Sources to use when writing it
+<details>
+<summary>One possible answer</summary>
 
-Check every time-sensitive fact on Learn when the extension is written, and record it in [docs/research-notes.md](../../docs/research-notes.md):
+| Line | What can go wrong | Decision |
+|---|---|---|
+| 2 | Technicians read the wrong message and call the wrong person | Fix now. It is little work |
+| 3 | Nobody can ask for some hours | Accept. The manuals are there as PDF |
+| 4 | The app gets slow, and nobody notices | Later. Measure for a month first, then choose a number |
+| 5 | Somebody makes the app say something false | Fix now, if the page is open to the internet |
 
-- [Azure Well-Architected Framework: AI workloads](https://learn.microsoft.com/azure/well-architected/ai/)
-- [Deployment types and data residency](https://learn.microsoft.com/azure/foundry/foundry-models/concepts/deployment-types)
-- [Quotas and limits](https://learn.microsoft.com/azure/foundry/openai/quotas-limits)
-- [API Management token limit policy](https://learn.microsoft.com/azure/api-management/llm-token-limit-policy)
-- [Model retirement schedule](https://learn.microsoft.com/azure/foundry/openai/concepts/model-retirement-schedule)
+</details>
+
+**Check it worked:** you found `disableLocalAuth: true` in two files, for the search and for the models. At least one of your decisions is "accept", with a reason that a manager would understand.
+
+The [whole review](../../docs/architecture/waf-review.md) is longer and has more technical words. You do not need it for the next tasks.
+
+### Task 15.2: Predict, then break
+
+**Cost:** Local | **Time:** 35 min
+
+1. Five things happen while a technician asks a question. **First write down** what you think they will read, and after how many seconds.
+
+   | What happens | Your guess |
+   |---|---|
+   | Nothing is broken | |
+   | The model is too busy | |
+   | No connection to the model | |
+   | Search has an outage | |
+   | Search works, and the index is empty | |
+
+2. Run the drill. The app is real, only the network behind it is fake.
+
+   ```bash
+   python scripts/failure_drill.py
+   ```
+
+   Each case shows a **status**, the number that a web server sends back. 200 means "here is your answer", 429 "too many calls", 500 "something in the app went wrong", and 503 "not available now".
+
+3. Compare. Which result is the most dangerous one? Take a minute before you open the answer.
+
+<details>
+<summary>The most dangerous one</summary>
+
+The empty index. There is no error, no alarm, and status 200. The technician reads "I don't know. The Fernhollow documents I can search do not cover that question" and believes that no safety rule exists.
+
+The two failures with status 500 are ugly: the page says "Could not reach the API", although the API is running. But somebody will call. A wrong answer that looks right is worse than an error. Repairing these gaps is challenge C15.2.
+
+</details>
+
+**Check it worked:** you compared all five guesses with the drill. Was one of them wrong? That is normal, and it is why teams run drills.
+
+### Task 15.3: Four numbers behind a design
+
+**Cost:** Local | **Time:** 50 min
+
+Open `modules/15-architecture-practice/starter/design_starter.py`. The reference answer is `solution.py`; try first. Run the tests after each part. The tests of the other parts then show up as "deselected".
+
+**A. A chain.** Write `in_a_row`: the app needs three services at the same time. Then `minutes_down`: how long may it be down in a month?
+
+```bash
+pytest modules/15-architecture-practice/starter -x -k "chain or nothing or downtime"
+```
+
+**B. Two of everything.** Write `two_regions`. Does a second copy in another part of the world help?
+
+```bash
+pytest modules/15-architecture-practice/starter -x -k "region"
+```
+
+**C. Monday at eight.** Write `tokens_per_minute`: the load in the busiest hour.
+
+```bash
+pytest modules/15-architecture-practice/starter -x -k "load"
+```
+
+Now use them for Fernhollow. This command opens Python with your functions in it:
+
+```bash
+python -i modules/15-architecture-practice/starter/design_starter.py
+```
+
+You see `>>>`. Type `in_a_row([0.99, 0.99])` and press Enter. That is a chain of two services that promise 99% each, and you see about `0.98`. To leave, type `exit()`.
+
+1. Azure promises 99.95% for the app, 99.9% for the search and 99.9% for the model. What can Fernhollow promise at most?
+2. Now two regions, with a front door that promises 99.99%. What is possible then?
+3. 300 technicians ask 10 questions a day, with about 2,150 tokens each. 20% of the questions come in one hour. The limit of the model is 30,000 tokens a minute. Is that enough?
+
+<details>
+<summary>Answers</summary>
+
+1. 99.75%, or about 108 minutes in 30 days. Three good promises in a row make a weaker one.
+2. 99.989%, or about 5 minutes in 30 days. On paper only: a mistake in your own app is in both regions.
+3. The average is 21,500 tokens a minute. That is 10 questions, and the limit has room for 13 (30,000 / 2,150). It looks fine. But 10 is only the average, because people do not ask evenly. In about one minute of seven, more than 13 questions come. (We calculated that with the Poisson distribution, for questions that come at random. You do not need it here.) In those minutes, somebody reads "The model is busy". So the honest answer is: enough on average, and too little for the busy minutes.
+
+</details>
+
+**Check it worked:** the three commands pass, together 9 tests, and your three numbers are 99.75%, 99.989% and 21,500.
+
+### Task 15.4: Write one decision
+
+**Cost:** Local | **Time:** 45 min
+
+An **architecture decision record** (ADR) is one page that says what you decided and why.
+
+Your question: **Fernhollow's management asks for a second region. Do we build it?**
+
+1. These are the facts:
+
+   | | |
+   |---|---|
+   | What one region can promise | At most 99.75%: about 108 minutes down in a month |
+   | What two regions can promise | At most 99.989%: about 5 minutes down in a month |
+   | When it is down | Technicians open the manuals as PDF. That is slower, but it works |
+   | Cost of one region for real use | About 200 USD a month |
+   | Cost of a second one | About the same again, plus a service that sends people to the region that works |
+   | Rebuild in another region | About 30 minutes. That is an estimate, nobody has tried it |
+
+2. You have at least three options: do nothing, write down the rebuild and practise it, or build the second region.
+3. Write your decision in this form, one page at most:
+
+   ```markdown
+   # One short sentence with the decision
+   - Date, and who decided
+   ## Context      What forces us to decide? Facts, not opinions.
+   ## Options      The three from above, or more.
+   ## Decision     One paragraph.
+   ## Consequences What gets better, what gets worse, when we look again.
+   ```
+
+4. Then compare it with this one. For a longer real example, read [the first decision of this kit](../../docs/architecture/adr/0001-container-apps-for-the-api.md).
+
+<details>
+<summary>One possible decision</summary>
+
+**We stay in one region and practise the rebuild twice a year.**
+
+- **Context:** technicians can work without the assistant for some hours, because they have the PDF manuals. One region promises at most 99.75%. Nobody has tried the rebuild yet.
+- **Options:** do nothing; practise the rebuild; pay for a second region.
+- **Decision:** we practise the rebuild. A second region costs about 200 USD a month more, and nobody needs the assistant every minute.
+- **Consequences:** a failed region can stop the assistant for an hour or longer. That is what we give up. We look again when a safety rule depends on the assistant, or when the first practice takes longer than one hour.
+
+You decided for the second region? That can be right too. Your page must say why the PDF manuals are not enough.
+
+</details>
+
+**Check it worked:** your page names one thing that you give up, and a date or an event when you look again.
+
+## Check yourself
+
+1. One service promises 99.9%. Is that your promise to the users?
+2. A review found forty problems. What is still missing?
+3. Your decision has only advantages. What is wrong?
+
+<details>
+<summary>Answers</summary>
+
+1. No. Your app needs several services at once, and your own mistakes come on top.
+2. The decisions: fix, later or accept, each with a name.
+3. You left out an option, or you did not look long enough.
+
+</details>
+
+## Common mistakes
+
+- **A plan for a disaster that nobody has ever tried.**
+- **A second region for an app that can wait until tomorrow.** Ask first how people work without it.
+- **Choosing the larger tool without a reason that you can name.** Somebody must run it.
+
+## Clean up
+
+Nothing to clean up. Everything ran on your computer.
+
+## Next
+
+- **Go on:** [module 16](../16-bridge-to-low-code/README.md) connects your service to an agent that somebody else builds without code.
+- **For your second visit:** the [architect page](architect-depth.md), about promises, zones, regions, and where to run code. It also has an optional task, 15.5.
+- **For a whole organisation:** the [platform page](enterprise-platform.md).
+- **More to build:** the [challenges](CHALLENGES.md) of this module.

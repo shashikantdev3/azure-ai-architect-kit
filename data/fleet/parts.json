@@ -1,0 +1,7 @@
+[
+  {"number": "FH-GBX-FLT-08", "name": "Offline gear oil filter element", "price_eur": 340, "in_stock": 6, "lead_time_days": 3},
+  {"number": "FH-YAW-MOT-02", "name": "Yaw motor", "price_eur": 4800, "in_stock": 1, "lead_time_days": 21},
+  {"number": "FH-YAW-PAD-04", "name": "Yaw brake pad set", "price_eur": 620, "in_stock": 12, "lead_time_days": 5},
+  {"number": "FH-YAW-SNS-03", "name": "Cable twist sensor", "price_eur": 780, "in_stock": 0, "lead_time_days": 14},
+  {"number": "FH-GEN-BRS-01", "name": "Generator carbon brush set", "price_eur": 95, "in_stock": 40, "lead_time_days": 2}
+]

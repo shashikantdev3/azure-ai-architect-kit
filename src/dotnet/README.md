@@ -54,7 +54,7 @@ The same environment variables as the Python app ([.env.example](../../.env.exam
 
 The azd switch is not wired yet: `azure.yaml` still deploys only the Python API. It lands after the live Python deploy check passes; until then the .NET app runs locally and in CI (`dotnet run`, `dotnet test`, `docker build`).
 
-The plan ([ADR 0009](../../docs/architecture/adr/0009-dotnet-twin-of-the-reference-app.md)): one setting, `API_STACK`, picks the Python or .NET image for the same Container App, Bicep and identity. `src/Dockerfile.api` is ready for it and CI builds it both ways, but `azure.yaml` does not use it yet, so setting `API_STACK` today does nothing. Nothing about the .NET app has been run in Azure: see [verification.md](../../docs/verification.md).
+The plan ([ADR 0009](../../docs/architecture/adr/0009-dotnet-twin-of-the-reference-app.md)): one setting, `API_STACK`, picks the Python or .NET image for the same Container App, Bicep and identity. `src/Dockerfile.api` is ready for it and CI builds it both ways, but `azure.yaml` does not use it yet, so setting `API_STACK` today does nothing. Nothing about the .NET app has been run in Azure: see [verification log](../../docs/maintainers/verification-log.md).
 
 ## Container
 

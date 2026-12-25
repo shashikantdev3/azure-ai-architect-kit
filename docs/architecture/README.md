@@ -1,12 +1,16 @@
 # Architecture
 
-This page describes the baseline Fernhollow Assist solution: what it is, the parts, how data flows, and why. Later modules add agents, MCP, an AI gateway and more; each one updates these pages.
+How Fernhollow Assist works in Azure, and why it is built this way. This page is for people who design systems. If you have not seen the app yet, [start it first](https://github.com/shashikantdev3/azure-ai-architect-kit#start-here).
+
+**Nobody has deployed this to a real subscription yet.** The files are checked by tools and against Microsoft's documentation. [What is tested](../verification.md).
+
+The two drawings follow **C4**, a common way to draw a system in levels, from far away to close up. They show what `azd up` deploys. [What the later modules add](#what-the-later-modules-add) is listed below.
 
 ## The business problem
 
-Fernhollow Wind Services (fictional) maintains onshore wind turbines. Technicians and the support desk lose time searching manuals, safety procedures and policies, and mistakes on safety steps or approvals are costly. Fernhollow Assist answers their questions from the official documents, with citations, and says "I don't know" when the documents do not cover a question.
+Fernhollow Wind Services (fictional) maintains onshore wind turbines. A technician who needs the torque of a bolt, or the rule for working in strong wind, has to find the right page in many manuals first. Fernhollow Assist answers their questions from the official documents, with citations. It should say "I don't know" when the documents do not cover a question; [the evaluation](../../eval/README.md) measures how often it does.
 
-## C4 level 1: system context
+## The system from far away (C4 level 1)
 
 ```mermaid
 flowchart TB
@@ -24,7 +28,9 @@ flowchart TB
     fa -->|chat + embeddings| foundry
 ```
 
-## C4 level 2: containers (payg profile)
+## The parts in Azure (C4 level 2)
+
+This is the setup `payg`: everything in your own subscription, and you pay for what you use.
 
 ```mermaid
 flowchart LR
@@ -40,7 +46,7 @@ flowchart LR
     end
     browser([Browser]) -->|HTTPS| api
     api -->|Search Index Data Reader| search
-    api -->|Foundry User, OpenAI User| foundry
+    api -->|OpenAI User| foundry
     api -.->|traces, logs| appi
     acr -->|AcrPull| api
     hook[[postprovision hook<br/>runs on your machine]] -->|chunk, embed, upload| search
@@ -52,19 +58,21 @@ flowchart LR
 1. The browser posts a question to `/api/chat`.
 2. The API embeds the question with the embedding deployment.
 3. It runs a **hybrid** query (keyword + vector, merged with Reciprocal Rank Fusion) on AI Search and takes the top 4 chunks.
-4. If nothing scores above `MIN_RETRIEVAL_SCORE`, it answers "I don't know" without calling the model.
+4. A minimum score (`MIN_RETRIEVAL_SCORE`) can throw weak chunks away. If none is left, the app answers "I don't know" without calling the model. The stub uses this. In Azure it is not set, because a merged score only tells the rank of a chunk, and not how well it fits. There the system prompt tells the model to say "I don't know".
 5. Otherwise it sends the system prompt, the numbered chunks and the question to the chat deployment.
 6. It returns the answer and only the citations the model actually used.
 
 ### Ingestion flow
 
-`src/fernhollow/ingest.py` reads `data/docs/*.md`, splits each document on headings (then on paragraphs for long sections), embeds the chunks in batches and uploads them. In `payg` the postprovision hook runs it from your machine with your own identity. In `secure` the app runs it on startup, because Search is private. Making ingestion event-driven is challenge C04.4.
+`src/fernhollow/ingest.py` reads `data/docs/*.md`, splits each document on headings (then on paragraphs for long sections), embeds the chunks in batches and uploads them. In `payg` the postprovision hook runs it from your machine with your own identity. In `secure` the app runs it on startup, because Search is private. Uploading a document by itself as soon as it changes is one of the [challenges](../challenges.md).
 
 ## Profiles change the deployment, not the code
 
+A **profile** is the name of a setup. You choose one before you deploy.
+
 | | free | payg | secure | full |
 |---|---|---|---|---|
-| Models | your machine (Ollama / Foundry Local) | Foundry, new or existing | Foundry, private endpoint | Foundry, new or existing; PTU optional |
+| Models | your machine (Ollama / Foundry Local) | Foundry, new or existing | Foundry, private endpoint | Foundry, new or existing; reserved capacity (PTU) optional |
 | Search | Free tier | Free tier, any tier, or existing | Basic, private endpoint | Basic with 2 replicas, or existing |
 | App | your machine | Container Apps, scales to zero | Container Apps in a VNet | Container Apps, always warm |
 | Public access to Search and Foundry | on | on | **off** | on |
@@ -73,7 +81,31 @@ Any Azure profile can use existing model and search resources instead of new one
 
 Details: [../profiles.md](../profiles.md).
 
+## What the later modules add
+
+Nearly everything from modules 06 to 16 runs on your computer or as a separate lab, so you can try each part alone. Only three things of theirs are also in `azd up`: the trace steps (module 10), fewer rights for the app and stricter network rules (11), and a clear message when the content filter stops an answer (09).
+
+<details>
+<summary>All parts, with their files</summary>
+
+| Module | Part | Where | Deployed by `azd up` |
+|---|---|---|---|
+| 06, 07 | Technician agent; visit plan with approval | `agent.py`, `workflow.py` | No, runs locally |
+| 08 | MCP server with a token check | `mcp_server.py` | No, runs locally |
+| 09 | Checks before and after the model | `safety.py` | Only the clear message when the content filter stops an answer |
+| 10 | Trace steps for search and model | `telemetry.py` | Yes |
+| 11 | Fewer rights for the app, network rules for private endpoints; a network lab | `infra/modules`, `labs/private-network` | Yes, the rights; the rules in `secure` |
+| 12 | Limits and cost per team | `gateway.py`, `labs/gateway` | No, own lab |
+| 13 | Release record and gate | `release.py` | No, runs locally |
+| 14 | Index sync with deletes; Cosmos DB | `incremental.py`, `labs/cosmos` | No, own lab |
+| 15 | Failure drill | `scripts/failure_drill.py` | No, runs locally |
+| 16 | MCP server for older clients, files for a connector, a check for both | `mcp_server.py`, `lowcode.py` | No, runs locally |
+
+</details>
+
 ## Decisions
+
+Each **ADR** (architecture decision record) is one page: what was decided, why, and what it costs you.
 
 | ADR | Decision |
 |---|---|
@@ -85,7 +117,7 @@ Details: [../profiles.md](../profiles.md).
 | [0006](adr/0006-plain-bicep-with-azd.md) | Plain Bicep modules deployed with azd |
 | [0007](adr/0007-ingestion-as-a-script-first.md) | Ingestion as a script first, event-driven later |
 | [0008](adr/0008-bring-your-own-and-no-artificial-caps.md) | Bring your own resources, and no artificial caps |
-| [0009](adr/0009-dotnet-twin-of-the-reference-app.md) | A .NET twin of the reference app, to be chosen with one setting (`API_STACK`, not wired yet) |
+| [0009](adr/0009-dotnet-twin-of-the-reference-app.md) | A second version of the app in C#, so far only for your own computer |
 | [0010](adr/0010-agents-in-dotnet-with-agent-framework.md) | Build .NET agents with Microsoft Agent Framework, not Semantic Kernel |
 
 ## Reviews and models

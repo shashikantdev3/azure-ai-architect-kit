@@ -35,9 +35,12 @@ def main() -> int:
     suffix = f"-{args.label}" if args.label else ""
     out = ROOT / "eval" / "results" / f"{args.profile}-{date.today().isoformat()}{suffix}.json"
     extra = ["--ingest"] if args.ingest or args.profile == "local" else []
-    return evaluate(
+    code = evaluate(
         ["--golden", str(ROOT / "eval" / "golden.jsonl"), "--out", str(out), *extra, *rest]
     )
+    if not any(option.startswith("--out") for option in rest):
+        print(f"\nSaved in {out.relative_to(ROOT).as_posix()}")
+    return code
 
 
 if __name__ == "__main__":

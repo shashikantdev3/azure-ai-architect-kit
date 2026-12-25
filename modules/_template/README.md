@@ -2,17 +2,15 @@
 
 > Copy this folder to `modules/NN-short-name/`, then replace every placeholder. CI checks the labelled lines, so keep their exact format.
 
-**You will build:** one sentence on what exists at the end that did not exist before.
-**Time:** about N hours. **Cost:** the most expensive label in the module. **Week:** N.
-**Certifications:** AI-103 (skill area), AZ-305 (skill area).
+- **You will build:** one sentence on what exists at the end that did not exist before.
+- **Time:** about N hours. Little time? Do tasks NN.1 and NN.2 (N minutes).
+- **Cost:** nothing, or what the optional Azure task costs.
+- **Before you start:** open a terminal in the kit's folder and type `.venv\Scripts\activate` ([how](../00-setup-and-cost-safety/README.md#task-002-come-back-tomorrow)). Unknown word? [Glossary](../../docs/glossary.md).
+- **You do not write code?** A link to the stop of this topic in the [route without code](../without-code.md), if there is one.
 
 ## The idea in plain English
 
-Two or three short paragraphs. Use an everyday comparison. No jargon without a one-line explanation, and add new terms to `docs/glossary.md`.
-
-## Architect depth
-
-What a senior architect must know: trade-offs, limits, cost, security, failure modes, and when NOT to use this. Link to official docs.
+Two or three short paragraphs. Begin with a real situation at Fernhollow, or with an everyday comparison. Explain each new word where you use it first, and add it to `docs/glossary.md`.
 
 ## What changes in Fernhollow Assist
 
@@ -40,20 +38,13 @@ What to do, in numbered steps.
 
 ...
 
+## Check yourself
+
+Three short questions, with the answers in a details block.
+
 ## Common mistakes
 
-- Mistake, and how to spot it.
-
-## Interview questions
-
-1. Question an interviewer could ask. (Short model answer in a details block below.)
-
-<details>
-<summary>Model answers</summary>
-
-1. Answer in 3 to 5 sentences.
-
-</details>
+- Mistake, and how to spot it. Three are enough; the others go to the second page.
 
 ## Clean up
 
@@ -61,7 +52,18 @@ What to tear down, and the command.
 
 ## Next
 
-Link to the next module and to this module's [challenges](CHALLENGES.md).
+- **Go on:** the next module, with one sentence about what you do there.
+- **With Azure or a real model:** the optional second page, if there is one.
+- **For your second visit:** `architect-depth.md`, and what it is about.
+- **More to build:** the [challenges](CHALLENGES.md) of this module.
+
+## Tasks that need a real model or Azure
+
+Put them on a page of their own, such as `real-model.md` or `in-azure.md`, and number them last. Then everything on the main page works on every computer and costs nothing.
+
+## The second page: architect-depth.md
+
+What a beginner does not need goes to a page of its own, so that nothing stands between the reader and the tasks: trade-offs, limits, prices, security, when NOT to use this, where to find it in the code, interview questions with short answers, and exam skills. Link to official docs, with their date. [Module 06](../06-tools-and-agents/architect-depth.md) is a good example.
 
 ---
 
@@ -69,7 +71,7 @@ Link to the next module and to this module's [challenges](CHALLENGES.md).
 
 1. Copy a task block above. Number it `### Task NN.M: Title` (next free number).
 2. Add `**Cost:**` with one or more of: Local, Free tier, Pay-as-you-go, Secure, Needs licence, Needs admin (join with ` + `), and `**Time:**`.
-3. Write numbered steps and a **Check it worked** line.
+3. Write numbered steps. Say where to type a command, what the reader should see, and what to do if they see something else. End with a **Check it worked** line.
 4. Run `python scripts/check_cost_labels.py` and open a pull request.
 
 Challenges also need `**Difficulty:**` and `**Level:**` (Architect, Senior or Principal); see [CHALLENGES.md](CHALLENGES.md) and [docs/role-levels.md](../../docs/role-levels.md).

@@ -1,8 +1,9 @@
 """Task 02.3: a structured answer the code can trust, and a safe way to read it.
 
-Fill in the four functions marked TODO, then run:
+Fill in the functions marked TODO. The page of the module has a test command for each part.
+schema_problems is extra. This runs all tests, also the ones for schema_problems:
 
-  pytest modules/02-prompts-and-structured-outputs/starter -q
+  pytest modules/02-prompts-and-structured-outputs/starter -x
 
 The reference answer is in solution.py. Try first.
 Rules for strict schemas on Azure:
@@ -54,6 +55,8 @@ def schema_problems(schema: dict) -> list[str]:
     Check: unsupported keywords anywhere; every object has additionalProperties false and
     lists all its properties in required; objects nested at most MAX_DEPTH levels; at most
     MAX_PROPERTIES properties in total; the root is not anyOf. Empty list = fine.
+    Name the field and the rule in each problem, for example "$.a: 'pattern' is not supported"
+    or "$.n: nested deeper than 5 levels".
     """
     raise NotImplementedError
 
@@ -62,7 +65,7 @@ def parse_answer(text: str, source_count: int) -> dict:
     """TODO: turn a model reply into a dict with FIELDS plus "parsed" (bool). Never raise.
 
     - Valid JSON with exactly FIELDS and the right types: keep it, but drop citations
-      outside 1..source_count. Strip a ```json fence first if there is one.
+      outside 1..source_count and sort the rest. Strip a ```json fence first if there is one.
     - status "not_in_sources": answer must be NO_ANSWER, steps and citations empty.
     - Anything else: fall back to the plain text, citations from [n] markers,
       parsed=False. Empty text or text starting "I don't know" means not_in_sources.

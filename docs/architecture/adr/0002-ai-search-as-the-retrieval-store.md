@@ -12,7 +12,7 @@ Answers must come from the right passage of the right document. Technicians use 
 | Option | For | Against |
 |---|---|---|
 | **Azure AI Search (Foundry IQ)** | Hybrid search with Reciprocal Rank Fusion, semantic ranker, agentic retrieval, Entra ID data-plane roles, private endpoints, a Free tier | Free tier is small (50 MB, 3 indexes) and has no private endpoint |
-| Cosmos DB vector search | One store for data and vectors, free tier | Hybrid and ranking features are thinner; covered in module 14 |
+| Cosmos DB vector search | One store for data and vectors, free tier | Hybrid search exists; the built-in ranking step is still preview (2026-11-17). Compared in module 14 and challenge C03.1 |
 | PostgreSQL with pgvector | Familiar SQL | Another service to run; no built-in semantic ranking |
 | Qdrant | Simple, good for local work | Not a managed Azure service; we use it only in the `local` profile |
 

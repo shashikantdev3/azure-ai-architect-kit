@@ -69,12 +69,17 @@ nav:
       - Role levels: role-levels.md
       - Capstone: capstone.md
       - Challenges: challenges.md
+      - All challenges: all-challenges.md
       - Glossary: glossary.md
+      - Old and new names: service-names.md
       - Interview prep: interview-prep.md
+      - Chunking experiment: experiments/chunking.md
   - Project:
-      - Verification: verification.md
+      - What is tested: verification.md
+      - Supply chain safety: supply-chain.md
       - Research notes: research-notes.md
       - Reviewing PRs: maintainers/REVIEWING.md
       - Repository settings: maintainers/repo-settings.md
       - Monthly updates: maintainers/monthly-updates.md
       - Deploy test setup: maintainers/deploy-test-setup.md
+      - Verification log: maintainers/verification-log.md

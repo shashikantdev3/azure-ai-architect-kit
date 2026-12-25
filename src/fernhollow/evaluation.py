@@ -70,9 +70,15 @@ class ItemResult:
 
 def load_golden(path: str | Path) -> list[GoldenItem]:
     items = []
-    for line in Path(path).read_text(encoding="utf-8").splitlines():
-        if line.strip():
+    for number, line in enumerate(Path(path).read_text(encoding="utf-8").splitlines(), start=1):
+        if not line.strip():
+            continue
+        try:
             items.append(GoldenItem(**json.loads(line)))
+        except json.JSONDecodeError as err:
+            raise ValueError(f"{path}, line {number}, character {err.colno}: {err.msg}") from err
+        except TypeError as err:
+            raise ValueError(f"{path}, line {number}: {err}") from err
     return items
 
 
@@ -196,6 +202,10 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if not 0 <= args.min_ndcg <= 1:
         parser.error("--min-ndcg must be between 0 and 1")
+    try:
+        load_golden(args.golden)  # before anything that costs time or money
+    except ValueError as err:
+        parser.exit(2, f"Cannot read the questions. {err}\n")
 
     settings = Settings.from_env()
     service = build_service(settings)
