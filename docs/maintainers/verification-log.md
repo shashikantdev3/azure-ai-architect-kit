@@ -25,6 +25,50 @@ Rule: nothing is marked **Proven** without a run log (a CI run, a deploy-test ru
 
 The laptop has no az, azd or Docker, so these were **not** run locally: container build, docker compose, any Azure step. Compiling Bicep does not prove it deploys: only section 3 proves that.
 
+### Second round, 2026-12-25 (modules 06 to 15, supply chain changes)
+
+Same laptop, Windows 11, Python 3.12.10, .NET SDK 10.0.404, Bicep CLI 0.49.2. On the branch with these modules, before it was merged.
+
+| Check | Result |
+|---|---|
+| Unit tests (`pytest`) | 186 passed, 4 skipped. The 4 need the OpenTelemetry package, which this environment lacks; they passed with `opentelemetry-sdk` 1.46.2 in a temporary environment |
+| Starter solutions, all 15 modules with starters | 158 passed |
+| Evaluation with the stub model, the 37 questions of today | hit rate 0.871, MRR 0.855, nDCG 0.847, refusal 0.500. The CI gates are 0.87 (hit rate) and 0.84 (nDCG) |
+| Lint and format (`ruff`) | clean |
+| .NET build and tests, with NuGet lock files | 0 warnings, 27 passed |
+| Bicep build and lint: `infra` and the three labs | clean |
+| `azure.yaml` and the three lab files against the azd schema | valid |
+| Markdown lint, relative links, link targets inside pages, cost labels | 87 files, 0 problems |
+| Pins, hashes, image digests; no keys in the code (labs included) | 0 problems |
+| Docs site (`mkdocs build --strict`) | built |
+| Every script that the new pages use, in stub mode | output as the pages describe |
+| Nine new module pages (all except 09), followed step by step using only the page | Unclear and wrong steps corrected. Azure steps were only read, not run |
+| MCP server over real HTTP with the official Python SDK (`mcp` 2.3.0) as the client | works: list, call, wrong arguments, unknown tool. A client that only speaks the older protocol gets a clear refusal |
+| The kit's MCP client with a server built on the official SDK | works: list, call, tool errors |
+| `agent-card.json` read with the official A2A SDK (`a2a-sdk` 1.4.1) | valid, also with the extra skill of Task 08.4 |
+| Microsoft Agent Framework (`agent-framework-core` 1.28.0, `agent-framework-openai` 1.19.0) with the kit's data and a stand-in for the model | works: tool calls, approval given and refused, own limits. No real model was used |
+| zizmor 1.33.1 on the workflows, without its online checks | no findings |
+| gitleaks 8.30.1 on 43 commits (all branches and pull requests) and all changed files | no secret found |
+
+**Not run on this laptop:** container builds and docker compose. CI builds the containers and checks the compose file. Nothing was deployed to Azure.
+
+### Third round, 2026-12-25 (module 16)
+
+Same laptop and tools, on top of the changes of the second round.
+
+| Check | Result |
+|---|---|
+| All checks of `python scripts/check.py`, with .NET and Bicep | 31 of 31 passed: 226 unit tests (4 skipped, they need OpenTelemetry), 174 starter tests, eval gate, docs build, .NET, Bicep |
+| An older MCP client against our server, with and without `--older-clients` | with it: list, call and tool errors work. Without it: a clear refusal |
+| The same with the official Python SDK (`mcp` 2.3.0), once in its older mode and once in the newer one | both work with `--older-clients` |
+| `scripts/lowcode.py check` against a server built with the official SDK | works, and finds two missing descriptions |
+| The messages that a public report shows for Copilot Studio (`2024-11-05`, no version header) | our server answers them. This is a copy of the messages, not a test with the product |
+| Both connector files against the official schema of OpenAPI 2.0 | valid. Power Apps has not read them yet |
+| Tasks 16.1 to 16.5 followed step by step using only the page | all work. 11 unclear or wrong points and 11 groups of bugs found and worked through the same day |
+| Every product statement of module 16 compared with its source | corrected where they differed |
+
+**Not run:** anything in Copilot Studio, Power Apps or Entra ID. The steps for that are in section 4.
+
 ## 2. Proven by CI on GitHub
 
 The first push (commit `cf4315b`) failed in two jobs. Both were fixed in the next commit. The rows below are from commit `931ef27` on main, 2026-12-25: every job was green. The link check needed a second try, because github.com refused some requests the first time.
@@ -69,6 +113,20 @@ Nothing yet. Every row below needs a real test.
 | Private endpoints, DNS zones and VNet-integrated Container Apps work | secure | Not yet proven |
 | App builds the private index on startup | secure | Not yet proven |
 | `azd down --force --purge` leaves nothing behind | all | Not yet proven |
+| The app answers with only the role Cognitive Services OpenAI User on Foundry (changed 2026-12-25) | payg | Not yet proven |
+| Image pull works with `roleAssignmentMode: LegacyRegistryPermissions` on the registry (changed 2026-12-25) | payg | Not yet proven |
+| Pinned images and hash-locked packages build in the registry (changed 2026-12-25) | payg | Not yet proven |
+| Trace steps for search and model appear under one request in Application Insights (module 10) | payg | Not yet proven |
+| Network rules on the private endpoint subnet do not block the app (changed 2026-12-25) | secure | Not yet proven |
+| Lab `labs/private-network`: `PUBLIC` without the DNS link, `PRIVATE` with it | own lab | Not yet proven |
+| Lab `labs/gateway`: 429 for one team while the other still works; the token audience is accepted | own lab | Not yet proven |
+| Lab `labs/cosmos`: sign-in without keys, and request units are printed | own lab | Not yet proven |
+| Copilot Studio uses the MCP server with the signed-in user's token (Task 16.6) | Copilot Studio trial or licence | Not yet proven |
+| Which MCP protocol version Copilot Studio sends | as above | Not yet proven |
+| Power Apps accepts the two connector files of `scripts/lowcode.py` | as above | Not yet proven |
+| An MCP server on a private network can be used from Copilot Studio | Managed Environment | Not yet proven. No Microsoft page confirms it for MCP; a [public lab](https://github.com/asevillano/mcp-private-lab) reports that it works |
+| Prompt Shields with `run_quality.py attacks --shield azure` | payg | Not yet proven (Task 09.4) |
+| Agent with a real model (Task 06.5) | payg, local | Not yet proven |
 | deploy-test workflow with OIDC end to end | payg | Not yet proven |
 | docker compose `local` profile end to end (Ollama + Qdrant) | local | Not yet proven |
 | Real-model eval scores | payg, local | Not yet proven |
@@ -97,10 +155,11 @@ For a maintainer with a subscription. **Do the steps in order and stop at the fi
 | 2. `payg` from the laptop | The main path of the kit | 45 min | under 1 USD |
 | 3. Change nothing, deploy again | A second deployment does not break the app | 10 min | 0 |
 | 4. Tear down | Nothing is left | 15 min | 0 |
-| 5. `secure` | Private network | 90 min | about 1 USD for a few hours |
-| 6. Deploy test workflow with OIDC | Deployment without a laptop and without passwords | 45 min | under 1 USD |
+| 5. The three labs, one at a time | Modules 11, 12 and 14 | 3 hours | about 1 to 2 USD |
+| 6. `secure` | Private network | 90 min | about 1 USD for a few hours |
+| 7. Deploy test workflow with OIDC | Deployment without a laptop and without passwords | 45 min | under 1 USD |
 
-Steps 1 to 4 are the minimum. Steps 5 and 6 can wait for another day.
+Steps 1 to 4 are the minimum. Steps 5 to 7 can wait for another day.
 
 ### Step 1: CI
 
@@ -129,11 +188,19 @@ Push the branch and open the pull request. All jobs must be green. Record the ru
 
 `azd down --force --purge`. In the portal, the resource group `rg-fh-test` is gone, and the Foundry portal does not list the account under deleted resources.
 
-### Step 5: secure
+### Step 5: The labs
+
+Each lab is its own project. Remove one before you start the next. The steps are in the module pages.
+
+1. [Task 11.3](https://github.com/shashikantdev3/azure-ai-architect-kit/blob/main/modules/11-identity-and-security/in-azure.md): private network, about 60 minutes.
+2. [Task 14.4](https://github.com/shashikantdev3/azure-ai-architect-kit/blob/main/modules/14-data-for-ai/in-azure.md): Cosmos DB, about 40 minutes.
+3. [Task 12.4](https://github.com/shashikantdev3/azure-ai-architect-kit/blob/main/modules/12-ai-gateway-and-cost/in-azure.md): gateway, about 75 minutes. **This is the expensive one if it is forgotten: about 5 USD a day.**
+
+### Step 6: secure
 
 As step 2, with a new environment and `DEPLOYMENT_PROFILE secure`. Extra checks: the app answers; `python scripts/run_eval.py --profile payg` from the laptop fails, and the message names the network (record its exact text); the app log shows "Indexed ... chunks on startup". Remove it the same day (about 4 USD a day).
 
-### Step 6: Deploy test workflow
+### Step 7: Deploy test workflow
 
 Follow [maintainers/deploy-test-setup.md](deploy-test-setup.md), then Actions, **Deploy test**, Run workflow, `payg`. Approve it. It must end green, with the teardown step.
 
@@ -143,6 +210,24 @@ Follow [maintainers/deploy-test-setup.md](deploy-test-setup.md), then Actions, *
 - **Bring your own resources:** during step 2, copy `.env.example` to `.env`, set the two endpoints from `azd env get-values`, `LLM_PROVIDER=azure`, `SEARCH_PROVIDER=azure` and `AZURE_SEARCH_INDEX=fernhollow-byo`. Then `python scripts/run_eval.py --profile env --ingest --label byo` writes a result file.
 - **full:** `azd up` with `DEPLOYMENT_PROFILE full`; 2 search replicas and 1 warm app replica in the portal; remove it within the hour.
 - **local:** `docker compose up -d --build`, ask a question, then `python scripts/run_eval.py --profile local`.
+
+### Module 16 in a real Copilot Studio environment
+
+About 3 hours, no Azure deployment needed. Use a test environment and the sample data only. Write each result, with the date, into section 3. No tenant names, addresses or IDs in the text or in screenshots.
+
+| Step | What to do | Proven when |
+|---|---|---|
+| 1 | Parts A and B of [the steps](https://github.com/shashikantdev3/azure-ai-architect-kit/blob/main/modules/16-bridge-to-low-code/in-copilot-studio.md) | `lowcode.py check` against the public address says `STOP` and `HTTP 401` |
+| 2 | Part C, standard harness | The answer to "Why is T-07 stopped?" names Y-310, and the activity map shows a call of our server |
+| 3 | In the server's terminal, find the first line with `'initialize'` or `'server/discover'` | You have the protocol version and the program name. Record both. A public report says `2024-11-05` |
+| 4 | Start the server without `--older-clients` and ask again | You know if Copilot Studio needs the switch. Record the error text |
+| 5 | Set `requestedAccessTokenVersion` back to `null`, make a new connection, ask again. Then set it to `2` again | The server refuses with HTTP 401 |
+| 6 | Publish the agent and let a second test user ask the same question. A trial cannot publish: this step needs a licence or pay-as-you-go | The user must sign in first and does not use your connection |
+| 7 | Power Apps, new custom connector, **Import OpenAPI file**: both files that task 16.5 writes | Both imports show no error |
+| 8 | Add a fourth tool to the server and note the time | You know when it appears in the list of tools. It is switched off at first |
+| 9 | Clean up as the page says | The apps, the agent, the connection and the connectors are gone, and the port is closed |
+
+A private MCP server needs its own test: a Managed Environment with a virtual network, and the server on Container Apps with internal ingress. A trial environment does not support virtual networks. Nobody has planned this test yet.
 
 ## 5. Where it will most likely fail
 

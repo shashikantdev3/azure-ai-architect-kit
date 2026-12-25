@@ -2,7 +2,7 @@
 
 Fill in the functions marked TODO, then run:
 
-  pytest modules/06-tools-and-agents/starter -q
+  pytest modules/06-tools-and-agents/starter -x
 
 The reference answer is in solution.py. Try first.
 

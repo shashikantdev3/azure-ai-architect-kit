@@ -147,6 +147,7 @@ To undo your test cases, type `git restore eval tests/test_quality.py`. No Git? 
 
 ## Next
 
-In [module 10](../10-observability/README.md) you follow one real question through the whole system.
-
-In the optional [second part](real-model.md), task 09.4, a real model and a real shield take the same tests. The [architect page](architect-depth.md) says how much you can trust such numbers.
+- **Go on:** in [module 10](../10-observability/README.md) you follow one question through the whole system.
+- **With Azure or a real model:** [a real model and a real shield take the same tests](real-model.md).
+- **For your second visit:** the [architect page](architect-depth.md), about how much you can trust such numbers.
+- **More to build:** the [challenges](CHALLENGES.md) of this module.

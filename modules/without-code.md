@@ -324,6 +324,19 @@ One thing this number does not see: an answer that is wrong. The app answered, s
 
 **A question for your team:** what is our number, and who stops a release when it is used up?
 
+## Two more hours: cost, risk and responsibility
+
+These four tasks are in later modules. They need no code either, and each one ends with something that you can use in a meeting. On each page, go directly to the task and leave out the rest.
+
+| Task | You see | Time |
+|---|---|---|
+| [12.1](12-ai-gateway-and-cost/README.md#task-121-meet-the-noisy-neighbour) | One team uses up the AI for everybody. One limit repairs it | 15 min |
+| [13.1 and 13.2](13-llmops/README.md#task-131-write-the-card) | A check before each release, and a bad change that gets through | 45 min |
+| [15.2](15-architecture-practice/README.md#task-152-predict-then-break) | What users read when something is broken. The worst case shows no error at all | 35 min |
+| [16.4](16-bridge-to-low-code/README.md#task-164-write-the-agreement) | An agreement between two teams, in six lines | 45 min |
+
+In 13.2 you change two files and undo it again. [This is how](00-setup-and-cost-safety/README.md#open-search-and-undo).
+
 ## Where to go from here
 
 - An agent that looks up the right things can still forget to warn you. Part A of [task 09.1](09-evaluation-and-safety/README.md#task-091-three-measurements) shows one, and it needs no code.

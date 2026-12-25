@@ -132,6 +132,7 @@ Stop the server with Ctrl+C. Nothing was deployed.
 
 ## Next
 
-In [module 09](../09-evaluation-and-safety/README.md) you measure whether all of this is good and safe enough to release.
-
-The optional [second part](a2a.md) is about agents that talk to agents. Before you put an MCP server on the internet, read the [architect page](architect-depth.md).
+- **Go on:** in [module 09](../09-evaluation-and-safety/README.md) you measure whether all of this is safe enough to release.
+- **For your second visit:** the [architect page](architect-depth.md), about what to do before you put such a server on the internet.
+- **Optional:** [agents that talk to agents](a2a.md).
+- **More to build:** the [challenges](CHALLENGES.md) of this module.

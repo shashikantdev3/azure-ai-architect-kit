@@ -4,7 +4,7 @@ How Fernhollow Assist works in Azure, and why it is built this way. This page is
 
 **Nobody has deployed this to a real subscription yet.** The files are checked by tools and against Microsoft's documentation. [What is tested](../verification.md).
 
-The two drawings follow **C4**, a common way to draw a system in levels, from far away to close up.
+The two drawings follow **C4**, a common way to draw a system in levels, from far away to close up. They show what `azd up` deploys. [What the later modules add](#what-the-later-modules-add) is listed below.
 
 ## The business problem
 
@@ -80,6 +80,28 @@ A **profile** is the name of a setup. You choose one before you deploy.
 Any Azure profile can use existing model and search resources instead of new ones ([ADR 0008](adr/0008-bring-your-own-and-no-artificial-caps.md)).
 
 Details: [../profiles.md](../profiles.md).
+
+## What the later modules add
+
+Nearly everything from modules 06 to 16 runs on your computer or as a separate lab, so you can try each part alone. Only three things of theirs are also in `azd up`: the trace steps (module 10), fewer rights for the app and stricter network rules (11), and a clear message when the content filter stops an answer (09).
+
+<details>
+<summary>All parts, with their files</summary>
+
+| Module | Part | Where | Deployed by `azd up` |
+|---|---|---|---|
+| 06, 07 | Technician agent; visit plan with approval | `agent.py`, `workflow.py` | No, runs locally |
+| 08 | MCP server with a token check | `mcp_server.py` | No, runs locally |
+| 09 | Checks before and after the model | `safety.py` | Only the clear message when the content filter stops an answer |
+| 10 | Trace steps for search and model | `telemetry.py` | Yes |
+| 11 | Fewer rights for the app, network rules for private endpoints; a network lab | `infra/modules`, `labs/private-network` | Yes, the rights; the rules in `secure` |
+| 12 | Limits and cost per team | `gateway.py`, `labs/gateway` | No, own lab |
+| 13 | Release record and gate | `release.py` | No, runs locally |
+| 14 | Index sync with deletes; Cosmos DB | `incremental.py`, `labs/cosmos` | No, own lab |
+| 15 | Failure drill | `scripts/failure_drill.py` | No, runs locally |
+| 16 | MCP server for older clients, files for a connector, a check for both | `mcp_server.py`, `lowcode.py` | No, runs locally |
+
+</details>
 
 ## Decisions
 

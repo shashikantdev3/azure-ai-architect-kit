@@ -96,13 +96,18 @@ Set `AZURE_AI_CHAT_DEPLOYMENT_TYPE` to `GlobalProvisionedManaged` (or a Data Zon
 
 When you point the kit at an existing model endpoint or search service, the kit creates nothing for them. You pay their owner's usual rates for the tokens and queries you use. In `payg` the kit still creates the app, the registry (about 5 USD a month) and monitoring.
 
-### Later modules
+### Labs of the later modules
 
-| Module | Extra cost | Advice |
+Modules 06 to 16 run on your computer. These parts are optional and create their own resource group, so removing them never touches your main environment.
+
+| Lab | Main cost | If you forget it for a day |
 |---|---|---|
-| 12 API Management | Developer tier about 48 USD a month (Consumption does not support token-limit policies) | Deploy for the lab only |
-| 11 with APIM Standard v2 | about 700 USD a month | Read and design only, unless your program pays |
-| 14 Cosmos DB | Free tier: 1,000 RU/s and 25 GB, one per subscription | Free |
+| Module 11, `labs/private-network` | Private endpoint 0.01 USD an hour, a small container for seconds | about 0.30 USD |
+| Module 12, `labs/gateway` | API Management Basic v2, about 150 USD a month, by the hour | about 5 USD |
+| Module 14, `labs/cosmos` | 0 in the free tier (one per subscription) | 0, or about 0.77 USD without the free tier |
+| Module 11, `secure` profile | See above | about 4 USD |
+
+**Module 16, optional task with Copilot Studio:** a trial costs nothing and is enough for testing. Without a trial you pay in Copilot Credits, 0.01 USD each ([meters](https://learn.microsoft.com/power-platform/admin/pay-as-you-go-meters), page dated 2026-10-14). We estimate 5 to 7 credits for a question with one tool call. Two things change this a lot. With a reasoning model, one message can cost more than 100 credits ([rates](https://learn.microsoft.com/microsoft-copilot-studio/requirements-messages-management), 2026-11-24). And with the Microsoft Copilot harness, building and testing cost credits too.
 
 ## Cost safety built into the template
 

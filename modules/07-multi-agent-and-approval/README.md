@@ -142,6 +142,7 @@ Delete the file `.visits.db`. It holds your visits.
 
 ## Next
 
-In [module 08](../08-mcp-and-a2a/README.md) you share the tools with other agents through an open standard. If you took the [short way with some Python](../README.md#choose-your-way), go on with [module 09](../09-evaluation-and-safety/README.md).
-
-Are three agents better than one? You can measure it with a real model in the [second part](real-model.md), task 07.4. The [architect page](architect-depth.md) says when you need several agents at all.
+- **Go on:** in [module 08](../08-mcp-and-a2a/README.md) you share the tools with other agents. If you took the [short way with some Python](../README.md#choose-your-way), go to [module 09](../09-evaluation-and-safety/README.md).
+- **With Azure or a real model:** [are three agents better than one?](real-model.md) You measure it.
+- **For your second visit:** the [architect page](architect-depth.md), about when you need several agents at all.
+- **More to build:** the [challenges](CHALLENGES.md) of this module.

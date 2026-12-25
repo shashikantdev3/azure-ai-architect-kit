@@ -6,7 +6,10 @@
 With Entra ID tokens (needed before anybody else may reach it):
   python scripts/run_mcp_server.py --tenant <tenant-id> --audience <app-id> --permission read
 
-See modules/08-mcp-and-a2a.
+With clients that still speak the older protocol, for example some low-code products:
+  python scripts/run_mcp_server.py --older-clients
+
+See modules/08-mcp-and-a2a and modules/16-bridge-to-low-code.
 """
 
 from __future__ import annotations
@@ -28,6 +31,8 @@ def main() -> int:
     parser.add_argument("--tenant")
     parser.add_argument("--audience", help="Client ID of this server's app registration")
     parser.add_argument("--permission", default="read")
+    parser.add_argument("--older-clients", action="store_true", help="Also answer `initialize`")
+    parser.add_argument("--public-url", help="The address that callers use, if it is another one")
     args = parser.parse_args()
     if bool(args.tenant) != bool(args.audience):
         parser.error("Use --tenant and --audience together.")
@@ -50,7 +55,12 @@ def main() -> int:
     tokens = None
     if args.tenant:
         tokens = EntraTokenChecker(args.tenant, args.audience, args.permission)
-    app = create_mcp_app(technician_tools(rag), tokens=tokens)
+    app = create_mcp_app(
+        technician_tools(rag),
+        tokens=tokens,
+        public_url=(args.public_url or f"http://{args.host}:{args.port}").rstrip("/"),
+        older_clients=args.older_clients,
+    )
     log = logging.getLogger("fernhollow.mcp")
     log.setLevel(logging.INFO)
     lines = logging.StreamHandler()

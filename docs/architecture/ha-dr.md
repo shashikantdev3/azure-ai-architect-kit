@@ -11,13 +11,15 @@ The baseline is built for learning and cost, not uptime. It runs in **one region
 | Foundry models | Global Standard deployments | Traffic is routed globally by Azure, but quota is per deployment; 429 errors under load |
 | Index content | Rebuilt from `data/docs` in minutes | Low: the source of truth is in Git |
 
-**Recovery today:** redeploy with `azd up` in the other supported region and re-run ingestion. Recovery time objective (RTO) about 30 minutes; recovery point objective (RPO) zero for documents (they live in Git), and conversations are not stored.
+**What it can promise:** nothing as a whole with the Free tier of Search, which has no SLA. With Basic and 2 replicas, the three services in a row give at most 99.95% x 99.9% x 99.9% = **99.75%**, about 108 minutes in 30 days (SLA document of 1 December 2026; [module 15](../../modules/15-architecture-practice/README.md) shows the calculation).
+
+**Recovery today:** redeploy with `azd up` in the other supported region and re-run ingestion. Recovery time objective (RTO) about 30 minutes, an estimate that nobody has tested yet; recovery point objective (RPO) zero for documents (they live in Git), and conversations are not stored.
 
 ## What a production version would add
 
 | Need | Design |
 |---|---|
-| 99.9% for the API | Container Apps environment with zone redundancy; min replicas 2 |
+| The API survives the loss of one building (zone) | Container Apps environment with zone redundancy; min replicas 2. Zones can only be chosen when the environment is created, and need your own virtual network |
 | Search SLA | Basic or higher with at least 2 replicas (read SLA) or 3 (read and write) |
 | Model resilience | Two deployments (or two regions) behind API Management with load balancing and circuit breaking (module 12); Provisioned Throughput (PTU) for predictable latency at steady high volume |
 | Regional disaster | Active-passive second region, deployed from the same Bicep; Front Door with health probes; re-index on failover |
