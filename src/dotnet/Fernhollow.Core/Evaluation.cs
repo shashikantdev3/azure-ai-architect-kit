@@ -16,6 +16,9 @@ public sealed record ItemResult(
     [property: JsonPropertyName("id")] string Id,
     [property: JsonPropertyName("category")] string Category,
     [property: JsonPropertyName("retrieved_docs")] IReadOnlyList<string> RetrievedDocs,
+    [property: JsonPropertyName("expected_docs")] IReadOnlyList<string> ExpectedDocs,
+    [property: JsonPropertyName("recall")] double Recall,
+    [property: JsonPropertyName("ndcg")] double Ndcg,
     [property: JsonPropertyName("hit")] bool Hit,
     [property: JsonPropertyName("reciprocal_rank")] double ReciprocalRank,
     [property: JsonPropertyName("keyword_coverage")] double KeywordCoverage,
@@ -40,8 +43,70 @@ public static class Evaluation
         return lowered.StartsWith("i don't know", StringComparison.Ordinal)
             || lowered.Contains(Text.NoAnswer.ToLowerInvariant(), StringComparison.Ordinal);
     }
+  public const int RetrievalK = 5;
 
-    public static async Task<ItemResult> ScoreItemAsync(GoldenItem item, RagService service, CancellationToken ct = default)
+  public static double PrecisionAtK(
+      IReadOnlyList<string> ranked,
+      IReadOnlyList<string> expected,
+      int k = RetrievalK)
+  {
+    if (k <= 0)
+      throw new ArgumentOutOfRangeException(nameof(k));
+
+    var relevant = expected.ToHashSet(StringComparer.Ordinal);
+    var hits = ranked.Take(k).Count(relevant.Contains);
+
+    return (double)hits / k;
+  }
+
+  public static double RecallAtK(
+      IReadOnlyList<string> ranked,
+      IReadOnlyList<string> expected,
+      int k = RetrievalK)
+  {
+    if (k <= 0)
+      throw new ArgumentOutOfRangeException(nameof(k));
+
+    var relevant = expected.ToHashSet(StringComparer.Ordinal);
+
+    if (relevant.Count == 0)
+      return 0.0;
+
+    var hits = ranked.Take(k).Count(relevant.Contains);
+
+    return (double)hits / relevant.Count;
+  }
+
+  public static double NdcgAtK(
+      IReadOnlyList<string> ranked,
+      IReadOnlyList<string> expected,
+      int k = RetrievalK)
+  {
+    if (k <= 0)
+      throw new ArgumentOutOfRangeException(nameof(k));
+
+    var relevant = expected.ToHashSet(StringComparer.Ordinal);
+
+    if (relevant.Count == 0)
+      return 0.0;
+
+    var dcg = ranked
+        .Take(k)
+        .Select((doc, index) =>
+            relevant.Contains(doc)
+                ? 1.0 / Math.Log2(index + 2)
+                : 0.0)
+        .Sum();
+
+    var idealHits = Math.Min(relevant.Count, k);
+
+    var idcg = Enumerable.Range(0, idealHits)
+        .Sum(index => 1.0 / Math.Log2(index + 2));
+
+    return idcg == 0 ? 0.0 : dcg / idcg;
+  }
+
+  public static async Task<ItemResult> ScoreItemAsync(GoldenItem item, RagService service, CancellationToken ct = default)
     {
         var result = await service.AnswerAsync(item.Question, ct);
         var docs = new List<string>();
@@ -62,6 +127,9 @@ public static class Evaluation
             item.Id,
             item.Category,
             docs,
+            item.ExpectedDocs,
+            RecallAtK(docs, item.ExpectedDocs),
+            NdcgAtK(docs, item.ExpectedDocs),
             rank > 0,
             rank > 0 ? 1.0 / rank : 0.0,
             coverage,
@@ -99,6 +167,9 @@ public static class Evaluation
             ["questions"] = results.Count,
             ["hit_rate"] = Mean(answerable.Select(r => r.Hit ? 1.0 : 0.0)),
             ["mrr"] = Mean(answerable.Select(r => r.ReciprocalRank)),
+            ["precision_at_5"] = Mean(answerable.Select(r => PrecisionAtK(r.RetrievedDocs, r.ExpectedDocs, 5))),
+            ["recall_at_5"] = Mean(answerable.Select(r => r.Recall)),
+            ["ndcg_at_5"] = Mean(answerable.Select(r => r.Ndcg)),
             ["keyword_coverage"] = Mean(answerable.Select(r => r.KeywordCoverage)),
             ["citation_rate"] = Mean(answerable.Select(r => r.Cited ? 1.0 : 0.0)),
             ["refusal_accuracy"] = Mean(outOfScope.Select(r => r.Refused ? 1.0 : 0.0)),

@@ -148,6 +148,135 @@ public class EvaluationTests
         Assert.True(Evaluation.IsRefusal("I don't know."));
         Assert.False(Evaluation.IsRefusal("Lock the rotor [1]."));
     }
+
+  [Fact]
+  public void Precision_at_k_counts_relevant_retrieved_documents()
+  {
+    var ranked = new[] { "B", "X", "A", "Y", "C" };
+    var expected = new[] { "A", "B", "C" };
+
+    Assert.Equal(0.6, Evaluation.PrecisionAtK(ranked, expected, 5), 3);
+  }
+
+  [Fact]
+  public void Recall_at_k_measures_retrieved_relevant_documents()
+  {
+    var ranked = new[] { "B", "X", "A", "Y", "C" };
+    var expected = new[] { "A", "B", "C" };
+
+    Assert.Equal(1.0, Evaluation.RecallAtK(ranked, expected, 5), 3);
+  }
+
+  [Fact]
+  public void Ndcg_at_k_rewards_better_document_ranking()
+  {
+    var expected = new[] { "A", "B", "C" };
+
+    var idealRanking = new[] { "A", "B", "C", "X", "Y" };
+    var poorRanking = new[] { "X", "A", "Y", "B", "C" };
+
+    var ideal = Evaluation.NdcgAtK(idealRanking, expected, 5);
+    var poor = Evaluation.NdcgAtK(poorRanking, expected, 5);
+
+    Assert.Equal(1.0, ideal, 3);
+    Assert.True(poor < ideal);
+    Assert.True(poor > 0);
+  }
+
+  [Fact]
+  public void Retrieval_metrics_handle_empty_expected_documents()
+  {
+    var ranked = new[] { "A", "B" };
+    var expected = Array.Empty<string>();
+
+    Assert.Equal(0.0, Evaluation.PrecisionAtK(ranked, expected, 5));
+    Assert.Equal(0.0, Evaluation.RecallAtK(ranked, expected, 5));
+    Assert.Equal(0.0, Evaluation.NdcgAtK(ranked, expected, 5));
+  }
+
+  [Fact]
+  public void Summary_aggregates_retrieval_metrics_for_answerable_questions()
+  {
+    var results = new[]
+    {
+        new ItemResult(
+            Id: "q1",
+            Category: "answerable",
+            RetrievedDocs: new[] { "A", "X", "Y", "Z", "W" },
+            ExpectedDocs: new[] { "A", "B" },
+            Recall: 0.5,
+            Ndcg: 1.0,
+            Hit: true,
+            ReciprocalRank: 1.0,
+            KeywordCoverage: 1.0,
+            Cited: true,
+            Refused: false,
+            Answer: "Answer one"),
+
+        new ItemResult(
+            Id: "q2",
+            Category: "answerable",
+            RetrievedDocs: new[] { "X", "B", "Y", "Z", "W" },
+            ExpectedDocs: new[] { "A", "B" },
+            Recall: 0.5,
+            Ndcg: 0.387,
+            Hit: true,
+            ReciprocalRank: 0.5,
+            KeywordCoverage: 0.8,
+            Cited: true,
+            Refused: false,
+            Answer: "Answer two"),
+
+        new ItemResult(
+            Id: "q3",
+            Category: "out_of_scope",
+            RetrievedDocs: Array.Empty<string>(),
+            ExpectedDocs: Array.Empty<string>(),
+            Recall: 0.0,
+            Ndcg: 0.0,
+            Hit: false,
+            ReciprocalRank: 0.0,
+            KeywordCoverage: 0.0,
+            Cited: false,
+            Refused: true,
+            Answer: "I don't know.")
+    };
+
+    var summary = Evaluation.Summarise(results);
+
+    Assert.Equal(3.0, summary["questions"]);
+    Assert.Equal(0.2, summary["precision_at_5"], 3);
+    Assert.Equal(0.5, summary["recall_at_5"], 3);
+    Assert.Equal(0.694, summary["ndcg_at_5"], 3);
+    Assert.Equal(1.0, summary["refusal_accuracy"]);
+  }
+
+  [Fact]
+  public void Summary_returns_zero_retrieval_metrics_when_no_answerable_questions_exist()
+  {
+    var results = new[]
+    {
+        new ItemResult(
+            Id: "q1",
+            Category: "out_of_scope",
+            RetrievedDocs: Array.Empty<string>(),
+            ExpectedDocs: Array.Empty<string>(),
+            Recall: 0.0,
+            Ndcg: 0.0,
+            Hit: false,
+            ReciprocalRank: 0.0,
+            KeywordCoverage: 0.0,
+            Cited: false,
+            Refused: true,
+            Answer: "I don't know.")
+    };
+
+    var summary = Evaluation.Summarise(results);
+
+    Assert.Equal(0.0, summary["precision_at_5"]);
+    Assert.Equal(0.0, summary["recall_at_5"]);
+    Assert.Equal(0.0, summary["ndcg_at_5"]);
+  }
 }
 public class SettingsTests
 {

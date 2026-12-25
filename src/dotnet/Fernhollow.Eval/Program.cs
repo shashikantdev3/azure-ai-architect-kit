@@ -10,6 +10,7 @@ var options = new Dictionary<string, string>
     ["--golden"] = "eval/golden.jsonl",
     ["--min-hit-rate"] = "0",
     ["--min-refusal-accuracy"] = "0",
+    ["--min-ndcg"] = "0"
 };
 var ingestFirst = false;
 for (var i = 0; i < args.Length; i++)
@@ -18,15 +19,14 @@ for (var i = 0; i < args.Length; i++)
     {
         ingestFirst = true;
     }
-    else if (args[i] is "--golden" or "--out" or "--min-hit-rate" or "--min-refusal-accuracy" && i + 1 < args.Length)
+    else if (args[i] is "--golden" or "--out" or "--min-hit-rate" or "--min-refusal-accuracy" or "--min-ndcg" && i + 1 < args.Length)
     {
         options[args[i]] = args[++i];
     }
     else
     {
         Console.Error.WriteLine($"Unknown argument: {args[i]}");
-        Console.Error.WriteLine("Usage: [--golden file] [--out file] [--ingest] [--min-hit-rate x] [--min-refusal-accuracy x]");
-        return 2;
+        Console.Error.WriteLine("Usage: [--golden file] [--out file] [--ingest] [--min-hit-rate x] [--min-refusal-accuracy x] [--min-ndcg x]"); return 2;
     }
 }
 
@@ -73,6 +73,7 @@ if (options.TryGetValue("--out", out var outPath))
 var failed = new List<string>();
 var minHit = double.Parse(options["--min-hit-rate"], CultureInfo.InvariantCulture);
 var minRefusal = double.Parse(options["--min-refusal-accuracy"], CultureInfo.InvariantCulture);
+var minNdcg = double.Parse(options["--min-ndcg"], CultureInfo.InvariantCulture);
 if (summary["hit_rate"] < minHit)
 {
     failed.Add($"hit_rate {summary["hit_rate"]} < {minHit}");
@@ -80,6 +81,10 @@ if (summary["hit_rate"] < minHit)
 if (summary["refusal_accuracy"] < minRefusal)
 {
     failed.Add($"refusal_accuracy {summary["refusal_accuracy"]} < {minRefusal}");
+}
+if (summary["ndcg_at_5"] < minNdcg)
+{
+  failed.Add($"ndcg_at_5 {summary["ndcg_at_5"]} < {minNdcg}");
 }
 if (failed.Count > 0)
 {
