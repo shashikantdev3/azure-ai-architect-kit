@@ -185,6 +185,13 @@ def test_bad_tokens_get_401_and_a_hint_where_to_sign_in(secure, bad):
     assert url in reply.headers["www-authenticate"]
 
 
+def test_the_reason_for_a_401_is_in_the_log_and_not_in_the_reply(secure, caplog):
+    caplog.set_level("INFO", logger="fernhollow.mcp")
+    reply = status(secure, "Bearer " + token(exp=int(time.time()) - 600))
+    assert reply.json() == {"error": "Send a valid access token for this server."}
+    assert "ExpiredSignatureError" in caplog.text
+
+
 def test_a_token_without_the_permission_gets_403(secure):
     reply = status(secure, "Bearer " + token(scp="profile"))
     assert reply.status_code == 403

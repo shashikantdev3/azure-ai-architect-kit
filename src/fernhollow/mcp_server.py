@@ -162,10 +162,13 @@ def create_mcp_app(
         if tokens:
             try:
                 await run_in_threadpool(tokens.check, request.headers.get("authorization"))
+            # The caller gets a fixed text. The exact reason is only in the log of this server.
             except TokenError as err:
-                return refuse(401, str(err), "invalid_token")
+                log.info("401: %s", err)
+                return refuse(401, "Send a valid access token for this server.", "invalid_token")
             except ScopeError as err:
-                return refuse(403, str(err), "insufficient_scope")
+                log.info("403: %s", err)
+                return refuse(403, "The token lacks the permission.", "insufficient_scope")
         raw = b""
         async for part in request.stream():
             raw += part
