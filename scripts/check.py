@@ -44,7 +44,7 @@ def main() -> int:
         ("ruff format", [PY, "-m", "ruff", "format", "--check", "."]),
         ("unit tests", [PY, "-m", "pytest"]),
         ("cost labels", [PY, "scripts/check_cost_labels.py"]),
-        ("relative links", [PY, "scripts/check_links.py"]),
+        ("links inside the repo", [PY, "scripts/check_links.py"]),
         ("no keys", [PY, "scripts/check_no_keys.py"]),
         ("pins and hashes", [PY, "scripts/check_pins.py"]),
     ]

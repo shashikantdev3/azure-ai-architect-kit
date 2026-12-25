@@ -76,4 +76,5 @@ nav:
       - Research notes: research-notes.md
       - Reviewing PRs: maintainers/REVIEWING.md
       - Repository settings: maintainers/repo-settings.md
+      - Monthly updates: maintainers/monthly-updates.md
       - Deploy test setup: maintainers/deploy-test-setup.md
