@@ -3,7 +3,7 @@
 Checks files only, needs no network:
 - GitHub Actions use a full commit hash, and each workflow limits its default permissions
 - container images in Dockerfiles, docker-compose.yml and Bicep have a digest
-- Python lock files have a hash for every package and agree with each other
+- Python lock files have a hash for every package, fit their .in file and agree with each other
 - every .NET project has a packages.lock.json
 - workflows and Dockerfiles do not install packages without a lock file
 
@@ -15,6 +15,8 @@ from __future__ import annotations
 import re
 import sys
 from pathlib import Path
+
+from packaging.requirements import Requirement
 
 ROOT = Path(__file__).resolve().parents[1]
 LOCKS = ("requirements-dev", "src/api/requirements", "scripts/hooks/requirements")
@@ -73,9 +75,16 @@ def check_python_locks() -> list[str]:
         for block in re.split(r"\n(?=[a-z0-9_.-]+==)", text)[1:]:
             if "--hash=sha256:" not in block:
                 errors.append(f"{name}.txt: {block.splitlines()[0]} has no hash")
-        for wanted in re.findall(r"^([A-Za-z0-9_.-]+)", source.read_text(encoding="utf-8"), re.M):
-            if not wanted.startswith("-") and wanted.lower() not in packages:
-                errors.append(f"{name}.txt: {wanted} is missing, lock the file again")
+        for line in re.findall(r"^[A-Za-z0-9][^#\n]*", source.read_text(encoding="utf-8"), re.M):
+            wanted = Requirement(line.strip())
+            version = packages.get(wanted.name.lower())
+            if version is None:
+                errors.append(f"{name}.txt: {wanted.name} is missing, lock the file again")
+            elif not wanted.specifier.contains(version, prereleases=True):
+                errors.append(
+                    f"{name}.txt: {wanted.name} {version} does not fit {wanted.specifier} "
+                    f"in {name}.in, lock the file again"
+                )
         for package, version in packages.items():
             if seen.setdefault(package, version) != version:
                 errors.append(f"{name}.txt: {package} {version}, another lock has {seen[package]}")

@@ -49,3 +49,15 @@ def test_locks_need_hashes_every_package_and_the_same_versions(tmp_path, monkeyp
         "two.txt: httpx==0.30.0 has no hash",
         "two.txt: httpx 0.30.0, another lock has 0.29.0",
     ]
+
+
+def test_a_lock_must_fit_its_in_file(tmp_path, monkeypatch):
+    monkeypatch.setattr(check_pins, "ROOT", tmp_path)
+    monkeypatch.setattr(check_pins, "LOCKS", ("one",))
+    write(tmp_path, "one.in", "# ranges\n-r other.in\nuvicorn[standard]>=0.58.0,<1\nruff>=0.17\n")
+    lock = "# lock\nruff==0.17.6 \\\n    --hash=sha256:aa\nuvicorn=={} \\\n    --hash=sha256:bb\n"
+    write(tmp_path, "one.txt", lock.format("0.55.0"))
+    (error,) = check_pins.check_python_locks()
+    assert error.startswith("one.txt: uvicorn 0.55.0 does not fit")
+    write(tmp_path, "one.txt", lock.format("0.58.0"))
+    assert check_pins.check_python_locks() == []
