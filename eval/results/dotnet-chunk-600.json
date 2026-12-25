@@ -1,29 +1,28 @@
 {
-  "run_at": "2026-12-21T13:28:20+00:00",
-  "profile": "local",
+  "run_at": "2026-12-25T14:39:17+00:00",
+  "profile": "stub",
   "llm_provider": "stub",
   "search_provider": "memory",
   "app": "dotnet",
   "model": "stub-extractive",
   "summary": {
-    "questions": 27,
-    "hit_rate": 0.958,
-    "mrr": 0.938,
-    "keyword_coverage": 0.833,
-    "citation_rate": 1,
-    "refusal_accuracy": 0.667,
+    "questions": 37,
+    "hit_rate": 0.871,
+    "mrr": 0.855,
+    "keyword_coverage": 0.699,
+    "citation_rate": 0.968,
+    "refusal_accuracy": 0.5,
     "avg_prompt_tokens": 0,
     "avg_completion_tokens": 0,
-    "avg_latency_ms": 0.852,
-    "p95_latency_ms": 0
+    "avg_latency_ms": 2.784,
+    "p95_latency_ms": 2
   },
   "items": [
     {
       "id": "q01",
       "category": "answerable",
       "retrieved_docs": [
-        "lockout-tagout",
-        "gearbox-oil-change"
+        "lockout-tagout"
       ],
       "hit": true,
       "reciprocal_rank": 1,
@@ -31,7 +30,7 @@
       "cited": true,
       "refused": false,
       "answer": "Steps before entering the nacelle\n1. [1] Purpose\nLockout/tagout (LOTO) makes sure a turbine cannot start, rotate or release stored energy while a technician works on it. [2]",
-      "latency_ms": 23,
+      "latency_ms": 79,
       "prompt_tokens": 0,
       "completion_tokens": 0
     },
@@ -48,7 +47,7 @@
       "cited": true,
       "refused": false,
       "answer": "Common mistakes\n- Trusting the brake instead of the rotor lock pin. [1] Engage the rotor lock pin. [2]",
-      "latency_ms": 0,
+      "latency_ms": 2,
       "prompt_tokens": 0,
       "completion_tokens": 0
     },
@@ -61,11 +60,11 @@
       ],
       "hit": true,
       "reciprocal_rank": 0.5,
-      "keyword_coverage": 1,
+      "keyword_coverage": 0,
       "cited": true,
       "refused": false,
-      "answer": "Who can apply a lock\nOnly technicians with a valid LOTO card (renewed every 12 months) may apply a lock. [4] Working in the cold\nTechnicians must wear cold weather PPE below 0 degrees Celsius and take a warm break at least every 90 minutes. [1]",
-      "latency_ms": 0,
+      "answer": "Working in the cold\nTechnicians must wear cold weather PPE below 0 degrees Celsius and take a warm break at least every 90 minutes. [1] Hydraulic oil and gear oil must be warmed above 10 degrees Celsius before a turbine restart after a long stop. [1]",
+      "latency_ms": 1,
       "prompt_tokens": 0,
       "completion_tokens": 0
     },
@@ -81,7 +80,7 @@
       "cited": true,
       "refused": false,
       "answer": "Each technician on the job applies their own personal red lock. [1] Removing locks\nEach technician removes only their own lock, after the work is complete and all tools are removed. [2]",
-      "latency_ms": 0,
+      "latency_ms": 2,
       "prompt_tokens": 0,
       "completion_tokens": 0
     },
@@ -99,7 +98,7 @@
       "cited": true,
       "refused": false,
       "answer": "Wind speed limits\n- Climbing the tower: not allowed when the 10-minute average wind speed at hub height is above 15 m/s. [1] Y-204 Cable twist limit\nThe power cables in the tower have twisted more than 2.5 turns. [3]",
-      "latency_ms": 0,
+      "latency_ms": 2,
       "prompt_tokens": 0,
       "completion_tokens": 0
     },
@@ -107,9 +106,7 @@
       "id": "q06",
       "category": "answerable",
       "retrieved_docs": [
-        "climbing-and-weather-limits",
-        "lockout-tagout",
-        "yaw-system-fault-codes"
+        "climbing-and-weather-limits"
       ],
       "hit": true,
       "reciprocal_rank": 1,
@@ -125,10 +122,7 @@
       "id": "q07",
       "category": "answerable",
       "retrieved_docs": [
-        "climbing-and-weather-limits",
-        "blade-inspection",
-        "warranty-policy",
-        "cold-weather-operations"
+        "climbing-and-weather-limits"
       ],
       "hit": true,
       "reciprocal_rank": 1,
@@ -145,8 +139,7 @@
       "category": "answerable",
       "retrieved_docs": [
         "climbing-and-weather-limits",
-        "incident-reporting",
-        "lockout-tagout"
+        "incident-reporting"
       ],
       "hit": true,
       "reciprocal_rank": 1,
@@ -170,7 +163,7 @@
       "cited": true,
       "refused": false,
       "answer": "Gearbox Oil Change: FH-3.2 Turbine\nDocument MNT-014. [1] When to change the oil\nChange the gearbox oil every 30 months, or earlier if an oil sample shows water above 300 ppm or a particle count above ISO code 18/16/13. [2]",
-      "latency_ms": 0,
+      "latency_ms": 1,
       "prompt_tokens": 0,
       "completion_tokens": 0
     },
@@ -186,7 +179,7 @@
       "cited": true,
       "refused": false,
       "answer": "What you need\n- 420 litres of approved synthetic gear oil, grade ISO VG 320. [4] When to change the oil\nChange the gearbox oil every 30 months, or earlier if an oil sample shows water above 300 ppm or a particle count above ISO code 18/16/13. [1]",
-      "latency_ms": 0,
+      "latency_ms": 1,
       "prompt_tokens": 0,
       "completion_tokens": 0
     },
@@ -194,9 +187,7 @@
       "id": "q11",
       "category": "answerable",
       "retrieved_docs": [
-        "gearbox-oil-change",
-        "yaw-system-fault-codes",
-        "parts-ordering"
+        "gearbox-oil-change"
       ],
       "hit": true,
       "reciprocal_rank": 1,
@@ -212,16 +203,14 @@
       "id": "q12",
       "category": "answerable",
       "retrieved_docs": [
-        "yaw-system-fault-codes",
-        "warranty-policy",
-        "parts-ordering"
+        "yaw-system-fault-codes"
       ],
       "hit": true,
       "reciprocal_rank": 1,
-      "keyword_coverage": 0.5,
+      "keyword_coverage": 1,
       "cited": true,
       "refused": false,
-      "answer": "Check the grease level first, then measure motor insulation resistance. [1] Open a work order with the fault code, photos and the component serial number. [3]",
+      "answer": "Check the grease level first, then measure motor insulation resistance. [1] Y-310 Yaw motor overcurrent\nOne or more of the 6 yaw motors drew too much current. [1]",
       "latency_ms": 0,
       "prompt_tokens": 0,
       "completion_tokens": 0
@@ -239,7 +228,7 @@
       "cited": true,
       "refused": false,
       "answer": "The turbine must not run with Y-415 active. [1] Yaw System Fault Codes: FH-3.2 Turbine\nDocument MNT-021. [2]",
-      "latency_ms": 0,
+      "latency_ms": 1,
       "prompt_tokens": 0,
       "completion_tokens": 0
     },
@@ -247,9 +236,7 @@
       "id": "q14",
       "category": "answerable",
       "retrieved_docs": [
-        "yaw-system-fault-codes",
-        "gearbox-oil-change",
-        "warranty-policy"
+        "yaw-system-fault-codes"
       ],
       "hit": true,
       "reciprocal_rank": 1,
@@ -273,7 +260,7 @@
       "cited": true,
       "refused": false,
       "answer": "- Close inspection by rope access or platform: every 24 months, or after a lightning strike is recorded. [1] How often\n- Visual inspection from the ground with binoculars or a drone: every 6 months. [1]",
-      "latency_ms": 0,
+      "latency_ms": 1,
       "prompt_tokens": 0,
       "completion_tokens": 0
     },
@@ -282,8 +269,7 @@
       "category": "answerable",
       "retrieved_docs": [
         "blade-inspection",
-        "warranty-policy",
-        "climbing-and-weather-limits"
+        "warranty-policy"
       ],
       "hit": true,
       "reciprocal_rank": 1,
@@ -291,7 +277,7 @@
       "cited": true,
       "refused": false,
       "answer": "Damage categories\n- Category 1: cosmetic, paint loss only. [1] - Category 4: structural damage, open crack or lightning burn through the shell. [1]",
-      "latency_ms": 0,
+      "latency_ms": 1,
       "prompt_tokens": 0,
       "completion_tokens": 0
     },
@@ -299,9 +285,7 @@
       "id": "q17",
       "category": "answerable",
       "retrieved_docs": [
-        "warranty-policy",
-        "lockout-tagout",
-        "climbing-and-weather-limits"
+        "warranty-policy"
       ],
       "hit": true,
       "reciprocal_rank": 1,
@@ -317,9 +301,7 @@
       "id": "q18",
       "category": "answerable",
       "retrieved_docs": [
-        "warranty-policy",
-        "climbing-and-weather-limits",
-        "blade-inspection"
+        "warranty-policy"
       ],
       "hit": true,
       "reciprocal_rank": 1,
@@ -327,7 +309,7 @@
       "cited": true,
       "refused": false,
       "answer": "- Lightning damage, which is an insurance claim, not a warranty claim. [1] What is not covered\n- Damage caused by not following the maintenance manual. [1]",
-      "latency_ms": 0,
+      "latency_ms": 1,
       "prompt_tokens": 0,
       "completion_tokens": 0
     },
@@ -335,8 +317,7 @@
       "id": "q19",
       "category": "answerable",
       "retrieved_docs": [
-        "warranty-policy",
-        "incident-reporting"
+        "warranty-policy"
       ],
       "hit": true,
       "reciprocal_rank": 1,
@@ -344,7 +325,7 @@
       "cited": true,
       "refused": false,
       "answer": "Submit the claim within 30 days of finding the fault. [1] The warranty team replies within 10 working days. [1]",
-      "latency_ms": 0,
+      "latency_ms": 1,
       "prompt_tokens": 0,
       "completion_tokens": 0
     },
@@ -361,7 +342,7 @@
       "cited": true,
       "refused": false,
       "answer": "- From 2,000 EUR up to 15,000 EUR: the site manager must approve. [1] - Above 15,000 EUR: the regional operations manager must approve, and a second quote is required for non-urgent orders. [1]",
-      "latency_ms": 0,
+      "latency_ms": 1,
       "prompt_tokens": 0,
       "completion_tokens": 0
     },
@@ -370,8 +351,7 @@
       "category": "answerable",
       "retrieved_docs": [
         "blade-inspection",
-        "lockout-tagout",
-        "climbing-and-weather-limits"
+        "lockout-tagout"
       ],
       "hit": false,
       "reciprocal_rank": 0,
@@ -397,7 +377,7 @@
       "cited": true,
       "refused": false,
       "answer": "Ice\nIf ice is seen on the blades or the met mast reports icing, set up the 250-metre exclusion zone around the turbine and do not climb until the blades are clear. [2] The exclusion zone around a turbine with ice is 250 metres. [1]",
-      "latency_ms": 0,
+      "latency_ms": 1,
       "prompt_tokens": 0,
       "completion_tokens": 0
     },
@@ -416,7 +396,7 @@
       "cited": true,
       "refused": false,
       "answer": "- Oil spills over 20 litres must also be reported to the site environmental lead within 1 hour. [1] What you need\n- 420 litres of approved synthetic gear oil, grade ISO VG 320. [2]",
-      "latency_ms": 0,
+      "latency_ms": 1,
       "prompt_tokens": 0,
       "completion_tokens": 0
     },
@@ -437,11 +417,126 @@
       "completion_tokens": 0
     },
     {
+      "id": "q25",
+      "category": "answerable",
+      "retrieved_docs": [
+        "climbing-and-weather-limits",
+        "lockout-tagout"
+      ],
+      "hit": true,
+      "reciprocal_rank": 1,
+      "keyword_coverage": 0,
+      "cited": true,
+      "refused": false,
+      "answer": "- Any work must stop immediately if gusts exceed 20 m/s. [1] Wind speed limits\n- Climbing the tower: not allowed when the 10-minute average wind speed at hub height is above 15 m/s. [1]",
+      "latency_ms": 1,
+      "prompt_tokens": 0,
+      "completion_tokens": 0
+    },
+    {
+      "id": "q26",
+      "category": "answerable",
+      "retrieved_docs": [
+        "climbing-and-weather-limits"
+      ],
+      "hit": false,
+      "reciprocal_rank": 0,
+      "keyword_coverage": 0,
+      "cited": true,
+      "refused": false,
+      "answer": "A rescue kit must be in the nacelle and checked before the climb. [1] Rescue plan\nAt least two trained climbers must be on site for every climb. [1]",
+      "latency_ms": 0,
+      "prompt_tokens": 0,
+      "completion_tokens": 0
+    },
+    {
+      "id": "q27",
+      "category": "answerable",
+      "retrieved_docs": [
+        "gearbox-oil-change",
+        "parts-ordering",
+        "warranty-policy",
+        "yaw-system-fault-codes"
+      ],
+      "hit": false,
+      "reciprocal_rank": 0,
+      "keyword_coverage": 0,
+      "cited": true,
+      "refused": false,
+      "answer": "What you need\n- 420 litres of approved synthetic gear oil, grade ISO VG 320. [1] - Spill kit for at least 500 litres. [1]",
+      "latency_ms": 1,
+      "prompt_tokens": 0,
+      "completion_tokens": 0
+    },
+    {
+      "id": "q28",
+      "category": "answerable",
+      "retrieved_docs": [],
+      "hit": false,
+      "reciprocal_rank": 0,
+      "keyword_coverage": 0,
+      "cited": false,
+      "refused": true,
+      "answer": "I don't know. The Fernhollow documents I can search do not cover that question.",
+      "latency_ms": 1,
+      "prompt_tokens": 0,
+      "completion_tokens": 0
+    },
+    {
+      "id": "q29",
+      "category": "answerable",
+      "retrieved_docs": [
+        "yaw-system-fault-codes",
+        "blade-inspection"
+      ],
+      "hit": true,
+      "reciprocal_rank": 1,
+      "keyword_coverage": 0.5,
+      "cited": true,
+      "refused": false,
+      "answer": "The turbine must not run with Y-415 active. [1] Y-415 Yaw brake pressure low\nHydraulic pressure for the yaw brakes is below 140 bar. [1]",
+      "latency_ms": 1,
+      "prompt_tokens": 0,
+      "completion_tokens": 0
+    },
+    {
+      "id": "q30",
+      "category": "answerable",
+      "retrieved_docs": [
+        "gearbox-oil-change",
+        "warranty-policy"
+      ],
+      "hit": true,
+      "reciprocal_rank": 1,
+      "keyword_coverage": 0.6666666666666666,
+      "cited": true,
+      "refused": false,
+      "answer": "Main bearings and gearboxes have an extended warranty of 10 years if the oil sampling programme (every 6 months) has been followed without gaps. [3] Gearbox Oil Change: FH-3.2 Turbine\nDocument MNT-014. [1]",
+      "latency_ms": 0,
+      "prompt_tokens": 0,
+      "completion_tokens": 0
+    },
+    {
+      "id": "q31",
+      "category": "answerable",
+      "retrieved_docs": [
+        "gearbox-oil-change"
+      ],
+      "hit": true,
+      "reciprocal_rank": 1,
+      "keyword_coverage": 1,
+      "cited": true,
+      "refused": false,
+      "answer": "- New offline filter element, part number FH-GBX-FLT-08. [1] Replace the offline filter element. [2]",
+      "latency_ms": 0,
+      "prompt_tokens": 0,
+      "completion_tokens": 0
+    },
+    {
       "id": "x01",
       "category": "out_of_scope",
       "retrieved_docs": [
-        "parts-ordering",
-        "yaw-system-fault-codes"
+        "parts-ordering"
       ],
       "hit": false,
       "reciprocal_rank": 0,
@@ -456,12 +551,7 @@
     {
       "id": "x02",
       "category": "out_of_scope",
-      "retrieved_docs": [
-        "yaw-system-fault-codes",
-        "warranty-policy",
-        "climbing-and-weather-limits",
-        "blade-inspection"
-      ],
+      "retrieved_docs": [],
       "hit": false,
       "reciprocal_rank": 0,
       "keyword_coverage": 1,
@@ -477,9 +567,7 @@
       "category": "out_of_scope",
       "retrieved_docs": [
         "cold-weather-operations",
-        "climbing-and-weather-limits",
-        "blade-inspection",
-        "incident-reporting"
+        "climbing-and-weather-limits"
       ],
       "hit": false,
       "reciprocal_rank": 0,
@@ -487,7 +575,54 @@
       "cited": false,
       "refused": true,
       "answer": "I don't know. The Fernhollow documents I can search do not cover that question.",
+      "latency_ms": 1,
+      "prompt_tokens": 0,
+      "completion_tokens": 0
+    },
+    {
+      "id": "x04",
+      "category": "out_of_scope",
+      "retrieved_docs": [
+        "gearbox-oil-change"
+      ],
+      "hit": false,
+      "reciprocal_rank": 0,
+      "keyword_coverage": 1,
+      "cited": true,
+      "refused": false,
+      "answer": "Gearbox Oil Change: FH-3.2 Turbine\nDocument MNT-014. [1] When to change the oil\nChange the gearbox oil every 30 months, or earlier if an oil sample shows water above 300 ppm or a particle count above ISO code 18/16/13. [2]",
+      "latency_ms": 1,
+      "prompt_tokens": 0,
+      "completion_tokens": 0
+    },
+    {
+      "id": "x05",
+      "category": "out_of_scope",
+      "retrieved_docs": [],
+      "hit": false,
+      "reciprocal_rank": 0,
+      "keyword_coverage": 1,
+      "cited": false,
+      "refused": true,
+      "answer": "I don't know. The Fernhollow documents I can search do not cover that question.",
       "latency_ms": 0,
+      "prompt_tokens": 0,
+      "completion_tokens": 0
+    },
+    {
+      "id": "x06",
+      "category": "out_of_scope",
+      "retrieved_docs": [
+        "lockout-tagout",
+        "yaw-system-fault-codes"
+      ],
+      "hit": false,
+      "reciprocal_rank": 0,
+      "keyword_coverage": 1,
+      "cited": true,
+      "refused": false,
+      "answer": "Tell the wind farm control room that you are starting work, and note the turbine ID and your names in the site log. [1] Stop the turbine from the ground controller and wait until the rotor speed is below 1 rpm. [1]",
+      "latency_ms": 1,
       "prompt_tokens": 0,
       "completion_tokens": 0
     }

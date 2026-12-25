@@ -20,6 +20,9 @@ import os
 from dataclasses import dataclass
 from pathlib import Path
 
+from .chunking import DEFAULT_MAX_CHARS, DEFAULT_OVERLAP
+from .retry import RetryPolicy
+
 LLM_PROVIDERS = ("azure", "openai_compatible", "stub")
 SEARCH_PROVIDERS = ("azure", "qdrant", "memory")
 
@@ -86,6 +89,9 @@ class Settings:
     ingest_on_startup: bool
     data_dir: str
     max_question_chars: int
+    retry_policy: RetryPolicy
+    chunk_max_chars: int = DEFAULT_MAX_CHARS
+    chunk_overlap: int = DEFAULT_OVERLAP
 
     @classmethod
     def from_env(cls) -> Settings:
@@ -101,6 +107,12 @@ class Settings:
         if llm_provider == "stub":
             default_dims = "256"
         min_score_raw = _env("MIN_RETRIEVAL_SCORE")
+        chunk_max_chars = int(_env("CHUNK_MAX_CHARS", str(DEFAULT_MAX_CHARS)))
+        chunk_overlap = int(_env("CHUNK_OVERLAP", str(DEFAULT_OVERLAP)))
+        if chunk_max_chars <= 0 or chunk_overlap < 0 or chunk_overlap >= chunk_max_chars:
+            raise ValueError(
+                "CHUNK_MAX_CHARS must be positive and 0 <= CHUNK_OVERLAP < CHUNK_MAX_CHARS"
+            )
         return cls(
             profile=_env("DEPLOYMENT_PROFILE", "local"),
             llm_provider=llm_provider,
@@ -123,4 +135,10 @@ class Settings:
             ingest_on_startup=_env_bool("INGEST_ON_STARTUP", search_provider == "memory"),
             data_dir=_env("DATA_DIR", "data/docs"),
             max_question_chars=int(_env("MAX_QUESTION_CHARS", "2000")),
+            retry_policy=RetryPolicy(
+                max_retries=int(_env("MAX_RETRIES", "3")),
+                max_wait_seconds=float(_env("RETRY_MAX_WAIT_SECONDS", "8")),
+            ),
+            chunk_max_chars=chunk_max_chars,
+            chunk_overlap=chunk_overlap,
         )

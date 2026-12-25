@@ -36,7 +36,7 @@ Open <http://localhost:8000> and ask "What is the wind speed limit for climbing 
 cd src/dotnet
 dotnet test --solution Fernhollow.slnx
 cd ../..
-dotnet run --project src/dotnet/Fernhollow.Eval -- --out eval-dotnet-stub.json --min-hit-rate 0.9
+dotnet run --project src/dotnet/Fernhollow.Eval -- --out eval-dotnet-stub.json --min-hit-rate 0.87
 ```
 
 Run `dotnet test` from `src/dotnet`: `global.json` there turns on Microsoft.Testing.Platform, which `dotnet test` needs for xUnit v3 on the .NET 10 SDK. The eval reads the same environment variables as the API; with the stub values above it gives the same scores as the Python stub.

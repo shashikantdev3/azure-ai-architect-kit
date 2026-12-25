@@ -38,20 +38,22 @@ public class ChunkingTests
     }
 
     [Fact]
-    public void Chunk_size_and_overlap_are_applied()
+    public void Long_synthetic_document_is_split_at_paragraphs_with_overlap()
     {
+        var paragraphs = Enumerable.Range(1, 4)
+            .Select(i => new string((char)('a' + i), 300))
+            .ToList();
         var document = new Document(
             "test",
             "Test",
             "test.md",
-            "# Limits\n" + string.Join("\n\n", Enumerable.Range(1, 6).Select(i =>
-                new string((char)('a' + i), 50))));
+            "# Limits\n" + string.Join("\n\n", paragraphs));
 
-        var chunks = Chunking.ChunkDocument(document, maxChars: 120, overlap: 10);
+        var chunks = Chunking.ChunkDocument(document, maxChars: 150, overlap: 20);
 
-        Assert.True(chunks.Count > 1);
-        Assert.All(chunks, chunk =>
-            Assert.True(chunk.Text.Length <= 120 + 30));
+        Assert.Equal(4, chunks.Count);
+        Assert.Contains(paragraphs[0][^20..], chunks[1].Text);
+        Assert.Contains(paragraphs[1], chunks[1].Text);
     }
 }
 
@@ -189,6 +191,20 @@ public class SettingsTests
                 "SEARCH_PROVIDER" => "memory",
                 "CHUNK_MAX_CHARS" => "500",
                 "CHUNK_OVERLAP" => "500",
+                _ => null,
+            }));
+    }
+
+    [Fact]
+    public void Zero_maximum_chunk_size_is_rejected()
+    {
+        Assert.Throws<ArgumentException>(() =>
+            Settings.FromEnvironment(name => name switch
+            {
+                "LLM_PROVIDER" => "stub",
+                "SEARCH_PROVIDER" => "memory",
+                "CHUNK_MAX_CHARS" => "0",
+                "CHUNK_OVERLAP" => "0",
                 _ => null,
             }));
     }

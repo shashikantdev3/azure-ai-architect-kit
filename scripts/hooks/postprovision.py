@@ -26,10 +26,11 @@ def ensure_dependencies() -> None:
         import azure.identity  # noqa: F401
         import httpx  # noqa: F401
     except ImportError:
-        print("Installing httpx and azure-identity for the ingestion step...")
+        lock = Path(__file__).with_name("requirements.txt")
+        print(f"Installing httpx and azure-identity into {sys.executable} (hashes checked)...")
+        options = ["--quiet", "--require-hashes", "--only-binary", ":all:"]
         subprocess.run(
-            [sys.executable, "-m", "pip", "install", "--quiet", "httpx", "azure-identity"],
-            check=True,
+            [sys.executable, "-m", "pip", "install", *options, "-r", str(lock)], check=True
         )
 
 
@@ -62,6 +63,10 @@ def main() -> int:
         "AZURE_SEARCH_ENDPOINT",
         "AZURE_SEARCH_INDEX",
         "EMBEDDING_DIMENSIONS",
+        "MAX_RETRIES",
+        "RETRY_MAX_WAIT_SECONDS",
+        "CHUNK_MAX_CHARS",
+        "CHUNK_OVERLAP",
     ):
         if values.get(key):
             os.environ[key] = values[key]
@@ -79,7 +84,13 @@ def main() -> int:
     # New role assignments can take a few minutes to apply. Retry instead of failing.
     for attempt in range(1, 7):
         try:
-            report = ingest(str(ROOT / "data" / "docs"), embedder, retriever)
+            report = ingest(
+                str(ROOT / "data" / "docs"),
+                embedder,
+                retriever,
+                chunk_max_chars=settings.chunk_max_chars,
+                chunk_overlap=settings.chunk_overlap,
+            )
             print(f"Indexed {report.documents} documents as {report.chunks} chunks.")
             break
         except Exception as err:  # noqa: BLE001 - show any error to the learner

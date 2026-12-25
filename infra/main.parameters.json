@@ -36,6 +36,10 @@
     "enableBudget": { "value": "${ENABLE_BUDGET=true}" },
     "budgetAmount": { "value": "${BUDGET_AMOUNT=0}" },
     "alertEmail": { "value": "${ALERT_EMAIL=}" },
+    "maxRetries": { "value": "${MAX_RETRIES=3}" },
+    "retryMaxWaitSeconds": { "value": "${RETRY_MAX_WAIT_SECONDS=8}" },
+    "chunkMaxChars": { "value": "${CHUNK_MAX_CHARS=1200}" },
+    "chunkOverlap": { "value": "${CHUNK_OVERLAP=150}" },
 
     "apiExists": { "value": "${SERVICE_API_RESOURCE_EXISTS=false}" }
   }

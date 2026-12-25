@@ -10,7 +10,7 @@ Follow the section for your profile. Every section ends with how to check it wor
 | Git | all | [git-scm.com](https://git-scm.com/) |
 | Docker Desktop | `local` | [docker.com](https://www.docker.com/products/docker-desktop/) (on Windows, with WSL 2) |
 | Ollama | `free` (or use Docker) | [ollama.com](https://ollama.com/) |
-| Azure Developer CLI (azd) 1.40+ | `free`, `payg`, `secure` | Windows: `winget install microsoft.azd`; macOS: `brew install azure/azd/azd`; Linux: `curl -fsSL https://aka.ms/install-azd.sh \| bash` |
+| Azure Developer CLI (azd) 1.40+ | `free`, `payg`, `secure` | Windows: `winget install microsoft.azd`; macOS: `brew install azure/azd/azd`; Linux: [Microsoft's install page](https://learn.microsoft.com/azure/developer/azure-developer-cli/install-azd) |
 
 azd brings its own Bicep. You do **not** need Docker for `payg` or `secure`: the image is built in Azure Container Registry.
 
@@ -21,7 +21,7 @@ git clone https://github.com/<you>/azure-ai-architect-kit.git
 cd azure-ai-architect-kit
 python -m venv .venv
 # Windows: .venv\Scripts\activate    macOS/Linux: source .venv/bin/activate
-pip install -r requirements-dev.txt
+pip install --only-binary :all: -r requirements-dev.txt
 ```
 
 ## Step 2: Azure access (free, payg, secure)

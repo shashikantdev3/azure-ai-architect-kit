@@ -1,17 +1,61 @@
+# Dependabot proposes updates. Nothing merges by itself.
+# cooldown: wait 7 days after a release, so that a bad release is usually found and removed first.
+# Security updates ignore the cooldown.
 version: 2
 updates:
-  - package-ecosystem: pip
-    directory: /src/api
+  # The three .in files and their hashed .txt lock files. See docs/supply-chain.md.
+  - package-ecosystem: uv
+    directories: [/, /src/api, /scripts/hooks]
     schedule:
       interval: monthly
+    cooldown:
+      default-days: 7
     labels: [dependencies]
+    groups:
+      python-minor-and-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: nuget
+    directory: /src/dotnet
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    labels: [dependencies]
+    groups:
+      nuget-minor-and-patch:
+        update-types: [minor, patch]
+
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: monthly
+    cooldown:
+      default-days: 7
     labels: [dependencies, ci]
+    groups:
+      github-actions:
+        patterns: ["*"]
+
   - package-ecosystem: docker
-    directory: /src/api
+    directories: [/src, /src/api, /src/dotnet]
     schedule:
       interval: monthly
+    cooldown:
+      default-days: 7
+    labels: [dependencies]
+    ignore:
+      # Stay on Python 3.12 until the kit is tested on a newer version. Patches still arrive.
+      - dependency-name: python
+        update-types: [version-update:semver-major, version-update:semver-minor]
+      # Stay on .NET 10, the long term support version.
+      - dependency-name: dotnet/*
+        update-types: [version-update:semver-major]
+
+  - package-ecosystem: docker-compose
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
     labels: [dependencies]

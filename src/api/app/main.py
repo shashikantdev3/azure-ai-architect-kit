@@ -70,7 +70,13 @@ def create_app(settings: Settings | None = None, service: RagService | None = No
             svc: RagService = app.state.service
             try:
                 if svc.retriever.count() == 0:
-                    report = ingest(settings.data_dir, svc.embedder, svc.retriever)
+                    report = ingest(
+                        settings.data_dir,
+                        svc.embedder,
+                        svc.retriever,
+                        chunk_max_chars=settings.chunk_max_chars,
+                        chunk_overlap=settings.chunk_overlap,
+                    )
                     log.info("Indexed %s chunks on startup", report.chunks)
             except Exception:  # keep serving; /health shows the app is up
                 log.exception("Ingestion on startup failed")

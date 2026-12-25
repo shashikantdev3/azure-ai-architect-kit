@@ -1,12 +1,15 @@
 """Bring-your-own and profile settings: .env loading and the preprovision review."""
 
 import os
+import subprocess
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 from fernhollow.config import Settings, load_env_file
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts" / "hooks"))
+import preprovision  # noqa: E402
 from preprovision import review  # noqa: E402
 
 
@@ -39,6 +42,33 @@ def test_missing_env_file_is_fine(tmp_path):
     assert load_env_file(tmp_path / "nope.env") == []
 
 
+def test_postprovision_uses_azd_chunk_settings(monkeypatch):
+    import postprovision
+
+    from fernhollow import factory, ingest
+
+    for key in ("LLM_PROVIDER", "SEARCH_PROVIDER", "CHUNK_MAX_CHARS", "CHUNK_OVERLAP"):
+        monkeypatch.setenv(key, "unused")
+    monkeypatch.setenv("EMBEDDING_DIMENSIONS", "256")
+    monkeypatch.setattr(
+        postprovision,
+        "env_values",
+        lambda: {"DEPLOYMENT_PROFILE": "payg", "CHUNK_MAX_CHARS": "400", "CHUNK_OVERLAP": "0"},
+    )
+    monkeypatch.setattr(postprovision, "ensure_dependencies", lambda: None)
+    monkeypatch.setattr(factory, "build_models", lambda _: (None, "embedder"))
+    monkeypatch.setattr(factory, "build_retriever", lambda _: "retriever")
+    received = {}
+
+    def capture(*args, **kwargs):
+        received.update(kwargs)
+        return SimpleNamespace(documents=1, chunks=2)
+
+    monkeypatch.setattr(ingest, "ingest", capture)
+    assert postprovision.main() == 0
+    assert received == {"chunk_max_chars": 400, "chunk_overlap": 0}
+
+
 def test_review_accepts_every_profile():
     for name in ("free", "payg", "secure", "full"):
         ok, lines = review({"DEPLOYMENT_PROFILE": name, "AZURE_LOCATION": "eastus"})
@@ -68,3 +98,63 @@ def test_review_explains_bring_your_own_and_ptu():
     assert "private endpoints are created only for NEW resources" in text
     assert "PTU" in text
     assert "Budget alerts are OFF" in text
+
+
+def test_a_failed_install_stops_before_anything_is_created(monkeypatch, capsys):
+    def fail():
+        raise subprocess.CalledProcessError(1, "pip")
+
+    monkeypatch.setattr(preprovision, "ensure_dependencies", fail)
+    for name, code in (("payg", 1), ("full", 1), ("secure", 0), ("free", 0)):
+        monkeypatch.setattr(preprovision, "env_values", lambda n=name: {"DEPLOYMENT_PROFILE": n})
+        assert preprovision.main() == code
+        assert ("Nothing was created in Azure" in capsys.readouterr().out) == bool(code)
+
+
+def test_cost_estimates_follow_profile_defaults():
+    _, payg = review({"DEPLOYMENT_PROFILE": "payg"})
+    _, secure = review({"DEPLOYMENT_PROFILE": "secure"})
+    _, full = review({"DEPLOYMENT_PROFILE": "full"})
+    assert "Estimated subtotal                               $5.00" in "\n".join(payg)
+    assert "Estimated subtotal                               $93.33-$166.33" in "\n".join(secure)
+    assert "Estimated subtotal                               $202.46-$232.46" in "\n".join(full)
+
+
+def test_cost_estimate_uses_overrides_and_existing_resources():
+    ok, lines = review(
+        {
+            "DEPLOYMENT_PROFILE": "secure",
+            "AZURE_SEARCH_SKU": "free",
+            "AZURE_SEARCH_REPLICAS": "2",
+            "AZURE_SEARCH_PARTITIONS": "3",
+            "AZURE_EXISTING_OPENAI_ENDPOINT": "https://example.openai.azure.com",
+            "APP_MIN_REPLICAS": "1",
+        }
+    )
+    text = "\n".join(lines)
+    assert ok
+    assert "Search Basic (2 replicas x 3 partitions)" in text
+    assert "$442.38" in text
+    assert "Private endpoints (1)" in text
+    assert "$454.68-$527.68 + unknown costs" in text
+    assert "Existing models: owner's charges are not included" in text
+    assert "Warm app (1 x 0.5 CPU / 1Gi)" in text
+
+
+def test_cost_estimate_discloses_unknown_pricing_and_invalid_settings():
+    ok, lines = review(
+        {
+            "DEPLOYMENT_PROFILE": "payg",
+            "AZURE_SEARCH_SKU": "standard",
+            "AZURE_AI_CHAT_MODEL": "other-model",
+            "AZURE_AI_CHAT_DEPLOYMENT_TYPE": "GlobalProvisionedManaged",
+        }
+    )
+    text = "\n".join(lines)
+    assert ok
+    assert "Search standard" in text and "+ unknown costs" in text
+    assert "PTU idle charges are unknown" in text
+    assert "other-model: token pricing unknown" in text
+    ok, lines = review({"AZURE_SEARCH_REPLICAS": "bad"})
+    assert not ok
+    assert "AZURE_SEARCH_REPLICAS must be an integer" in lines[0]

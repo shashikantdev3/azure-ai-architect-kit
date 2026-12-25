@@ -36,7 +36,13 @@ internal static class Repo
     {
         var settings = StubSettings();
         var service = Factory.BuildService(settings);
-        await Ingestion.IngestAsync(settings.DataDir, service.Embedder, service.Retriever, settings.EmbeddingDimensions,settings.ChunkMaxChars,settings.ChunkOverlap);
+        await Ingestion.IngestAsync(
+            settings.DataDir,
+            service.Embedder,
+            service.Retriever,
+            settings.EmbeddingDimensions,
+            settings.ChunkMaxChars,
+            settings.ChunkOverlap);
         return service;
     }
 }

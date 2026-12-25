@@ -28,9 +28,13 @@ You need Python 3.12. Then:
 ```bash
 python -m venv .venv
 # Windows: .venv\Scripts\activate    macOS/Linux: source .venv/bin/activate
-pip install -r requirements-dev.txt
+pip install --only-binary :all: -r requirements-dev.txt
 python scripts/check.py
 ```
+
+On Windows with an Arm processor, use the x64 version of Python. On an Intel Mac, use Docker. Why: [supply chain safety](docs/supply-chain.md#computers-that-need-an-extra-step).
+
+Add a package? Edit the `.in` file, not the `.txt` lock file, then run `python scripts/lock_requirements.py`. Why: [docs/supply-chain.md](docs/supply-chain.md).
 
 `check.py` runs what CI runs, except the Bicep build and the container build (CI always runs those). If you changed Bicep and have the Bicep CLI or azd installed, also run `bicep build infra/main.bicep`.
 
