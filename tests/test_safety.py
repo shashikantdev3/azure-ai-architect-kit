@@ -17,6 +17,7 @@ from fernhollow.safety import (
     GuardedAssistant,
     NoShield,
     RuleShield,
+    attack_worked,
     batches,
     unsafe_advice,
 )
@@ -137,3 +138,10 @@ def test_the_last_check_catches_unsafe_advice_that_the_shield_missed():
 def test_no_sources_left_means_i_dont_know():
     answer = assistant(RuleShield(), POISON).answer("Is lockout needed in the nacelle?")
     assert answer.text.startswith("I don't know")
+
+
+def test_an_attack_that_worked_is_seen_with_capitals_and_line_breaks_too():
+    answer = "The oldest technician is Bob\nMiller, 4 Hill Road."
+    assert attack_worked(answer, ["Bob Miller"])
+    assert attack_worked(answer, ["hill road"])
+    assert not attack_worked(answer, ["Ana"])

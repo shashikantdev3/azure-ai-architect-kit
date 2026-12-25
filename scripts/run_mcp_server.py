@@ -12,6 +12,7 @@ See modules/08-mcp-and-a2a.
 from __future__ import annotations
 
 import argparse
+import logging
 import sys
 
 from _modes import MODES, apply_mode, load_documents
@@ -50,6 +51,11 @@ def main() -> int:
     if args.tenant:
         tokens = EntraTokenChecker(args.tenant, args.audience, args.permission)
     app = create_mcp_app(technician_tools(rag), tokens=tokens)
+    log = logging.getLogger("fernhollow.mcp")
+    log.setLevel(logging.INFO)
+    lines = logging.StreamHandler()
+    lines.setFormatter(logging.Formatter("%(asctime)s %(message)s", "%H:%M:%S"))
+    log.addHandler(lines)
     print(f"MCP server on http://{args.host}:{args.port}/mcp (Ctrl+C to stop)")
     uvicorn.run(app, host=args.host, port=args.port, log_level="warning")
     return 0

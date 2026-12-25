@@ -101,7 +101,7 @@ Needs the `payg` profile, or your own deployment through `--mode env`.
 2. Record for each: valid JSON or not, `status`, number of citations, and the token usage line.
 3. If the call fails with a 400 error that mentions `response_format`, record the message: it means strict mode is not available for that model or API version.
 
-**Check it worked:** you have three results and a one-line verdict "strict structured outputs work / do not work on gpt-5.4-mini (date)". Open a pull request that updates [docs/verification.md](../../docs/verification.md) with it; this fact is not confirmed on Learn yet. Cost: a few cents.
+**Check it worked:** you have three results and a one-line verdict "strict structured outputs work / do not work on gpt-5.4-mini (date)". Open a pull request that updates [the verification log](../../docs/maintainers/verification-log.md) with it; this fact is not confirmed on Learn yet. Cost: a few cents.
 
 ### Task 02.6: Explain it in 60 seconds
 

@@ -51,4 +51,4 @@ If the author has not replied for 14 days, comment once. After 30 days, close th
 
 ## After merging infra changes
 
-Infra changes are only proven by a real deployment. Run the **Deploy test** workflow (profile `payg`) when convenient, and record the result in [docs/verification.md](../verification.md).
+Infra changes are only proven by a real deployment. Run the **Deploy test** workflow (profile `payg`) when convenient, and record the result in the [verification log](verification-log.md).

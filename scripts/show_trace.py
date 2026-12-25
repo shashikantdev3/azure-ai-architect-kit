@@ -1,7 +1,7 @@
 """Show what happens inside one question: every step and its time. No Azure needed.
 
-  python scripts/show_trace.py "What is the wind limit for climbing?"
-  python scripts/show_trace.py --puzzle 1 "What is the wind limit for climbing?"
+  python scripts/show_trace.py "What is the wind speed limit for climbing the tower?"
+  python scripts/show_trace.py --puzzle 1 "What is the wind speed limit for climbing the tower?"
 
 With --puzzle 1, 2 or 3 something is wrong with the app. Find out what, from the trace only.
 See modules/10-observability.
@@ -14,7 +14,7 @@ import sys
 import time
 from dataclasses import replace
 
-from _modes import MODES, apply_mode, load_documents
+from _modes import MODES, PACKAGES_MISSING, apply_mode, load_documents
 
 
 def break_something(rag, puzzle: int) -> None:
@@ -41,8 +41,7 @@ def main() -> int:
     try:
         import opentelemetry.sdk  # noqa: F401
     except ImportError:
-        print("OpenTelemetry is missing. Install the packages again:")
-        print("pip install --only-binary :all: -r requirements-dev.txt")
+        print(PACKAGES_MISSING)
         return 1
 
     apply_mode(args.profile)

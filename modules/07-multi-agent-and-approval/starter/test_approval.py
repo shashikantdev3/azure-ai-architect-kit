@@ -1,7 +1,8 @@
 """Tests for Task 07.2.
 
-  pytest modules/07-multi-agent-and-approval/starter -q                        # your starter
-  STARTER_IMPL=solution pytest modules/07-multi-agent-and-approval/starter -q  # solution.py (CI)
+  pytest modules/07-multi-agent-and-approval/starter
+
+It tests your starter file. CI sets STARTER_IMPL=solution to test solution.py.
 """
 
 import importlib

@@ -1,29 +1,26 @@
 # Module 07: Several agents and human approval
 
-**You will build:** a maintenance visit plan written by three small agents, stopped by a hard safety rule when it must stop, and sent out only after a person approves exactly what they read.
-**Time:** about 4 hours. **Cost:** Local for everything; one optional Pay-as-you-go task (under 0.10 USD). **Week:** 6.
-**You know it worked when:** you can close the terminal between "plan" and "approve", nothing is lost, and a second "publish" changes nothing.
-**Short on time?** Do tasks 07.1 and 07.2 (90 minutes). Approval matters more than the number of agents. You do not write code? Then read the reference answer instead of writing it.
-**Certifications:** AI-103 (implement agent solutions), AZ-305 (design for reliability).
-**Unknown word?** Look in the [glossary](../../docs/glossary.md).
+- **You will build:** a plan for a maintenance visit, written by three small agents. It goes out only after a person has said yes to exactly this plan.
+- **Time:** about 2 hours. Little time? Do tasks 07.1 and 07.2 (90 minutes).
+- **Cost:** nothing.
+- **Before you start:** open a terminal in the kit's folder and type `.venv\Scripts\activate` ([how](../00-setup-and-cost-safety/README.md#task-002-come-back-tomorrow)). Unknown word? [Glossary](../../docs/glossary.md#agents-tests-and-operation-modules-06-to-10).
+- **You do not write code?** This page is for people who do. Yours is [stop 2 of the route without code](../without-code.md#stop-2-a-person-says-yes). It has the same exercise as task 07.1.
 
 ## The idea in plain English
 
-Module 06 had one agent that only reads. Now two things change: the job is bigger, and the result leads to a real action.
+The agent of module 06 only reads. Now something happens in the real world: two technicians drive to turbine T-07 and climb it.
 
-Think of planning a repair on a house. An electrician looks at the fault, a buyer checks the price of the parts, a safety officer checks the rules. Each knows one thing well. Then **you** read the plan and sign it. Nobody starts work on a phone call that might have been about a different plan.
+Ana plans the visit. Three things must be clear first: what is broken, whether the part is in stock, and which safety rules apply. Three small agents find that out. Then Ben reads the plan and signs it. Not Ana, because nobody should approve their own request. And if the plan changes after Ben has read it, his yes no longer counts.
 
-This module has the same three parts:
+So this module has three parts:
 
 1. **Specialists.** Small agents, each with one task and only the tools for that task.
-2. **Hard rules.** Checks in normal code that no agent and no person can talk away, such as the wind limit for climbing.
+2. **Hard rules.** Checks in normal code, such as the wind limit for climbing. No agent decides about them, and no person can approve a plan that breaks one.
 3. **An approval.** A person decides. The decision is tied to the exact plan, and it is saved, so it can come two days later.
 
 The plan is a **workflow**: the order of the steps is written in code. Only the work inside a step is done by an agent.
 
 ## What changes in Fernhollow Assist
-
-New: `src/fernhollow/workflow.py` and `scripts/run_visit.py`. The specialists reuse the loop and the tools from module 06.
 
 ```mermaid
 flowchart LR
@@ -45,22 +42,34 @@ flowchart LR
 
 **Cost:** Local | **Time:** 30 min
 
-1. Ask for a visit. Three agents work, and the plan is saved. As in module 06, fixed rules play the model, so this needs no network.
+1. Ask for a visit. Three agents work, and the plan is saved. As in module 06, fixed rules play the model.
 
    ```bash
    python scripts/run_visit.py plan T-07 --by ana
    ```
 
-2. Close the terminal and open a new one. Run `python scripts/run_visit.py list`, then `show` with the visit ID. The plan ends with a line that contains a **code**.
-3. Approve it as somebody else, with that code:
+   The first line shows the number of the visit, such as `V-5438b2`. The last lines contain a **code** of eight characters.
+2. Two days pass. Close the terminal, open a new one, and switch on the environment again (`.venv\Scripts\activate`). The plan is still there:
 
    ```bash
-   python scripts/run_visit.py approve <visit-id> --by ben --code <code>
-   python scripts/run_visit.py publish <visit-id>
-   python scripts/run_visit.py publish <visit-id>
+   python scripts/run_visit.py list
    ```
 
-4. Now try to cheat. Plan another visit and approve it as `ana`. Then use a wrong code. Then plan a visit for `T-11`, where the wind is too strong, and try to approve that. A blocked plan shows no code, so use any eight letters.
+3. Approve it as somebody else. In this exercise you play both people: `--by ben` is only a name that you type. A real app takes the name from the sign-in. Put your own number and code in place of the two examples:
+
+   ```bash
+   python scripts/run_visit.py approve V-5438b2 --by ben --code f083e074
+   python scripts/run_visit.py publish V-5438b2
+   python scripts/run_visit.py publish V-5438b2
+   ```
+
+   The last line is there twice on purpose.
+
+4. Now try to cheat, in four ways:
+   - Plan another visit and approve it as `ana`.
+   - Approve it as `ben`, with a wrong code.
+   - Approve it correctly, then change the plan with `python scripts/run_visit.py note V-5438b2 --by ana "Bring two more people"`, and publish it.
+   - Plan a visit for `T-11`, where the wind is too strong, and approve that. A blocked plan shows no code, so use any eight letters.
 
 **Check it worked:** the second `publish` prints `It was already in the calendar.` Each cheat prints `Refused:` with a reason that a user can understand.
 
@@ -69,7 +78,7 @@ flowchart LR
 **Cost:** Local | **Time:** 60 min
 
 1. Open `modules/07-multi-agent-and-approval/starter/approval_starter.py` and write its three functions.
-2. Run `pytest modules/07-multi-agent-and-approval/starter` until it passes. The reference answer is `solution.py`.
+2. Run `pytest modules/07-multi-agent-and-approval/starter -x` until all tests pass. The reference answer is `solution.py`.
 3. Read `decide` in `src/fernhollow/workflow.py`. It has four checks. For each one, write one sentence: what goes wrong without it?
 
 <details>
@@ -92,108 +101,47 @@ flowchart LR
 
 Real systems stop in the middle. Find out what happens here.
 
-1. In `plan_visit`, add `raise RuntimeError("power cut")` just before `store.add(visit)`. Run `plan` again, then `list`. What is lost, and what did it cost?
-2. Remove that line. In `VisitStore.publish`, add the same line between the two writes. Approve a visit, run `publish`, remove the line, run `publish` again.
-3. Undo everything: `git restore src/fernhollow/workflow.py`.
+1. Open `src/fernhollow/workflow.py`. In `plan_visit`, add `raise RuntimeError("power cut")` just before `store.add(visit)`. Run `plan` again, then `list`. What is lost, and what did it cost?
+2. Remove that line. In `VisitStore.publish`, add the same line just before `entry = ...`. That is between the two writes: the visit is marked as published, but it is not in the calendar yet. Approve a visit, run `publish`, remove the line, run `publish` again.
+3. Undo everything: `git restore src/fernhollow/workflow.py`. (No Git? Take the file out of the ZIP again.)
 
-**Check it worked:** you can explain why the first crash loses the plan and the agent calls, and why the second crash loses nothing. (Hint: `with self._db`.)
+<details>
+<summary>Compare</summary>
 
-### Task 07.4: One agent or three?
+- **First crash:** the plan was not saved yet, so it is gone. With a real model you would have paid for all its calls.
+- **Second crash:** nothing is lost. The two writes stand together below `with self._db`. That means: the database keeps both or none. Here it kept none, so the visit is still approved, and the next `publish` works.
 
-**Cost:** Local + Pay-as-you-go | **Time:** 45 min
+</details>
 
-Several agents are only worth it if the result is better. Measure it. You need a real model: Azure after `azd up` (`--profile payg`), or your own computer after `docker compose up -d` (`--profile local`).
+**Check it worked:** after the second crash, `publish` still puts the visit in the calendar, once.
 
-1. Run the visit with a real model: `python scripts/run_visit.py plan T-07 --by ana --profile payg`. The history shows the number of model calls.
-2. Give the same job to the single agent from module 06: `python scripts/run_agent.py --profile payg "Plan a maintenance visit for T-07: diagnosis, parts with price and stock, safety rules."`
-3. Compare both for T-07 and T-21: facts that are right, facts that are missing, number of model calls, seconds. Both scripts print the last two.
+## Check yourself
 
-**Check it worked:** you have a small table and a decision: one agent or three for this job, and why.
+1. Ben has said yes. Then somebody changes the plan. May it go out?
+2. The wind is 17 m/s, and the head of the department wants to approve the climb anyway. What happens?
+3. When are three agents better than one?
 
-### Task 07.5: Explain it in 60 seconds
+<details>
+<summary>Answers</summary>
 
-**Cost:** Local | **Time:** 15 min
+1. No. Ben's code belongs to the old plan, so his yes no longer counts.
+2. Nothing. The plan is blocked before anybody can approve it. A hard rule comes first.
+3. When you have measured it. Three agents mean more calls, more cost and more places for errors.
 
-Explain to a study partner: when you split work over several agents, the difference between a hard rule and an approval, and why the approval contains a code.
-
-**Check it worked:** all three points in about a minute, without notes.
-
-## Architect depth
-
-Optional on a first read.
-
-**Start with one agent.** Add a second one for a reason you can name: different permissions, a tool list that became too long, work that can run in parallel, or another team that owns that part. Every extra agent adds model calls, delay and one more place to lose information.
-
-**The usual patterns:**
-
-| Pattern | Who decides the next step | Use it for |
-|---|---|---|
-| Sequential | Your code: A, then B, then C | Draft, review, format |
-| Concurrent | Your code: A and B together, then combine | Independent checks, like parts and safety here |
-| Handoff | The agent passes the user to another agent | Service desk: triage, then a specialist |
-| Group chat | A manager function picks the next speaker | Review with several viewpoints |
-| Magentic | A manager model plans and replans | Open research. Hardest to predict and to pay for |
-
-This module combines the first two. Microsoft Agent Framework has a builder for each of the five ([orchestrations](https://learn.microsoft.com/agent-framework/workflows/orchestrations/), page dated 2026-08-25).
-
-**A rule or an approval?** A rule has a right answer, so write code: wind above 15 m/s means no climb. An approval needs judgment: is this visit worth the money this week? If you ask people to approve things that a rule could decide, they stop reading and click yes.
-
-**Five things a safe approval needs.** You built all of them:
-
-1. **It is bound to the content.** The code is a hash of the plan. If the plan changes, the approval no longer fits. This is checked at the yes and again before the action.
-2. **The requester cannot approve.** This is called separation of duties.
-3. **It expires.** Wind, stock and prices change.
-4. **It is saved** with who and when, for the auditor.
-5. **The action runs once**, even when somebody clicks twice or a retry happens. Here a primary key and one database transaction do it. For an outside system, send an idempotency key.
-
-One thing is missing on purpose: `--by ben` is only a claim. In production the name comes from a signed-in token (module 11).
-
-**Where the state lives while you wait.** An approval can take days, so never hold it in memory or in an open HTTP request.
-
-| Option | Good for | Watch out |
-|---|---|---|
-| Your own table (this module; in Azure Cosmos DB or SQL) | A few clear steps | You write retries and timers |
-| Agent Framework checkpoints | Agent workflows in Python or .NET | In Python, a checkpoint file can run code when it is loaded, so only load files that you wrote ([checkpoints](https://learn.microsoft.com/agent-framework/workflows/checkpoints), page dated 2026-12-18) |
-| Durable Functions or a durable task host | Many steps, timers, retries, long waits | The steps are replayed after a stop, so the same input must always give the same order of steps |
-| Logic Apps | Approval by email or Teams, little code | Harder to test |
-
-**Agents trust each other too much.** The parts agent reads text that the diagnosis agent wrote, and that text came partly from documents. An injection in one document can travel through all agents. So give each agent only its tools, pass structured facts instead of free text where you can, and keep the hard rules outside.
-
-**Old tutorials.** Foundry Agent Service had a visual feature called Workflows. Microsoft retired it on 1 December 2026 and points to Agent Framework ([agent overview](https://learn.microsoft.com/azure/foundry/agents/overview), page dated 2026-12-18). AutoGen, the older multi-agent framework, is archived; Agent Framework is its successor.
-
-**Not deployed by this kit:** a workflow service. The code runs on your computer, and the database is one local file.
+</details>
 
 ## Common mistakes
 
 - **Many agents because it looks advanced.** Measure one agent first.
-- **Approval by chat message.** "Yes" to what? Bind it to the plan.
 - **Asking for approval of everything.** People stop reading.
 - **Putting a safety limit in a prompt.** The model can ignore a prompt. It cannot skip a check in code.
-- **Keeping the wait in memory.** The container scales to zero and the plan is gone.
-- **Retrying an action that is not safe to repeat**, such as ordering a part.
-- **Giving every agent every tool**, so that a small mistake can do anything.
-
-## Interview questions
-
-1. When would you use several agents instead of one?
-2. Design an approval step for an agent that can order parts.
-3. The process crashes after the order is sent but before you save that. What happens?
-4. Your team wants a "manager agent" that plans everything itself. What do you say?
-
-<details>
-<summary>Model answers</summary>
-
-1. When there is a reason I can name: different permissions, parallel work, too many tools for one prompt, or separate owners. I first measure a single agent on the same test cases. If quality is equal, one agent is cheaper, faster and easier to debug. When the steps are known, code controls the order and agents only fill in the steps.
-2. The agent can only propose. The proposal is saved with a hash, a price and an expiry time. Hard limits run first in code. A person who is not the requester, and who has the right role from their token, approves that hash. A separate component places the order with an idempotency key and records the result. The agent's own identity has no right to order.
-3. If I only retry, I order twice. So I store the intent before the call, send an idempotency key that comes from the plan ID, and on restart ask the order system for that key. If the other system does not support keys, I need a check step or a person, because "exactly once" is not possible across two systems without help.
-4. I ask what we cannot write down as steps. If we know the steps, a workflow is cheaper and we can test it. If the task is truly open, I accept a planning agent with limits on rounds, tokens and time, read-only tools, and an approval before any action. I also want an evaluation that compares it with the simple version.
-
-</details>
 
 ## Clean up
 
-Delete `.visits.db`. If you used Azure: `azd down --force --purge`.
+Delete the file `.visits.db`. It holds your visits.
 
 ## Next
 
-Pick a [challenge](CHALLENGES.md). In [module 08](../08-mcp-and-a2a/README.md) you share the tools with other agents through an open standard.
+In [module 08](../08-mcp-and-a2a/README.md) you share the tools with other agents through an open standard. If you took the [short way with some Python](../README.md#choose-your-way), go on with [module 09](../09-evaluation-and-safety/README.md).
+
+Are three agents better than one? You can measure it with a real model in the [second part](real-model.md), task 07.4. The [architect page](architect-depth.md) says when you need several agents at all.

@@ -47,7 +47,7 @@ def main() -> int:
         try:
             tools = remote_tools(McpClient(args.mcp), ALLOWED_REMOTE_TOOLS)
         except McpError as err:
-            print(f"The MCP server did not help. {err}")
+            print(f"The agent cannot reach its tools. {err}")
             return 1
     else:
         rag = build_service(settings)
@@ -67,7 +67,8 @@ def main() -> int:
         return 0
     for number, step in enumerate(run.steps, start=1):
         print(f"Step {number}: {step.tool}({json.dumps(step.arguments, ensure_ascii=False)})")
-        print(f"        {json.dumps(step.result, ensure_ascii=False)[:160]}")
+        result = json.dumps(step.result, ensure_ascii=False)
+        print(f"        {result[:160]}{' ...' if len(result) > 160 else ''}")
     print(f"\n{run.answer}\n")
     print(
         f"[{run.status}; {run.model_calls} model calls; {len(run.steps)} tool calls; "

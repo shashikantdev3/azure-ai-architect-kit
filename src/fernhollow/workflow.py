@@ -197,6 +197,20 @@ def decide(
     return visit
 
 
+def add_note(
+    store: VisitStore, visit_id: str, person: str, text: str, now: datetime | None = None
+) -> Visit:
+    """Change the plan. The code changes with it, so an earlier yes no longer counts."""
+    visit = store.get(visit_id)
+    if visit.status not in ("waiting", "approved"):
+        raise DecisionError(f"This visit is {visit.status}. Its plan cannot change any more.")
+    name = f"note by {person}"
+    visit.findings[name] = f"{visit.findings.get(name, '')}\n{text}".strip()
+    visit.log(now or datetime.now(UTC), name)
+    store.save(visit)
+    return visit
+
+
 def publish(store: VisitStore, visit_id: str, now: datetime | None = None) -> bool:
     """Put an approved visit in the calendar. Returns False if it was already there.
 

@@ -29,12 +29,14 @@ def handle(tools: dict, permissions: set[str], message: dict) -> dict:
     TODO:
       "tools/list": "result" is {"resultType": "complete", "tools": [...]}. Each tool has a
           name, a description and an inputSchema. Show only tools that the caller may use.
-      "tools/call": run tools[params["name"]]["run"](**params["arguments"]). "result" is
+      "tools/call": with params = message["params"], run
+          tools[params["name"]]["run"](**params["arguments"]). "result" is
           {"resultType": "complete", "isError": False, "content": [{"type": "text", "text": ...}]}
           and the text is str() of what the tool returned.
           If the tool raises ValueError: isError is True and the text is the message.
-          If the tool is unknown, or the caller may not use it: "error" with code -32602.
+          If the tool is unknown, or the caller may not use it: instead of "result", send
+          "error": {"code": -32602, "message": "..."}.
           Use the same words for both, so that nobody can find out which tools exist.
-      any other method: "error" with code -32601.
+      any other method: "error" with code -32601 and a message.
     """
     raise NotImplementedError("Task 08.2")

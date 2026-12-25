@@ -1,7 +1,8 @@
 """Tests for Task 10.3.
 
-  pytest modules/10-observability/starter -q                        # your slo_starter.py
-  STARTER_IMPL=solution pytest modules/10-observability/starter -q  # solution.py (CI)
+  pytest modules/10-observability/starter
+
+It tests your starter file. CI sets STARTER_IMPL=solution to test solution.py.
 """
 
 import importlib

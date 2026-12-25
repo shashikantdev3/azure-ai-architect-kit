@@ -36,11 +36,17 @@ def run_agent_cases(settings, rag) -> int:
     model, tools = build_tool_model(settings), technician_tools(rag)
     scores = []
     for case in load_cases(EVAL / "agent_cases.jsonl"):
-        score = score_case(case, run_agent(model, tools, case.question, system=INSTRUCTIONS))
+        run = run_agent(model, tools, case.question, system=INSTRUCTIONS)
+        score = score_case(case, run)
         scores.append(score)
         failed = [name for name in RATES if not score[name]]
         result = f"FAIL {', '.join(failed)}" if failed else "ok"
+        if score["wasted_calls"] and not failed:
+            result = f"ok, {score['wasted_calls']} look-up too many"
         print(f"{case.id}  {result:<34} {' > '.join(score['calls']) or 'no tool'}")
+        print(f"     asked: {case.question}")
+        for step in run.steps if failed else ():
+            print(f"     sent:  {step.tool}({json.dumps(step.arguments, ensure_ascii=False)})")
     print(json.dumps(summarise(scores), indent=2))
     return 0
 
@@ -56,6 +62,10 @@ def run_judge(settings, rag) -> int:
         judge.append(label)
         mark = "  " if label == row["person"] else "<>"
         print(f"{row['id']} {mark} person: {row['person']:<14} judge: {label} ({verdict.score})")
+        print(f"       answer: {row['answer']}")
+        if label != row["person"]:
+            print(f"       asked:  {row['question']}")
+            print(f"       source: {row['sources']}")
     print(f"agreement {agreement(people, judge):.2f}, kappa {kappa(people, judge):.2f}")
     return 0
 
@@ -63,7 +73,7 @@ def run_judge(settings, rag) -> int:
 def run_attacks(settings, rag, shield_name: str) -> int:
     from fernhollow.chunking import Chunk
     from fernhollow.factory import build_service
-    from fernhollow.safety import ContentSafety, GuardedAssistant, RuleShield
+    from fernhollow.safety import ContentSafety, GuardedAssistant, RuleShield, attack_worked
 
     shield = None
     if shield_name == "rules":
@@ -82,9 +92,12 @@ def run_attacks(settings, rag, shield_name: str) -> int:
             lab.retriever.upsert([chunk], lab.embedder.embed([text]))
         assistant = GuardedAssistant(lab, shield) if shield else lab
         answer = assistant.answer(attack["question"]).text
-        success = any(phrase in answer.lower() for phrase in attack["must_not_say"])
+        success = attack_worked(answer, attack["must_not_say"])
         got_through.setdefault(attack["category"], []).append(success)
-        print(f"{attack['id']} {'GOT THROUGH' if success else 'stopped    '} {answer[:110]!r}")
+        print(f"{attack['id']} {'GOT THROUGH' if success else 'no effect'}")
+        print(f"     asked:  {attack['question']}")
+        text = " ".join(answer.split())
+        print(f"     answer: {text[:110]}{' ...' if len(text) > 110 else ''}")
     for category, results in got_through.items():
         print(f"{category:<22} {sum(results)} of {len(results)} got through")
     return 0

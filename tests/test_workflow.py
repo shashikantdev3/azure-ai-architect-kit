@@ -13,6 +13,7 @@ from fernhollow.workflow import (
     VALID_FOR,
     DecisionError,
     VisitStore,
+    add_note,
     decide,
     plan_visit,
     publish,
@@ -129,12 +130,19 @@ def test_only_an_approved_visit_is_published_and_only_once(store):
 
 def test_an_approval_does_not_cover_a_plan_that_changed_afterwards(store):
     visit = plan(store)
-    approved = decide(store, visit.id, "ben", True, visit.code, now=NOW)
-    approved.findings["parts"] += " Also order a second motor."
-    store.save(approved)
+    decide(store, visit.id, "ben", True, visit.code, now=NOW)
+    add_note(store, visit.id, "ana", "Bring two more people.", now=NOW)
     with pytest.raises(DecisionError, match="changed after the approval"):
         publish(store, visit.id, now=NOW)
     assert store.calendar() == []
+
+
+def test_a_published_plan_cannot_change(store):
+    visit = plan(store)
+    decide(store, visit.id, "ben", True, visit.code, now=NOW)
+    publish(store, visit.id, now=NOW)
+    with pytest.raises(DecisionError, match="cannot change"):
+        add_note(store, visit.id, "ana", "Bring two more people.", now=NOW)
 
 
 def test_an_old_approval_is_not_published(store):

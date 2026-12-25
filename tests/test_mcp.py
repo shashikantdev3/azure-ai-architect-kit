@@ -36,11 +36,18 @@ def message(method="tools/list", version=VERSION, **params):
 def test_discover_list_and_call(http):
     client = McpClient("/mcp", http)
     assert client.request("server/discover")["supportedVersions"] == [VERSION]
-    tools = client.list_tools()
-    assert [tool["name"] for tool in tools][:2] == ["get_turbine", "find_parts"]
-    assert tools[0]["annotations"] == {"readOnlyHint": True}
-    assert tools[0]["inputSchema"]["required"] == ["turbine_id"]
+    tools = {tool["name"]: tool for tool in client.list_tools()}
+    assert {"get_turbine", "find_parts"} <= set(tools)
+    assert tools["get_turbine"]["annotations"] == {"readOnlyHint": True}
+    assert tools["get_turbine"]["inputSchema"]["required"] == ["turbine_id"]
     assert client.call_tool("get_turbine", {"turbine_id": "T-07"})["fault_code"] == "Y-310"
+
+
+def test_the_log_names_the_tool_and_never_the_arguments(http, caplog):
+    with caplog.at_level("INFO", logger="fernhollow.mcp"):
+        McpClient("/mcp", http).call_tool("find_parts", {"query": "yaw motor"})
+    assert caplog.messages[-1].startswith("'tools/call find_parts'")
+    assert "yaw motor" not in caplog.text
 
 
 def test_a_tool_error_is_a_result_not_a_protocol_error(http):

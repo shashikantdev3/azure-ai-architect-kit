@@ -1,7 +1,8 @@
 """Tests for Task 06.2.
 
-  pytest modules/06-tools-and-agents/starter -q                        # tests your starter
-  STARTER_IMPL=solution pytest modules/06-tools-and-agents/starter -q  # tests solution.py (CI)
+  pytest modules/06-tools-and-agents/starter
+
+It tests your starter file. CI sets STARTER_IMPL=solution to test solution.py.
 """
 
 import importlib

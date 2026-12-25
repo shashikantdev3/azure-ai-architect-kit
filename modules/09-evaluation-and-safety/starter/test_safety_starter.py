@@ -1,7 +1,8 @@
 """Tests for Task 09.2.
 
-  pytest modules/09-evaluation-and-safety/starter -q                        # your starter
-  STARTER_IMPL=solution pytest modules/09-evaluation-and-safety/starter -q  # solution.py (CI)
+  pytest modules/09-evaluation-and-safety/starter
+
+It tests your starter file. CI sets STARTER_IMPL=solution to test solution.py.
 """
 
 import importlib

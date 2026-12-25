@@ -126,9 +126,8 @@ def test_tool_chat_sends_tools_and_reads_tool_calls():
 
     http = httpx.Client(transport=httpx.MockTransport(handler))
     client = OpenAICompatibleClient("http://test/v1", "chat", "embed", 8, http=http)
-    turn = ToolChat(client).turn(
-        [{"role": "user", "content": "hi"}], [technician_tools()[0].spec()]
-    )
+    tool = next(tool for tool in technician_tools() if tool.name == "get_turbine")
+    turn = ToolChat(client).turn([{"role": "user", "content": "hi"}], [tool.spec()])
     assert turn.calls == [ToolCall("a", "get_turbine", '{"turbine_id": "T-07"}')]
     assert turn.usage == {"prompt_tokens": 5, "completion_tokens": 2}
     parameters = sent["tools"][0]["function"]["parameters"]

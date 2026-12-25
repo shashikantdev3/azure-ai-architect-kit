@@ -1,7 +1,8 @@
 """Tests for Task 08.2.
 
-  pytest modules/08-mcp-and-a2a/starter -q                        # tests your starter
-  STARTER_IMPL=solution pytest modules/08-mcp-and-a2a/starter -q  # tests solution.py (CI)
+  pytest modules/08-mcp-and-a2a/starter
+
+It tests your starter file. CI sets STARTER_IMPL=solution to test solution.py.
 """
 
 import importlib

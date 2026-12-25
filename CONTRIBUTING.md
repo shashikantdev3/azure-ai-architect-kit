@@ -2,6 +2,8 @@
 
 Thank you for helping. This kit grows through the features learners build. Most contributions are **challenge solutions**: you pick a challenge from a module, build it in your fork, prove it works, and send a pull request.
 
+New to this? A **fork** is your own copy of the repo on GitHub, and a **pull request** is your proposal to take a change over. The [glossary](docs/glossary.md) has the other words.
+
 ## The challenge workflow
 
 1. **Pick a challenge** from a module's `CHALLENGES.md` or the full list in [docs/challenges.md](docs/challenges.md). Check the open issues with the `challenge` label so you do not duplicate work.
@@ -23,7 +25,7 @@ Thank you for helping. This kit grows through the features learners build. Most 
 
 ## Local checks
 
-You need Python 3.12. Then:
+You need Python 3.12 and Git. Then:
 
 ```bash
 python -m venv .venv
@@ -32,7 +34,7 @@ pip install --only-binary :all: -r requirements-dev.txt
 python scripts/check.py
 ```
 
-On Windows with an Arm processor, use the x64 version of Python. On an Intel Mac, use Docker. Why: [supply chain safety](docs/supply-chain.md#computers-that-need-an-extra-step).
+If Windows says that running scripts is disabled, see [troubleshooting](docs/troubleshooting.md#on-your-computer). On Windows with an Arm processor, use the x64 version of Python. On an Intel Mac, use Docker. Why: [supply chain safety](docs/supply-chain.md#computers-that-need-an-extra-step).
 
 Add a package? Edit the `.in` file, not the `.txt` lock file, then run `python scripts/lock_requirements.py`. Why: [docs/supply-chain.md](docs/supply-chain.md).
 
@@ -62,6 +64,21 @@ dotnet test --solution Fernhollow.slnx
 ## How reviews work
 
 The maintainer reviews every pull request using [docs/maintainers/REVIEWING.md](docs/maintainers/REVIEWING.md), so you can read exactly what will be checked. Comments are marked **must fix** or **suggestion**. Pull requests are squash-merged.
+
+## Where things are
+
+| Folder | What is in it |
+|---|---|
+| `src/fernhollow` | The parts of the app: search, model clients, agents, safety |
+| `src/api` | The web app and the chat page |
+| `src/dotnet` | The same app in C# |
+| `modules` | One folder per module: tasks, starter code, challenges |
+| `data` | The made-up manuals, turbines and parts of Fernhollow |
+| `eval` | Test questions and results |
+| `infra` | The Azure setup, written in Bicep |
+| `scripts` | Small programs that you start by hand, and the checks |
+| `docs` | The guides on the website |
+| `tests` | Automatic tests |
 
 ## Adding a task, challenge or module
 

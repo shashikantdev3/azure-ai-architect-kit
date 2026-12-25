@@ -39,6 +39,7 @@ def may_release(before: dict[str, float], after: dict[str, float], limits: dict[
       - the new rate is above its limit (a category without a limit has limit 0.0), or
       - the new rate is higher than before.
     A category that was tested before and is missing now is also a reason to stop.
+    A category that is new has no rate from before, so only its limit counts.
     An empty list means: go.
     """
     raise NotImplementedError("Task 09.2")

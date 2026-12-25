@@ -1,5 +1,20 @@
 # Troubleshooting
 
+The first table is about your own computer. The others are about Azure, and the last one about a real model in Docker.
+
+## On your computer
+
+| You see | Why | Do this |
+|---|---|---|
+| `python` is not recognized, or the Microsoft Store opens | Windows does not find Python | Close the terminal and open a new one. Still there? Run the Python installer again and tick **Add python.exe to PATH** |
+| `This kit is tested with Python 3.12` | Another Python version answers first | Install 3.12 as well, then type `py -3.12 scripts/start.py` |
+| `can't open file ... start.py` | The terminal is in the wrong folder | Open the terminal in the folder in which you see `README.md`. In a ZIP download, that folder is often inside a second one with the same name |
+| `running scripts is disabled on this system` when you type `.venv\Scripts\activate` | Windows blocks PowerShell scripts by default | Type `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once and answer `Y`. It allows scripts on your own computer, for your user only. On a computer that your organisation manages, ask first. Without it: open the kit's folder in Explorer, click into the address line, type `cmd` and press Enter. In that window the same commands work |
+| `Python cannot find the kit's packages`, or `ModuleNotFoundError` | The kit's environment is not switched on | Type `.venv\Scripts\activate` in the kit's folder. The line then begins with `(.venv)` |
+| `Something already uses port 8000` | The app still runs in another window | Press Ctrl+C there, or type `python scripts/start.py --port 8001` |
+| The installation stops with `Connection`, `SSL` or `Proxy` | A network that filters downloads from pypi.org | Try another network, or ask who runs yours |
+| `No matching distribution found for cryptography` | No ready-made package for this computer | [Computers that need an extra step](supply-chain.md#computers-that-need-an-extra-step) |
+
 ## Provisioning
 
 | Symptom | Likely cause | Fix |
@@ -26,7 +41,7 @@
 | Every answer is "I don't know" | Index empty, or `MIN_RETRIEVAL_SCORE` too high | Check the index document count in the portal; unset `MIN_RETRIEVAL_SCORE` |
 | First answer after a pause is slow | Container Apps scaled to zero | Expected; see ADR 0001 |
 
-## Local
+## A real model in Docker
 
 | Symptom | Likely cause | Fix |
 |---|---|---|

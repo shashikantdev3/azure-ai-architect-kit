@@ -4,6 +4,7 @@
   python scripts/run_visit.py show V-1a2b3c            # read it; the code is at the end
   python scripts/run_visit.py approve V-1a2b3c --by ben --code 1f2e3d4c
   python scripts/run_visit.py publish V-1a2b3c         # put it in the calendar, once
+  python scripts/run_visit.py note V-1a2b3c --by ana "Bring two more people"  # change the plan
   python scripts/run_visit.py list
 
 Every command is a new process: the visit is stored in .visits.db (delete it to start again).
@@ -50,13 +51,17 @@ def main() -> int:
         decision.add_argument("visit_id")
         decision.add_argument("--by", required=True)
         decision.add_argument("--code", required=True)
+    note = commands.add_parser("note")
+    note.add_argument("visit_id")
+    note.add_argument("text")
+    note.add_argument("--by", required=True)
     args = parser.parse_args()
     sys.stdout.reconfigure(encoding="utf-8")
 
     apply_mode(getattr(args, "profile", "stub"))
 
     from fernhollow.fleet import NotFound
-    from fernhollow.workflow import DecisionError, VisitStore, decide, publish
+    from fernhollow.workflow import DecisionError, VisitStore, add_note, decide, publish
 
     store = VisitStore(args.store)
     try:
@@ -72,6 +77,9 @@ def main() -> int:
         elif args.command == "publish":
             new = publish(store, args.visit_id)
             print("Added to the calendar." if new else "It was already in the calendar.")
+        elif args.command == "note":
+            visit = add_note(store, args.visit_id, args.by, args.text)
+            print(f"The plan of {visit.id} has changed. Its code is now {visit.code}.")
         else:
             approved = args.command == "approve"
             visit = decide(store, args.visit_id, args.by, approved, args.code)

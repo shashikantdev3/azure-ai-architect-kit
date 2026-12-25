@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import base64
 import json
+import logging
 
 from fastapi import FastAPI, Request, Response
 from fastapi.concurrency import run_in_threadpool
@@ -24,6 +25,7 @@ META = "io.modelcontextprotocol/"
 MAX_BODY = 64_000
 INVALID_PARAMS, UNKNOWN_METHOD = -32602, -32601
 HEADER_MISMATCH, UNSUPPORTED_VERSION = -32020, -32022
+log = logging.getLogger("fernhollow.mcp")
 CACHE = {"ttlMs": 300_000, "cacheScope": "public"}
 
 
@@ -93,6 +95,22 @@ def check_request(headers, body: object) -> tuple[str, dict]:
     return body["method"], params
 
 
+def note(headers, body: object) -> None:
+    """One log line per message: method, tool, version and program. Never the arguments."""
+    if not isinstance(body, dict):
+        return
+    params = body.get("params") if isinstance(body.get("params"), dict) else {}
+    meta = params.get("_meta") if isinstance(params.get("_meta"), dict) else {}
+    program = params.get("clientInfo") or meta.get(f"{META}clientInfo")
+    name = program.get("name") if isinstance(program, dict) else None
+    version = headers.get("mcp-protocol-version") or params.get("protocolVersion")
+    # %.60r: the caller wrote these texts, so keep them short and on one line.
+    what = body.get("method")
+    if what == "tools/call":
+        what = f"tools/call {params.get('name')}"
+    log.info("%.60r version %.60r program %.60r", what, version, name)
+
+
 def decode(value: str | None) -> str | None:
     """Values that are not plain ASCII arrive as =?base64?...?=."""
     if value and value.startswith("=?base64?") and value.endswith("?="):
@@ -159,6 +177,7 @@ def create_mcp_app(
                 body = json.loads(raw)
             except ValueError as err:
                 raise RpcError(400, -32700, "The body is not JSON.") from err
+            note(request.headers, body)
             method, params = check_request(request.headers, body)
             result = await run_in_threadpool(handle, by_name, method, params)
         except RpcError as err:

@@ -11,6 +11,7 @@ Mode `env` uses only 1 and 2: you choose every provider yourself in .env.
 
 from __future__ import annotations
 
+import importlib.util
 import os
 import sys
 from pathlib import Path
@@ -19,6 +20,12 @@ ROOT = Path(__file__).resolve().parents[1]
 for extra in (ROOT / "src", ROOT / "src" / "api", ROOT / "scripts" / "hooks"):
     if str(extra) not in sys.path:
         sys.path.insert(0, str(extra))
+
+PACKAGES_MISSING = """Python cannot find the kit's packages. Is the environment switched on?
+Windows: .venv\\Scripts\\activate      Mac, Linux: source .venv/bin/activate
+Still missing? Run python scripts/start.py once. It installs them."""
+if importlib.util.find_spec("httpx") is None:
+    sys.exit(PACKAGES_MISSING)
 
 MODES: dict[str, dict[str, str]] = {
     "stub": {"LLM_PROVIDER": "stub", "SEARCH_PROVIDER": "memory", "MIN_RETRIEVAL_SCORE": "0.2"},
