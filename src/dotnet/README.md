@@ -43,9 +43,30 @@ Run `dotnet test` from `src/dotnet`: `global.json` there turns on Microsoft.Test
 
 `GoldenParityTests` compares every stub answer with `eval/results/stub.json`. If you change the Python app or the golden set, regenerate that file with the stub variables above and `$env:PYTHONPATH = "src"; python -m fernhollow.evaluation --out eval/results/stub.json` ([eval/README.md](../../eval/README.md)), then run the .NET tests: a failure means the two apps no longer match.
 
+## Few-shot prompt experiment
+
+The JSON prompt is opt-in with `ANSWER_FORMAT=json`; worked examples are independently
+controlled by `FEW_SHOT_EXAMPLES=true|false`. Compare both settings in one run against the
+same golden file and local profile:
+
+```powershell
+$env:LLM_PROVIDER = "openai_compatible"
+$env:SEARCH_PROVIDER = "memory"
+$env:LOCAL_CHAT_MODEL = "llama3.2:3b"
+$env:LOCAL_EMBEDDING_MODEL = "nomic-embed-text"
+$env:ANSWER_FORMAT = "json"
+dotnet run --project src/dotnet/Fernhollow.Eval -- --few-shot-experiment --out eval/results/few-shot-llama32-3b.json
+```
+
+Change `LOCAL_CHAT_MODEL` to another installed model tag (for example, `llama3.1:8b`) and
+choose a distinct `--out` path to measure another model size. The evaluator records both
+variants, answer-quality metrics, valid-JSON parse rate and prompt tokens. Local inference API
+cost is reported as $0 per 1,000 questions; this excludes hardware and electricity. See the
+[experiment report](../../docs/experiments/few-shot.md).
+
 ## Settings
 
-The same environment variables as the Python app ([.env.example](../../.env.example), [profiles](../../docs/profiles.md)): `LLM_PROVIDER`, `SEARCH_PROVIDER`, `AZURE_OPENAI_ENDPOINT`, `AZURE_AI_CHAT_DEPLOYMENT`, `AZURE_SEARCH_ENDPOINT`, `TOP_K`, `MIN_RETRIEVAL_SCORE`, and the rest. Two differences:
+The same environment variables as the Python app ([.env.example](../../.env.example), [profiles](../../docs/profiles.md)): `LLM_PROVIDER`, `SEARCH_PROVIDER`, `AZURE_OPENAI_ENDPOINT`, `AZURE_AI_CHAT_DEPLOYMENT`, `AZURE_SEARCH_ENDPOINT`, `TOP_K`, `MIN_RETRIEVAL_SCORE`, `ANSWER_FORMAT` (`text` or `json`) and `FEW_SHOT_EXAMPLES` (`true` or `false`). Two differences:
 
 - `AZURE_SEARCH_API_VERSION` is not used: the `Azure.Search.Documents` SDK picks its own REST API version.
 - A relative `DATA_DIR` is also looked for in parent folders, because `dotnet run --project` starts in the project folder.
