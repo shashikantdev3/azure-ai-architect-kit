@@ -24,7 +24,12 @@ public sealed record ItemResult(
     [property: JsonPropertyName("answer")] string Answer,
     [property: JsonPropertyName("latency_ms")] int LatencyMs = 0,
     [property: JsonPropertyName("prompt_tokens")] int PromptTokens = 0,
-    [property: JsonPropertyName("completion_tokens")] int CompletionTokens = 0);
+    [property: JsonPropertyName("completion_tokens")] int CompletionTokens = 0)
+{
+    [JsonPropertyName("json_valid")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public bool? JsonValid { get; init; }
+}
 
 public static class Evaluation
 {
@@ -70,7 +75,10 @@ public static class Evaluation
             result.Text,
             result.LatencyMs,
             result.PromptTokens,
-            result.CompletionTokens);
+            result.CompletionTokens)
+        {
+            JsonValid = result.JsonValid,
+        };
     }
 
     /// <summary>Nearest-rank percentile, like the Python version.</summary>
@@ -94,7 +102,7 @@ public static class Evaluation
             var list = values.ToList();
             return list.Count > 0 ? Math.Round(list.Average(), 3, MidpointRounding.ToEven) : 0.0;
         }
-        return new Dictionary<string, double>
+        var summary = new Dictionary<string, double>
         {
             ["questions"] = results.Count,
             ["hit_rate"] = Mean(answerable.Select(r => r.Hit ? 1.0 : 0.0)),
@@ -107,6 +115,12 @@ public static class Evaluation
             ["avg_latency_ms"] = Mean(results.Select(r => (double)r.LatencyMs)),
             ["p95_latency_ms"] = Percentile(results.Select(r => r.LatencyMs).ToList(), 95),
         };
+        var jsonReplies = results.Where(result => result.JsonValid.HasValue).ToList();
+        if (jsonReplies.Count > 0)
+        {
+            summary["json_parse_rate"] = Mean(jsonReplies.Select(result => result.JsonValid == true ? 1.0 : 0.0));
+        }
+        return summary;
     }
 
     public static async Task<(Dictionary<string, double> Summary, IReadOnlyList<ItemResult> Items)> RunAsync(

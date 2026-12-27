@@ -26,6 +26,8 @@ public sealed record Settings
     public string QdrantUrl { get; init; } = "http://localhost:6333";
     public int TopK { get; init; } = 4;
     public double? MinScore { get; init; }
+    public string AnswerFormat { get; init; } = "text";
+    public bool FewShotExamples { get; init; }
     public bool IngestOnStartup { get; init; } = true;
     public string DataDir { get; init; } = "data/docs";
     public int MaxQuestionChars { get; init; } = 2000;
@@ -69,6 +71,11 @@ public sealed record Settings
         if (!SearchProviders.Contains(search))
         {
             throw new ArgumentException($"SEARCH_PROVIDER must be one of {string.Join(", ", SearchProviders)}, got '{search}'");
+        }
+        var answerFormat = Env("ANSWER_FORMAT", "text");
+        if (answerFormat is not ("text" or "json"))
+        {
+            throw new ArgumentException($"ANSWER_FORMAT must be 'text' or 'json', got '{answerFormat}'");
         }
         var defaultDims = llm switch { "stub" => "256", "azure" => "1536", _ => "768" };
         var minScore = Env("MIN_RETRIEVAL_SCORE");
@@ -114,6 +121,8 @@ public sealed record Settings
             QdrantUrl = Env("QDRANT_URL", "http://localhost:6333").TrimEnd('/'),
             TopK = int.Parse(Env("TOP_K", "4"), CultureInfo.InvariantCulture),
             MinScore = minScore.Length > 0 ? double.Parse(minScore, CultureInfo.InvariantCulture) : null,
+            AnswerFormat = answerFormat,
+            FewShotExamples = EnvBool("FEW_SHOT_EXAMPLES", false),
             IngestOnStartup = EnvBool("INGEST_ON_STARTUP", search == "memory"),
             DataDir = ResolveDataDir(Env("DATA_DIR", "data/docs")),
             MaxQuestionChars = int.Parse(Env("MAX_QUESTION_CHARS", "2000"), CultureInfo.InvariantCulture),

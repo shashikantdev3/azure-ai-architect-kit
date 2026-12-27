@@ -94,6 +94,39 @@ public class StubTests
 
 public class RagTests
 {
+    private sealed class ReplyChat(string reply) : IChatClient
+    {
+        public IReadOnlyList<ChatMessage> LastMessages { get; private set; } = [];
+
+        public Task<ChatResponse> GetResponseAsync(
+            IEnumerable<ChatMessage> messages,
+            ChatOptions? options = null,
+            CancellationToken cancellationToken = default)
+        {
+            LastMessages = messages.ToList();
+            return Task.FromResult(new ChatResponse(new ChatMessage(ChatRole.Assistant, reply)));
+        }
+
+        public async IAsyncEnumerable<ChatResponseUpdate> GetStreamingResponseAsync(
+            IEnumerable<ChatMessage> messages,
+            ChatOptions? options = null,
+            [System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken cancellationToken = default)
+        {
+            var response = await GetResponseAsync(messages, options, cancellationToken);
+            foreach (var update in response.ToChatResponseUpdates())
+            {
+                yield return update;
+            }
+        }
+
+        public object? GetService(Type serviceType, object? serviceKey = null) =>
+            serviceKey is null && serviceType.IsInstanceOfType(this) ? this : null;
+
+        public void Dispose()
+        {
+        }
+    }
+
     [Fact]
     public async Task Empty_and_long_questions_are_rejected()
     {
@@ -123,6 +156,39 @@ public class RagTests
     }
 
     [Fact]
+    public async Task Json_mode_parses_answers_and_examples_are_opt_in()
+    {
+        var indexed = await Repo.StubServiceAsync();
+        const string validJson = """{"answer":"Tower climbing is not allowed above 15 m/s [1].","citations":[1]}""";
+        var fewShotChat = new ReplyChat(validJson);
+        var fewShot = new RagService(fewShotChat, indexed.Embedder, indexed.Retriever)
+        {
+            AnswerFormat = "json",
+            FewShotExamples = true,
+        };
+
+        var answer = await fewShot.AnswerAsync("What is the wind speed limit for climbing the tower?");
+
+        Assert.True(answer.JsonValid);
+        Assert.Equal("Tower climbing is not allowed above 15 m/s [1].", answer.Text);
+        Assert.Equal([1], answer.Citations.Select(citation => citation.Number));
+        Assert.Contains("Worked example 1", fewShotChat.LastMessages[0].Text);
+        Assert.Contains("Worked example 2", fewShotChat.LastMessages[0].Text);
+
+        const string wrongShape = """{"answer":"not valid","citations":[{}]}""";
+        var zeroShotChat = new ReplyChat(wrongShape);
+        var zeroShot = new RagService(zeroShotChat, indexed.Embedder, indexed.Retriever)
+        {
+            AnswerFormat = "json",
+        };
+        var invalid = await zeroShot.AnswerAsync("What is the wind speed limit for climbing the tower?");
+
+        Assert.False(invalid.JsonValid);
+        Assert.Equal(wrongShape, invalid.Text);
+        Assert.DoesNotContain("Worked example", zeroShotChat.LastMessages[0].Text);
+    }
+
+    [Fact]
     public void Unknown_provider_fails_fast()
     {
         var err = Assert.Throws<ArgumentException>(() =>
@@ -133,6 +199,23 @@ public class RagTests
 
 public class EvaluationTests
 {
+    [Fact]
+    public void Json_parse_rate_counts_only_model_replies()
+    {
+        var valid = new ItemResult("1", "answerable", [], true, 1, 1, true, false, "")
+        {
+            JsonValid = true,
+        };
+        var invalid = new ItemResult("2", "answerable", [], true, 1, 1, true, false, "")
+        {
+            JsonValid = false,
+        };
+        var noReply = new ItemResult("3", "answerable", [], false, 0, 1, false, false, "");
+
+        Assert.Equal(0.5, Evaluation.Summarise([valid, invalid, noReply])["json_parse_rate"]);
+        Assert.DoesNotContain("json_parse_rate", Evaluation.Summarise([noReply]).Keys);
+    }
+
     [Fact]
     public void Percentile_is_nearest_rank()
     {
@@ -165,6 +248,31 @@ public class SettingsTests
 
         Assert.Equal(800, settings.ChunkMaxChars);
         Assert.Equal(100, settings.ChunkOverlap);
+    }
+
+    [Fact]
+    public void Few_shot_and_json_settings_load_from_environment()
+    {
+        var defaults = Settings.FromEnvironment(_ => null);
+        var settings = Settings.FromEnvironment(name => name switch
+        {
+            "ANSWER_FORMAT" => "json",
+            "FEW_SHOT_EXAMPLES" => "true",
+            _ => null,
+        });
+
+        Assert.Equal("text", defaults.AnswerFormat);
+        Assert.False(defaults.FewShotExamples);
+        Assert.Equal("json", settings.AnswerFormat);
+        Assert.True(settings.FewShotExamples);
+    }
+
+    [Fact]
+    public void Unsupported_answer_format_is_rejected()
+    {
+        var error = Assert.Throws<ArgumentException>(() =>
+            Settings.FromEnvironment(name => name == "ANSWER_FORMAT" ? "xml" : null));
+        Assert.Contains("ANSWER_FORMAT", error.Message);
     }
 
     [Fact]

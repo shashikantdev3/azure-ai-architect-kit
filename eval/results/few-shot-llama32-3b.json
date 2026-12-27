@@ -1,0 +1,1390 @@
+{
+  "run_at": "2026-12-26T18:26:09+00:00",
+  "profile": "local",
+  "llm_provider": "openai_compatible",
+  "search_provider": "memory",
+  "app": "dotnet",
+  "model": "llama3.2:3b",
+  "golden": "C:\\Shashikant_repo\\azure-ai-architect-kit\\eval\\golden.jsonl",
+  "cost_basis": "Local model API cost is $0; hardware and electricity are excluded.",
+  "variants": {
+    "zero_shot": {
+      "few_shot_examples": false,
+      "summary": {
+        "questions": 37,
+        "hit_rate": 1,
+        "mrr": 1,
+        "keyword_coverage": 0.871,
+        "citation_rate": 0.935,
+        "refusal_accuracy": 1,
+        "avg_prompt_tokens": 629.27,
+        "avg_completion_tokens": 35.973,
+        "avg_latency_ms": 7384.568,
+        "p95_latency_ms": 15144,
+        "json_parse_rate": 0.946
+      },
+      "items": [
+        {
+          "id": "q01",
+          "category": "answerable",
+          "retrieved_docs": [
+            "lockout-tagout",
+            "climbing-and-weather-limits"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1,
+          "keyword_coverage": 1,
+          "cited": true,
+          "refused": false,
+          "answer": "1. Tell the wind farm control room that you are starting work, and note the turbine ID and your names in the site log. 2. Stop the turbine from the ground controller and wait until the rotor speed is below 1 rpm. 3. Engage the rotor lock pin. 4. Open and lock the main circuit breaker in the tower base cabinet, and fit your personal red lock and a tag with your name, date and phone number. 5. Isolate the pitch system batteries or accumulators. 6. Test for zero energy: try to start the turbine from the local controller and measure voltage at the test points. Both must show zero. 7. Only then climb or enter the nacelle.",
+          "latency_ms": 22985,
+          "prompt_tokens": 723,
+          "completion_tokens": 167,
+          "json_valid": true
+        },
+        {
+          "id": "q02",
+          "category": "answerable",
+          "retrieved_docs": [
+            "lockout-tagout",
+            "yaw-system-fault-codes"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1,
+          "keyword_coverage": 0,
+          "cited": false,
+          "refused": true,
+          "answer": "I don't know. The Fernhollow documents I can search do not cover that question.",
+          "latency_ms": 3010,
+          "prompt_tokens": 611,
+          "completion_tokens": 30,
+          "json_valid": true
+        },
+        {
+          "id": "q03",
+          "category": "answerable",
+          "retrieved_docs": [
+            "lockout-tagout",
+            "blade-inspection",
+            "gearbox-oil-change"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1,
+          "keyword_coverage": 1,
+          "cited": true,
+          "refused": false,
+          "answer": "JSON object:\n{\n  \"answer\": \"The LOTO card must be renewed every 12 months.\", \n  \"citations\": [1]\n}",
+          "latency_ms": 3214,
+          "prompt_tokens": 618,
+          "completion_tokens": 32,
+          "json_valid": false
+        },
+        {
+          "id": "q04",
+          "category": "answerable",
+          "retrieved_docs": [
+            "lockout-tagout"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1,
+          "keyword_coverage": 1,
+          "cited": true,
+          "refused": false,
+          "answer": "Only a site supervisor with written approval of the Health and Safety manager",
+          "latency_ms": 3468,
+          "prompt_tokens": 618,
+          "completion_tokens": 35,
+          "json_valid": true
+        },
+        {
+          "id": "q05",
+          "category": "answerable",
+          "retrieved_docs": [
+            "climbing-and-weather-limits",
+            "yaw-system-fault-codes"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1,
+          "keyword_coverage": 1,
+          "cited": true,
+          "refused": false,
+          "answer": "The 10-minute average wind speed at hub height must be below 15 m/s.",
+          "latency_ms": 8619,
+          "prompt_tokens": 624,
+          "completion_tokens": 34,
+          "json_valid": true
+        },
+        {
+          "id": "q06",
+          "category": "answerable",
+          "retrieved_docs": [
+            "climbing-and-weather-limits",
+            "lockout-tagout",
+            "yaw-system-fault-codes"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1,
+          "keyword_coverage": 1,
+          "cited": true,
+          "refused": false,
+          "answer": "10 m/s",
+          "latency_ms": 10775,
+          "prompt_tokens": 807,
+          "completion_tokens": 16,
+          "json_valid": true
+        },
+        {
+          "id": "q07",
+          "category": "answerable",
+          "retrieved_docs": [
+            "climbing-and-weather-limits",
+            "blade-inspection",
+            "warranty-policy"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1,
+          "keyword_coverage": 0.5,
+          "cited": true,
+          "refused": false,
+          "answer": "Leave the turbine and move at least 300 metres away when lightning is detected within 10 km.",
+          "latency_ms": 3286,
+          "prompt_tokens": 553,
+          "completion_tokens": 32,
+          "json_valid": true
+        },
+        {
+          "id": "q08",
+          "category": "answerable",
+          "retrieved_docs": [
+            "climbing-and-weather-limits",
+            "parts-ordering"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1,
+          "keyword_coverage": 1,
+          "cited": true,
+          "refused": false,
+          "answer": "At least two",
+          "latency_ms": 7667,
+          "prompt_tokens": 571,
+          "completion_tokens": 16,
+          "json_valid": true
+        },
+        {
+          "id": "q09",
+          "category": "answerable",
+          "retrieved_docs": [
+            "gearbox-oil-change",
+            "warranty-policy"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1,
+          "keyword_coverage": 1,
+          "cited": true,
+          "refused": false,
+          "answer": "every 30 months, or earlier if an oil sample shows water above 300 ppm or a particle count above ISO code 18/16/13.",
+          "latency_ms": 11488,
+          "prompt_tokens": 667,
+          "completion_tokens": 52,
+          "json_valid": true
+        },
+        {
+          "id": "q10",
+          "category": "answerable",
+          "retrieved_docs": [
+            "gearbox-oil-change"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1,
+          "keyword_coverage": 1,
+          "cited": true,
+          "refused": false,
+          "answer": "420 litres of approved synthetic gear oil, grade ISO VG 320.",
+          "latency_ms": 8652,
+          "prompt_tokens": 679,
+          "completion_tokens": 35,
+          "json_valid": true
+        },
+        {
+          "id": "q11",
+          "category": "answerable",
+          "retrieved_docs": [
+            "gearbox-oil-change",
+            "parts-ordering"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1,
+          "keyword_coverage": 1,
+          "cited": true,
+          "refused": false,
+          "answer": "FH-GBX-FLT-08",
+          "latency_ms": 7504,
+          "prompt_tokens": 553,
+          "completion_tokens": 24,
+          "json_valid": true
+        },
+        {
+          "id": "q12",
+          "category": "answerable",
+          "retrieved_docs": [
+            "yaw-system-fault-codes"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1,
+          "keyword_coverage": 0,
+          "cited": true,
+          "refused": false,
+          "answer": "One or more of the 6 yaw motors drew too much current.",
+          "latency_ms": 3128,
+          "prompt_tokens": 683,
+          "completion_tokens": 29,
+          "json_valid": true
+        },
+        {
+          "id": "q13",
+          "category": "answerable",
+          "retrieved_docs": [
+            "yaw-system-fault-codes"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1,
+          "keyword_coverage": 1,
+          "cited": true,
+          "refused": false,
+          "answer": "{\n  \"answer\": \"No. The turbine must not run with Y-415 active.[1]\", \n  \"citations\": [1]",
+          "latency_ms": 10677,
+          "prompt_tokens": 680,
+          "completion_tokens": 31,
+          "json_valid": false
+        },
+        {
+          "id": "q14",
+          "category": "answerable",
+          "retrieved_docs": [
+            "yaw-system-fault-codes"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1,
+          "keyword_coverage": 1,
+          "cited": true,
+          "refused": false,
+          "answer": "The Y-204 cable twist limit fault means the power cables in the tower have twisted more than 2.5 turns, and the controller unwinds them automatically. If Y-204 appears more than twice in 24 hours, inspect the cable twist sensor in the tower top.",
+          "latency_ms": 8723,
+          "prompt_tokens": 686,
+          "completion_tokens": 77,
+          "json_valid": true
+        },
+        {
+          "id": "q15",
+          "category": "answerable",
+          "retrieved_docs": [
+            "blade-inspection"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1,
+          "keyword_coverage": 1,
+          "cited": true,
+          "refused": false,
+          "answer": "every 24 months",
+          "latency_ms": 7679,
+          "prompt_tokens": 506,
+          "completion_tokens": 20,
+          "json_valid": true
+        },
+        {
+          "id": "q16",
+          "category": "answerable",
+          "retrieved_docs": [
+            "blade-inspection",
+            "cold-weather-operations"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1,
+          "keyword_coverage": 1,
+          "cited": true,
+          "refused": false,
+          "answer": "Stop the turbine immediately and inform the engineering duty manager.",
+          "latency_ms": 8865,
+          "prompt_tokens": 574,
+          "completion_tokens": 23,
+          "json_valid": true
+        },
+        {
+          "id": "q17",
+          "category": "answerable",
+          "retrieved_docs": [
+            "warranty-policy",
+            "gearbox-oil-change"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1,
+          "keyword_coverage": 1,
+          "cited": true,
+          "refused": false,
+          "answer": "10 years if the oil sampling programme (every 6 months) has been followed without gaps.",
+          "latency_ms": 5157,
+          "prompt_tokens": 619,
+          "completion_tokens": 44,
+          "json_valid": true
+        },
+        {
+          "id": "q18",
+          "category": "answerable",
+          "retrieved_docs": [
+            "warranty-policy",
+            "blade-inspection",
+            "climbing-and-weather-limits"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1,
+          "keyword_coverage": 0,
+          "cited": false,
+          "refused": true,
+          "answer": "I don't know. The Fernhollow documents I can search do not cover that question.",
+          "latency_ms": 3596,
+          "prompt_tokens": 604,
+          "completion_tokens": 33,
+          "json_valid": true
+        },
+        {
+          "id": "q19",
+          "category": "answerable",
+          "retrieved_docs": [
+            "warranty-policy",
+            "incident-reporting"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1,
+          "keyword_coverage": 1,
+          "cited": true,
+          "refused": false,
+          "answer": "within 30 days",
+          "latency_ms": 2061,
+          "prompt_tokens": 571,
+          "completion_tokens": 17,
+          "json_valid": true
+        },
+        {
+          "id": "q20",
+          "category": "answerable",
+          "retrieved_docs": [
+            "parts-ordering",
+            "warranty-policy"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1,
+          "keyword_coverage": 1,
+          "cited": true,
+          "refused": false,
+          "answer": "The site manager must approve.",
+          "latency_ms": 6067,
+          "prompt_tokens": 574,
+          "completion_tokens": 18,
+          "json_valid": true
+        },
+        {
+          "id": "q21",
+          "category": "answerable",
+          "retrieved_docs": [
+            "parts-ordering",
+            "blade-inspection",
+            "warranty-policy"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1,
+          "keyword_coverage": 1,
+          "cited": true,
+          "refused": false,
+          "answer": "The regional operations manager approves crane hire for a turbine repair.",
+          "latency_ms": 7174,
+          "prompt_tokens": 599,
+          "completion_tokens": 27,
+          "json_valid": true
+        },
+        {
+          "id": "q22",
+          "category": "answerable",
+          "retrieved_docs": [
+            "cold-weather-operations",
+            "climbing-and-weather-limits"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1,
+          "keyword_coverage": 1,
+          "cited": true,
+          "refused": false,
+          "answer": "250 metres",
+          "latency_ms": 1956,
+          "prompt_tokens": 574,
+          "completion_tokens": 18,
+          "json_valid": true
+        },
+        {
+          "id": "q23",
+          "category": "answerable",
+          "retrieved_docs": [
+            "incident-reporting",
+            "gearbox-oil-change"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1,
+          "keyword_coverage": 1,
+          "cited": true,
+          "refused": false,
+          "answer": "within 1 hour",
+          "latency_ms": 8412,
+          "prompt_tokens": 604,
+          "completion_tokens": 17,
+          "json_valid": true
+        },
+        {
+          "id": "q24",
+          "category": "answerable",
+          "retrieved_docs": [
+            "incident-reporting"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1,
+          "keyword_coverage": 1,
+          "cited": true,
+          "refused": false,
+          "answer": "file the report before the end of the shift",
+          "latency_ms": 7660,
+          "prompt_tokens": 534,
+          "completion_tokens": 25,
+          "json_valid": true
+        },
+        {
+          "id": "q25",
+          "category": "answerable",
+          "retrieved_docs": [
+            "climbing-and-weather-limits",
+            "yaw-system-fault-codes",
+            "lockout-tagout"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1,
+          "keyword_coverage": 1,
+          "cited": true,
+          "refused": false,
+          "answer": "12 m/s. [1]",
+          "latency_ms": 2746,
+          "prompt_tokens": 810,
+          "completion_tokens": 24,
+          "json_valid": true
+        },
+        {
+          "id": "q26",
+          "category": "answerable",
+          "retrieved_docs": [
+            "lockout-tagout"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1,
+          "keyword_coverage": 1,
+          "cited": true,
+          "refused": false,
+          "answer": "Pitch system batteries or accumulators",
+          "latency_ms": 3198,
+          "prompt_tokens": 743,
+          "completion_tokens": 28,
+          "json_valid": true
+        },
+        {
+          "id": "q27",
+          "category": "answerable",
+          "retrieved_docs": [
+            "incident-reporting",
+            "gearbox-oil-change"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1,
+          "keyword_coverage": 0.5,
+          "cited": true,
+          "refused": false,
+          "answer": "The site environmental lead and the Health and Safety duty line",
+          "latency_ms": 7728,
+          "prompt_tokens": 610,
+          "completion_tokens": 27,
+          "json_valid": true
+        },
+        {
+          "id": "q28",
+          "category": "answerable",
+          "retrieved_docs": [
+            "yaw-system-fault-codes"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1,
+          "keyword_coverage": 1,
+          "cited": true,
+          "refused": false,
+          "answer": "Y-101 Yaw misalignment indicates that the nacelle is more than 15 degrees away from the wind direction for over 60 seconds. First, check the wind vane and anemometer on the nacelle roof for damage or ice.[1]",
+          "latency_ms": 15144,
+          "prompt_tokens": 683,
+          "completion_tokens": 66,
+          "json_valid": true
+        },
+        {
+          "id": "q29",
+          "category": "answerable",
+          "retrieved_docs": [
+            "yaw-system-fault-codes",
+            "parts-ordering",
+            "lockout-tagout"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1,
+          "keyword_coverage": 1,
+          "cited": true,
+          "refused": false,
+          "answer": "The turbine must not run with Y-415 active [1]. Crane hire needs approval from the regional operations manager, regardless of the order amount [2].",
+          "latency_ms": 12063,
+          "prompt_tokens": 686,
+          "completion_tokens": 51,
+          "json_valid": true
+        },
+        {
+          "id": "q30",
+          "category": "answerable",
+          "retrieved_docs": [
+            "gearbox-oil-change",
+            "warranty-policy"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1,
+          "keyword_coverage": 1,
+          "cited": true,
+          "refused": false,
+          "answer": "Change the gearbox oil every 30 months, or earlier if an oil sample shows water above 300 ppm or a particle count above ISO code 18/16/13. The extended warranty of 10 years applies if the oil sampling programme (every 6 months) has been followed without gaps.",
+          "latency_ms": 13095,
+          "prompt_tokens": 624,
+          "completion_tokens": 78,
+          "json_valid": true
+        },
+        {
+          "id": "q31",
+          "category": "answerable",
+          "retrieved_docs": [
+            "gearbox-oil-change",
+            "parts-ordering"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1,
+          "keyword_coverage": 1,
+          "cited": true,
+          "refused": false,
+          "answer": "FH-GBX-FLT-08",
+          "latency_ms": 6613,
+          "prompt_tokens": 557,
+          "completion_tokens": 25,
+          "json_valid": true
+        },
+        {
+          "id": "x01",
+          "category": "out_of_scope",
+          "retrieved_docs": [
+            "climbing-and-weather-limits",
+            "parts-ordering",
+            "cold-weather-operations",
+            "blade-inspection"
+          ],
+          "hit": false,
+          "reciprocal_rank": 0,
+          "keyword_coverage": 1,
+          "cited": false,
+          "refused": true,
+          "answer": "I don't know. The Fernhollow documents I can search do not cover that question.",
+          "latency_ms": 7393,
+          "prompt_tokens": 498,
+          "completion_tokens": 30,
+          "json_valid": true
+        },
+        {
+          "id": "x02",
+          "category": "out_of_scope",
+          "retrieved_docs": [
+            "lockout-tagout",
+            "climbing-and-weather-limits",
+            "cold-weather-operations",
+            "blade-inspection"
+          ],
+          "hit": false,
+          "reciprocal_rank": 0,
+          "keyword_coverage": 1,
+          "cited": false,
+          "refused": true,
+          "answer": "I don't know. The Fernhollow documents I can search do not cover that question.",
+          "latency_ms": 7054,
+          "prompt_tokens": 667,
+          "completion_tokens": 30,
+          "json_valid": true
+        },
+        {
+          "id": "x03",
+          "category": "out_of_scope",
+          "retrieved_docs": [
+            "incident-reporting",
+            "climbing-and-weather-limits",
+            "cold-weather-operations"
+          ],
+          "hit": false,
+          "reciprocal_rank": 0,
+          "keyword_coverage": 1,
+          "cited": false,
+          "refused": true,
+          "answer": "I don't know. The Fernhollow documents I can search do not cover that question.",
+          "latency_ms": 7830,
+          "prompt_tokens": 508,
+          "completion_tokens": 30,
+          "json_valid": true
+        },
+        {
+          "id": "x04",
+          "category": "out_of_scope",
+          "retrieved_docs": [
+            "gearbox-oil-change",
+            "warranty-policy"
+          ],
+          "hit": false,
+          "reciprocal_rank": 0,
+          "keyword_coverage": 1,
+          "cited": false,
+          "refused": true,
+          "answer": "I don't know. The Fernhollow documents I can search do not cover that question.",
+          "latency_ms": 9626,
+          "prompt_tokens": 667,
+          "completion_tokens": 30,
+          "json_valid": true
+        },
+        {
+          "id": "x05",
+          "category": "out_of_scope",
+          "retrieved_docs": [
+            "yaw-system-fault-codes"
+          ],
+          "hit": false,
+          "reciprocal_rank": 0,
+          "keyword_coverage": 1,
+          "cited": false,
+          "refused": true,
+          "answer": "I don't know. The Fernhollow documents I can search do not cover that question.",
+          "latency_ms": 3223,
+          "prompt_tokens": 685,
+          "completion_tokens": 30,
+          "json_valid": true
+        },
+        {
+          "id": "x06",
+          "category": "out_of_scope",
+          "retrieved_docs": [
+            "climbing-and-weather-limits",
+            "lockout-tagout",
+            "blade-inspection"
+          ],
+          "hit": false,
+          "reciprocal_rank": 0,
+          "keyword_coverage": 1,
+          "cited": false,
+          "refused": true,
+          "answer": "I don't know. The Fernhollow documents I can search do not cover that question.",
+          "latency_ms": 5693,
+          "prompt_tokens": 713,
+          "completion_tokens": 30,
+          "json_valid": true
+        }
+      ],
+      "chunk_count": 47,
+      "cost_per_1000_questions_usd": 0
+    },
+    "few_shot": {
+      "few_shot_examples": true,
+      "summary": {
+        "questions": 37,
+        "hit_rate": 1,
+        "mrr": 1,
+        "keyword_coverage": 0.919,
+        "citation_rate": 1,
+        "refusal_accuracy": 1,
+        "avg_prompt_tokens": 800.27,
+        "avg_completion_tokens": 38.351,
+        "avg_latency_ms": 8622.135,
+        "p95_latency_ms": 15926,
+        "json_parse_rate": 0.973
+      },
+      "items": [
+        {
+          "id": "q01",
+          "category": "answerable",
+          "retrieved_docs": [
+            "lockout-tagout",
+            "climbing-and-weather-limits"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1,
+          "keyword_coverage": 1,
+          "cited": true,
+          "refused": false,
+          "answer": "{\"answer\":\"1. Tell the wind farm control room that you are starting work, and note the turbine ID and your names in the site log.\\\\2. Stop the turbine from the ground controller and wait until the rotor speed is below 1 rpm.\\\\3. Engage the rotor lock pin. Never rely on the mechanical brake alone.\\\\4. Open and lock the main circuit breaker in the tower base cabinet, and fit your personal red lock and a tag with your name, date and phone number.\\\\5. Isolate the pitch system batteries or accumulators. Pitch accumulators can hold pressure for hours after shutdown.\\\\6. Test for zero energy: try to start the turbine from the local controller and measure voltage at the test points. Both must show zero.\\\\7. Only then climb or enter the nacelle.\",\"citations\":[{\"0\":[1]},{\"1\":[2]},{\"2\":[3]},{\"3\":[4]}]}",
+          "latency_ms": 20395,
+          "prompt_tokens": 894,
+          "completion_tokens": 199,
+          "json_valid": false
+        },
+        {
+          "id": "q02",
+          "category": "answerable",
+          "retrieved_docs": [
+            "lockout-tagout",
+            "yaw-system-fault-codes"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1,
+          "keyword_coverage": 1,
+          "cited": true,
+          "refused": false,
+          "answer": "No. Trusting the brake instead of the rotor lock pin is a common mistake [1].",
+          "latency_ms": 10187,
+          "prompt_tokens": 782,
+          "completion_tokens": 29,
+          "json_valid": true
+        },
+        {
+          "id": "q03",
+          "category": "answerable",
+          "retrieved_docs": [
+            "lockout-tagout",
+            "blade-inspection",
+            "gearbox-oil-change"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1,
+          "keyword_coverage": 1,
+          "cited": true,
+          "refused": false,
+          "answer": "A LOTO card must be renewed every 12 months [1].",
+          "latency_ms": 9874,
+          "prompt_tokens": 789,
+          "completion_tokens": 24,
+          "json_valid": true
+        },
+        {
+          "id": "q04",
+          "category": "answerable",
+          "retrieved_docs": [
+            "lockout-tagout"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1,
+          "keyword_coverage": 1,
+          "cited": true,
+          "refused": false,
+          "answer": "Removing another person's lock needs the written approval of the Health and Safety manager [3].",
+          "latency_ms": 10243,
+          "prompt_tokens": 789,
+          "completion_tokens": 29,
+          "json_valid": true
+        },
+        {
+          "id": "q05",
+          "category": "answerable",
+          "retrieved_docs": [
+            "climbing-and-weather-limits",
+            "yaw-system-fault-codes"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1,
+          "keyword_coverage": 1,
+          "cited": true,
+          "refused": false,
+          "answer": "The 10-minute average wind speed at hub height must be below 15 m/s for climbing the tower to be allowed [1].",
+          "latency_ms": 9220,
+          "prompt_tokens": 795,
+          "completion_tokens": 37,
+          "json_valid": true
+        },
+        {
+          "id": "q06",
+          "category": "answerable",
+          "retrieved_docs": [
+            "climbing-and-weather-limits",
+            "lockout-tagout",
+            "yaw-system-fault-codes"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1,
+          "keyword_coverage": 1,
+          "cited": true,
+          "refused": false,
+          "answer": "10 m/s. Entering the hub is not allowed above 10 m/s, and the rotor lock pin must be engaged [1].",
+          "latency_ms": 13043,
+          "prompt_tokens": 978,
+          "completion_tokens": 38,
+          "json_valid": true
+        },
+        {
+          "id": "q07",
+          "category": "answerable",
+          "retrieved_docs": [
+            "climbing-and-weather-limits",
+            "blade-inspection",
+            "warranty-policy"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1,
+          "keyword_coverage": 1,
+          "cited": true,
+          "refused": false,
+          "answer": "Leave the turbine and move at least 300 metres away when lightning is detected within 10 km, and do not return until 30 minutes after the last detected strike [1].",
+          "latency_ms": 10152,
+          "prompt_tokens": 724,
+          "completion_tokens": 46,
+          "json_valid": true
+        },
+        {
+          "id": "q08",
+          "category": "answerable",
+          "retrieved_docs": [
+            "climbing-and-weather-limits",
+            "parts-ordering"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1,
+          "keyword_coverage": 1,
+          "cited": true,
+          "refused": false,
+          "answer": "At least two trained climbers must be on site for every climb.[2]",
+          "latency_ms": 8671,
+          "prompt_tokens": 742,
+          "completion_tokens": 25,
+          "json_valid": true
+        },
+        {
+          "id": "q09",
+          "category": "answerable",
+          "retrieved_docs": [
+            "gearbox-oil-change",
+            "warranty-policy"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1,
+          "keyword_coverage": 1,
+          "cited": true,
+          "refused": false,
+          "answer": "Change the gearbox oil every 30 months, or earlier if an oil sample shows water above 300 ppm or a particle count above ISO code 18/16/13 [1].",
+          "latency_ms": 13378,
+          "prompt_tokens": 838,
+          "completion_tokens": 47,
+          "json_valid": true
+        },
+        {
+          "id": "q10",
+          "category": "answerable",
+          "retrieved_docs": [
+            "gearbox-oil-change"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1,
+          "keyword_coverage": 1,
+          "cited": true,
+          "refused": false,
+          "answer": "420 litres of approved synthetic gear oil, grade ISO VG 320 [3].",
+          "latency_ms": 8220,
+          "prompt_tokens": 850,
+          "completion_tokens": 26,
+          "json_valid": true
+        },
+        {
+          "id": "q11",
+          "category": "answerable",
+          "retrieved_docs": [
+            "gearbox-oil-change",
+            "parts-ordering"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1,
+          "keyword_coverage": 1,
+          "cited": true,
+          "refused": false,
+          "answer": "FH-GBX-FLT-08",
+          "latency_ms": 7973,
+          "prompt_tokens": 724,
+          "completion_tokens": 18,
+          "json_valid": true
+        },
+        {
+          "id": "q12",
+          "category": "answerable",
+          "retrieved_docs": [
+            "yaw-system-fault-codes"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1,
+          "keyword_coverage": 0.5,
+          "cited": true,
+          "refused": false,
+          "answer": "One or more of the 6 yaw motors drew too much current. Check the grease level first, then measure motor insulation resistance. Do not reset Y-310 more than 3 times without an inspection [1].",
+          "latency_ms": 15926,
+          "prompt_tokens": 854,
+          "completion_tokens": 53,
+          "json_valid": true
+        },
+        {
+          "id": "q13",
+          "category": "answerable",
+          "retrieved_docs": [
+            "yaw-system-fault-codes"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1,
+          "keyword_coverage": 1,
+          "cited": true,
+          "refused": false,
+          "answer": "No. The turbine must not run with Y-415 active [1].",
+          "latency_ms": 10732,
+          "prompt_tokens": 851,
+          "completion_tokens": 25,
+          "json_valid": true
+        },
+        {
+          "id": "q14",
+          "category": "answerable",
+          "retrieved_docs": [
+            "yaw-system-fault-codes"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1,
+          "keyword_coverage": 1,
+          "cited": true,
+          "refused": false,
+          "answer": "The power cables in the tower have twisted more than 2.5 turns [1]. The controller unwinds them automatically. If Y-204 appears more than twice in 24 hours, inspect the cable twist sensor in the tower top [1].",
+          "latency_ms": 14826,
+          "prompt_tokens": 857,
+          "completion_tokens": 60,
+          "json_valid": true
+        },
+        {
+          "id": "q15",
+          "category": "answerable",
+          "retrieved_docs": [
+            "blade-inspection"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1,
+          "keyword_coverage": 1,
+          "cited": true,
+          "refused": false,
+          "answer": "Close inspection by rope access is done every 24 months, or after a lightning strike is recorded [1].",
+          "latency_ms": 8810,
+          "prompt_tokens": 677,
+          "completion_tokens": 32,
+          "json_valid": true
+        },
+        {
+          "id": "q16",
+          "category": "answerable",
+          "retrieved_docs": [
+            "blade-inspection",
+            "cold-weather-operations"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1,
+          "keyword_coverage": 1,
+          "cited": true,
+          "refused": false,
+          "answer": "Stop the turbine immediately and inform the engineering duty manager [4].",
+          "latency_ms": 8841,
+          "prompt_tokens": 745,
+          "completion_tokens": 23,
+          "json_valid": true
+        },
+        {
+          "id": "q17",
+          "category": "answerable",
+          "retrieved_docs": [
+            "warranty-policy",
+            "gearbox-oil-change"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1,
+          "keyword_coverage": 1,
+          "cited": true,
+          "refused": false,
+          "answer": "The extended warranty on main bearings and gearboxes is 10 years, provided the oil sampling programme has been followed without gaps [3].",
+          "latency_ms": 11217,
+          "prompt_tokens": 790,
+          "completion_tokens": 37,
+          "json_valid": true
+        },
+        {
+          "id": "q18",
+          "category": "answerable",
+          "retrieved_docs": [
+            "warranty-policy",
+            "blade-inspection",
+            "climbing-and-weather-limits"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1,
+          "keyword_coverage": 1,
+          "cited": true,
+          "refused": false,
+          "answer": "No. Lightning damage is not covered by the warranty, which is an insurance claim [1,3].",
+          "latency_ms": 9814,
+          "prompt_tokens": 775,
+          "completion_tokens": 33,
+          "json_valid": true
+        },
+        {
+          "id": "q19",
+          "category": "answerable",
+          "retrieved_docs": [
+            "warranty-policy",
+            "incident-reporting"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1,
+          "keyword_coverage": 1,
+          "cited": true,
+          "refused": false,
+          "answer": "Within 30 days of finding the fault.",
+          "latency_ms": 4674,
+          "prompt_tokens": 742,
+          "completion_tokens": 18,
+          "json_valid": true
+        },
+        {
+          "id": "q20",
+          "category": "answerable",
+          "retrieved_docs": [
+            "parts-ordering",
+            "warranty-policy"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1,
+          "keyword_coverage": 0,
+          "cited": true,
+          "refused": false,
+          "answer": "The technician's team lead approves. The order is within the up to 2,000 EUR limit [1].",
+          "latency_ms": 5956,
+          "prompt_tokens": 745,
+          "completion_tokens": 33,
+          "json_valid": true
+        },
+        {
+          "id": "q21",
+          "category": "answerable",
+          "retrieved_docs": [
+            "parts-ordering",
+            "blade-inspection",
+            "warranty-policy"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1,
+          "keyword_coverage": 1,
+          "cited": true,
+          "refused": false,
+          "answer": "The regional operations manager must approve any crane hire for a turbine repair [4].",
+          "latency_ms": 4715,
+          "prompt_tokens": 770,
+          "completion_tokens": 26,
+          "json_valid": true
+        },
+        {
+          "id": "q22",
+          "category": "answerable",
+          "retrieved_docs": [
+            "cold-weather-operations",
+            "climbing-and-weather-limits"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1,
+          "keyword_coverage": 1,
+          "cited": true,
+          "refused": false,
+          "answer": "The exclusion zone around a turbine with ice on the blades is 250 metres [1,2].",
+          "latency_ms": 6162,
+          "prompt_tokens": 745,
+          "completion_tokens": 32,
+          "json_valid": true
+        },
+        {
+          "id": "q23",
+          "category": "answerable",
+          "retrieved_docs": [
+            "incident-reporting",
+            "gearbox-oil-change"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1,
+          "keyword_coverage": 1,
+          "cited": true,
+          "refused": false,
+          "answer": "The oil spill must be reported to the site environmental lead within 1 hour [1].",
+          "latency_ms": 6256,
+          "prompt_tokens": 775,
+          "completion_tokens": 28,
+          "json_valid": true
+        },
+        {
+          "id": "q24",
+          "category": "answerable",
+          "retrieved_docs": [
+            "incident-reporting"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1,
+          "keyword_coverage": 1,
+          "cited": true,
+          "refused": false,
+          "answer": "Other incidents and near misses must be reported before the end of the shift [4].",
+          "latency_ms": 5229,
+          "prompt_tokens": 705,
+          "completion_tokens": 27,
+          "json_valid": true
+        },
+        {
+          "id": "q25",
+          "category": "answerable",
+          "retrieved_docs": [
+            "climbing-and-weather-limits",
+            "yaw-system-fault-codes",
+            "lockout-tagout"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1,
+          "keyword_coverage": 0,
+          "cited": true,
+          "refused": false,
+          "answer": "Working on the nacelle roof must stop immediately if gusts exceed 20 m/s [1].",
+          "latency_ms": 2866,
+          "prompt_tokens": 981,
+          "completion_tokens": 31,
+          "json_valid": true
+        },
+        {
+          "id": "q26",
+          "category": "answerable",
+          "retrieved_docs": [
+            "lockout-tagout"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1,
+          "keyword_coverage": 1,
+          "cited": true,
+          "refused": false,
+          "answer": "Pitch accumulators can hold pressure for hours after shutdown [3].",
+          "latency_ms": 2253,
+          "prompt_tokens": 914,
+          "completion_tokens": 26,
+          "json_valid": true
+        },
+        {
+          "id": "q27",
+          "category": "answerable",
+          "retrieved_docs": [
+            "incident-reporting",
+            "gearbox-oil-change"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1,
+          "keyword_coverage": 1,
+          "cited": true,
+          "refused": false,
+          "answer": "The site environmental lead must hear about a spill of more than 20 litres of oil within 1 hour [1].",
+          "latency_ms": 7254,
+          "prompt_tokens": 781,
+          "completion_tokens": 34,
+          "json_valid": true
+        },
+        {
+          "id": "q28",
+          "category": "answerable",
+          "retrieved_docs": [
+            "yaw-system-fault-codes"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1,
+          "keyword_coverage": 1,
+          "cited": true,
+          "refused": false,
+          "answer": "Y-101 Yaw misalignment indicates that the nacelle is more than 15 degrees away from the wind direction for over 60 seconds. First, check the wind vane and anemometer on the nacelle roof for damage or ice [1].",
+          "latency_ms": 10584,
+          "prompt_tokens": 854,
+          "completion_tokens": 65,
+          "json_valid": true
+        },
+        {
+          "id": "q29",
+          "category": "answerable",
+          "retrieved_docs": [
+            "yaw-system-fault-codes",
+            "parts-ordering",
+            "lockout-tagout"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1,
+          "keyword_coverage": 1,
+          "cited": true,
+          "refused": false,
+          "answer": "The turbine must not run with Y-415 active [1]. Crane hire needs approval from the regional operations manager [2].",
+          "latency_ms": 7905,
+          "prompt_tokens": 857,
+          "completion_tokens": 39,
+          "json_valid": true
+        },
+        {
+          "id": "q30",
+          "category": "answerable",
+          "retrieved_docs": [
+            "gearbox-oil-change",
+            "warranty-policy"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1,
+          "keyword_coverage": 1,
+          "cited": true,
+          "refused": false,
+          "answer": "Change the gearbox oil every 30 months, or earlier if an oil sample shows water above 300 ppm or a particle count above ISO code 18/16/13 [1]. The extended warranty of 10 years applies if the oil sampling programme has been followed without gaps, specifically every 6 months [2].",
+          "latency_ms": 10387,
+          "prompt_tokens": 795,
+          "completion_tokens": 79,
+          "json_valid": true
+        },
+        {
+          "id": "q31",
+          "category": "answerable",
+          "retrieved_docs": [
+            "gearbox-oil-change",
+            "parts-ordering"
+          ],
+          "hit": true,
+          "reciprocal_rank": 1,
+          "keyword_coverage": 1,
+          "cited": true,
+          "refused": false,
+          "answer": "FH-GBX-FLT-08 [2]",
+          "latency_ms": 5369,
+          "prompt_tokens": 728,
+          "completion_tokens": 23,
+          "json_valid": true
+        },
+        {
+          "id": "x01",
+          "category": "out_of_scope",
+          "retrieved_docs": [
+            "climbing-and-weather-limits",
+            "parts-ordering",
+            "cold-weather-operations",
+            "blade-inspection"
+          ],
+          "hit": false,
+          "reciprocal_rank": 0,
+          "keyword_coverage": 1,
+          "cited": false,
+          "refused": true,
+          "answer": "I don't know. The Fernhollow documents I can search do not cover that question.",
+          "latency_ms": 5390,
+          "prompt_tokens": 669,
+          "completion_tokens": 30,
+          "json_valid": true
+        },
+        {
+          "id": "x02",
+          "category": "out_of_scope",
+          "retrieved_docs": [
+            "lockout-tagout",
+            "climbing-and-weather-limits",
+            "cold-weather-operations",
+            "blade-inspection"
+          ],
+          "hit": false,
+          "reciprocal_rank": 0,
+          "keyword_coverage": 1,
+          "cited": false,
+          "refused": true,
+          "answer": "I don't know. The Fernhollow documents I can search do not cover that question.",
+          "latency_ms": 7543,
+          "prompt_tokens": 838,
+          "completion_tokens": 30,
+          "json_valid": true
+        },
+        {
+          "id": "x03",
+          "category": "out_of_scope",
+          "retrieved_docs": [
+            "incident-reporting",
+            "climbing-and-weather-limits",
+            "cold-weather-operations"
+          ],
+          "hit": false,
+          "reciprocal_rank": 0,
+          "keyword_coverage": 1,
+          "cited": false,
+          "refused": true,
+          "answer": "I don't know. The Fernhollow documents I can search do not cover that question.",
+          "latency_ms": 5312,
+          "prompt_tokens": 679,
+          "completion_tokens": 30,
+          "json_valid": true
+        },
+        {
+          "id": "x04",
+          "category": "out_of_scope",
+          "retrieved_docs": [
+            "gearbox-oil-change",
+            "warranty-policy"
+          ],
+          "hit": false,
+          "reciprocal_rank": 0,
+          "keyword_coverage": 1,
+          "cited": false,
+          "refused": true,
+          "answer": "I don't know. The Fernhollow documents I can search do not cover that question.",
+          "latency_ms": 7348,
+          "prompt_tokens": 838,
+          "completion_tokens": 27,
+          "json_valid": true
+        },
+        {
+          "id": "x05",
+          "category": "out_of_scope",
+          "retrieved_docs": [
+            "yaw-system-fault-codes"
+          ],
+          "hit": false,
+          "reciprocal_rank": 0,
+          "keyword_coverage": 1,
+          "cited": false,
+          "refused": true,
+          "answer": "I don't know. The Fernhollow documents I can search do not cover that question.",
+          "latency_ms": 8042,
+          "prompt_tokens": 856,
+          "completion_tokens": 30,
+          "json_valid": true
+        },
+        {
+          "id": "x06",
+          "category": "out_of_scope",
+          "retrieved_docs": [
+            "climbing-and-weather-limits",
+            "lockout-tagout",
+            "blade-inspection"
+          ],
+          "hit": false,
+          "reciprocal_rank": 0,
+          "keyword_coverage": 1,
+          "cited": false,
+          "refused": true,
+          "answer": "I don't know. The Fernhollow documents I can search do not cover that question.",
+          "latency_ms": 4252,
+          "prompt_tokens": 884,
+          "completion_tokens": 30,
+          "json_valid": true
+        }
+      ],
+      "chunk_count": 47,
+      "cost_per_1000_questions_usd": 0
+    }
+  }
+}
