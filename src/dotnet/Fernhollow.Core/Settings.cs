@@ -32,6 +32,8 @@ public sealed record Settings
     public int ChunkMaxChars { get; init; } = 1200;
     public int ChunkOverlap { get; init; } = 150;
     public string AnswerFormat { get; init; } = "text";
+    public int MaxRetries { get; init; } = 3;
+    public double RetryMaxWaitSeconds { get; init; } = 8;
 
     /// <summary>
     /// A relative DATA_DIR is looked up from the current folder and then its parents, because
@@ -101,6 +103,16 @@ public sealed record Settings
             throw new ArgumentException(
                 "CHUNK_OVERLAP must be smaller than CHUNK_MAX_CHARS.");
         }
+        var maxRetries = int.Parse(Env("MAX_RETRIES", "3"), CultureInfo.InvariantCulture);
+        var maxWaitSeconds = double.Parse(Env("RETRY_MAX_WAIT_SECONDS", "8"), CultureInfo.InvariantCulture);
+        if (maxRetries < 0)
+        {
+            throw new ArgumentOutOfRangeException("MAX_RETRIES", "MAX_RETRIES must be non-negative.");
+        }
+        if (!double.IsFinite(maxWaitSeconds) || maxWaitSeconds < 0 || maxWaitSeconds > TimeSpan.MaxValue.TotalSeconds)
+        {
+            throw new ArgumentOutOfRangeException("RETRY_MAX_WAIT_SECONDS", "RETRY_MAX_WAIT_SECONDS must be a non-negative finite duration.");
+        }
         return new Settings
         {
             Profile = Env("DEPLOYMENT_PROFILE", "local"),
@@ -126,6 +138,8 @@ public sealed record Settings
             ChunkMaxChars = chunkMaxChars,
             ChunkOverlap = chunkOverlap,
             AnswerFormat = answerFormat,
+            MaxRetries = maxRetries,
+            RetryMaxWaitSeconds = maxWaitSeconds,
         };
     }
 }
