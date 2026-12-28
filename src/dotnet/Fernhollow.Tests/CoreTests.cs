@@ -259,6 +259,15 @@ public class RagTests
     }
 
     [Fact]
+    public void Structured_answer_parser_falls_back_for_a_broken_field_name()
+    {
+        var broken = RagService.ParseAnswer("""{"\ud800":"x"}""", 2);
+
+        Assert.False(broken.Parsed);
+        Assert.Equal("answered", broken.Status);
+    }
+
+    [Fact]
     public void Unknown_provider_fails_fast()
     {
         var err = Assert.Throws<ArgumentException>(() =>
