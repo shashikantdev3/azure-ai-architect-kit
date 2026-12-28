@@ -1,6 +1,6 @@
 # Threat model: baseline
 
-Method: STRIDE on the data flows in the [container diagram](README.md), plus AI-specific risks from the [OWASP Top 10 for LLM applications](https://genai.owasp.org/llm-top-10/). Reviewed 2026-12-03.
+Method: STRIDE on the data flows in the [container diagram](README.md), plus AI-specific risks from the [OWASP Top 10 for LLM applications](https://genai.owasp.org/top-10-for-llm-applications-2026/). Reviewed 2026-12-03, updated 2026-12-25. The numbers follow the **2026** edition of the list; the 2025 edition used other numbers.
 
 ## Assets
 
@@ -29,14 +29,14 @@ Method: STRIDE on the data flows in the [container diagram](README.md), plus AI-
 
 ## AI-specific risks
 
-| Risk (OWASP LLM) | Baseline control | Next step |
+| Risk (OWASP LLM 2026) | Baseline control | Next step |
 |---|---|---|
-| LLM01 Prompt injection (direct) | System prompt rules; questions capped at 2,000 characters | Prompt Shields; red team run (module 09) |
+| LLM01 Prompt injection (direct) | System prompt rules; questions capped at 2,000 characters | Prompt Shields in the API; red team run (module 09) |
 | LLM01 Prompt injection (indirect, from documents) | Sources marked as data in the prompt | Document attack detection; review ingestion sources |
 | LLM02 Sensitive information disclosure | Synthetic data only | Security trimming; PII detection at ingestion |
-| LLM06 Excessive agency | No tools in the baseline | Human approval for actions (module 07) |
-| LLM09 Misinformation (wrong safety advice) | Answer only from sources, citations shown, "I don't know" path, safety rule in prompt | Groundedness evaluation and a safety test set (module 09) |
-| LLM10 Unbounded consumption | Quota, replicas, budget | Token limits per caller in the AI gateway (module 12) |
+| LLM03 Excessive agency | No tools in the deployed app. The agent of module 06 can only read, and the visit plan of module 07 needs a person's approval | Approval in the web page (C07.2) |
+| LLM07 Misinformation (wrong safety advice) | Answer only from sources, citations shown, "I don't know" path, safety rule in prompt | Groundedness evaluation and a safety test set (module 09) |
+| LLM06 Unbounded consumption | Quota, replicas, budget | Token limits per caller in the AI gateway (module 12) |
 
 ## Summary for a design review
 

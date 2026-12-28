@@ -1,15 +1,18 @@
 """azd preprovision hook: check the settings and say what will be created and what it costs.
 
-It never changes anything. It stops early with a clear message when a setting is wrong.
+It changes nothing in Azure. It stops early with a clear message when a setting is wrong, or when
+the Python packages of the postprovision hook cannot be installed.
 """
 
 from __future__ import annotations
 
 import json
+import subprocess
 import sys
 from pathlib import Path
 
 from _azd import banner, env_values, profile
+from postprovision import ensure_dependencies
 
 PROFILES = {
     "free": (
@@ -89,13 +92,13 @@ def cost_estimate(values: dict[str, str], name: str) -> list[str]:
     if name == "secure":
         endpoints = int(not existing_search) + int(not existing_ai)
         endpoint_cost = endpoints * PRICES["private_endpoint_monthly"]
-        low += endpoint_cost
-        high += endpoint_cost + PRICES["secure_environment_monthly_max"]
+        low += endpoint_cost + PRICES["secure_network_monthly"]
+        high += endpoint_cost + PRICES["secure_network_monthly"]
         rows.append((f"Private endpoints ({endpoints})", f"${endpoint_cost:.2f}"))
         rows.append(
             (
-                "VNet environment management",
-                f"$0.00-${PRICES['secure_environment_monthly_max']:.2f} (unconfirmed)",
+                "App network (2 public IPs, load balancer)",
+                f"${PRICES['secure_network_monthly']:.2f}",
             )
         )
 
@@ -190,9 +193,7 @@ def review(values: dict[str, str]) -> tuple[bool, list[str]]:
         lines.append(f"  Deployment names used: chat='{chat}', embedding='{emb}'.")
         if not values.get("AZURE_EXISTING_AI_RESOURCE_ID"):
             lines.append("  No resource ID given: ask the owner to grant your app identity")
-            lines.append(
-                "  'Foundry User' and 'Cognitive Services OpenAI User' (ID printed later)."
-            )
+            lines.append("  'Cognitive Services OpenAI User' (ID printed later).")
     if existing_search:
         lines += ["", f"Bring your own search: {existing_search} (no search service created)."]
         if not values.get("AZURE_EXISTING_SEARCH_RESOURCE_ID"):
@@ -217,7 +218,8 @@ def review(values: dict[str, str]) -> tuple[bool, list[str]]:
 
 
 def main() -> int:
-    ok, lines = review(env_values())
+    values = env_values()
+    ok, lines = review(values)
     if not ok:
         for line in lines:
             print(line)
@@ -226,6 +228,13 @@ def main() -> int:
     for line in lines[1:]:
         print(f"  {line}" if line else "")
     print()
+    if profile(values) in ("payg", "full"):
+        try:
+            ensure_dependencies()  # now, because after this step the resources exist and cost money
+        except subprocess.CalledProcessError:
+            print("The Python packages for the next step could not be installed (see above).")
+            print("Nothing was created in Azure. See docs/troubleshooting.md, 'cryptography'.")
+            return 1
     return 0
 
 

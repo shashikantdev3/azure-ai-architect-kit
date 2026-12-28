@@ -10,7 +10,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SCAN = ("src", "infra", "scripts", "eval", "docker-compose.yml", "azure.yaml")
+SCAN = ("src", "infra", "labs", "scripts", "eval", "docker-compose.yml", "azure.yaml")
 SUFFIXES = {".py", ".bicep", ".json", ".yml", ".yaml", ".js", ".env", ".toml", ".cs", ".csproj"}
 RULES = [
     (re.compile(r"api[-_]?key\s*[:=]\s*['\"][^'\"]{8,}", re.I), "hard-coded API key"),

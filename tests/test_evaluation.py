@@ -94,7 +94,7 @@ def test_score_and_summary_exclude_out_of_scope_from_retrieval_metrics(stub_serv
 
 def test_ndcg_gate_and_report_shape(monkeypatch, tmp_path, capsys, stub_service):
     monkeypatch.setattr("fernhollow.evaluation.build_service", lambda _: stub_service)
-    monkeypatch.setattr("fernhollow.evaluation.ingest", lambda *args: None)
+    monkeypatch.setattr("fernhollow.evaluation.ingest", lambda *args, **kwargs: None)
     golden = tmp_path / "golden.jsonl"
     golden.write_text(
         json.dumps(
@@ -119,3 +119,32 @@ def test_ndcg_gate_and_report_shape(monkeypatch, tmp_path, capsys, stub_service)
     assert "ndcg_at_k" in capsys.readouterr().err
     with pytest.raises(SystemExit):
         main([*args, "--min-ndcg", "1.1"])
+
+
+def test_eval_ingestion_uses_chunk_settings(monkeypatch):
+    from fernhollow import evaluation
+
+    original_ingest = evaluation.ingest
+    received = {}
+
+    def capture(*args, **kwargs):
+        received.update(kwargs)
+        return original_ingest(*args, **kwargs)
+
+    monkeypatch.setattr(evaluation, "ingest", capture)
+    monkeypatch.setenv("LLM_PROVIDER", "stub")
+    monkeypatch.setenv("SEARCH_PROVIDER", "memory")
+    monkeypatch.setenv("CHUNK_MAX_CHARS", "400")
+    monkeypatch.setenv("CHUNK_OVERLAP", "50")
+    assert main([]) == 0
+    assert received == {"chunk_max_chars": 400, "chunk_overlap": 50}
+
+
+@pytest.mark.parametrize("bad", ['{"id": "h01" "question": "?"}', '{"id": "h01", "wrong": 1}', "5"])
+def test_a_broken_question_file_names_the_line(tmp_path, capsys, bad):
+    golden = tmp_path / "hard.jsonl"
+    golden.write_text('{"id": "a", "question": "?", "expected_docs": []}\n\n' + bad + "\n")
+    with pytest.raises(SystemExit) as stop:
+        main(["--golden", str(golden)])
+    assert stop.value.code == 2
+    assert "hard.jsonl, line 3" in capsys.readouterr().err

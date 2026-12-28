@@ -12,6 +12,8 @@ from dataclasses import dataclass
 from pathlib import Path
 
 HEADING = re.compile(r"^(#{1,6})\s+(.+?)\s*$", re.M)
+DEFAULT_MAX_CHARS = 1200
+DEFAULT_OVERLAP = 150
 
 
 @dataclass(frozen=True)
@@ -84,7 +86,11 @@ def _split_long(body: str, max_chars: int, overlap: int) -> list[str]:
     return pieces
 
 
-def chunk_document(doc: Document, max_chars: int = 1200, overlap: int = 150) -> list[Chunk]:
+def chunk_document(
+    doc: Document, max_chars: int = DEFAULT_MAX_CHARS, overlap: int = DEFAULT_OVERLAP
+) -> list[Chunk]:
+    if max_chars <= 0 or overlap < 0 or overlap >= max_chars:
+        raise ValueError("chunk size must be positive and overlap must be in [0, chunk size)")
     chunks: list[Chunk] = []
     for section, body in _sections(doc.text):
         for piece in _split_long(body, max_chars, overlap):

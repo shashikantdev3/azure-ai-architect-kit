@@ -85,6 +85,8 @@ The API reads these. Bicep sets them in Azure; `run_local.py` and `run_eval.py` 
 | `SEARCH_PROVIDER` | `azure`, `qdrant`, `memory` | Where chunks are stored and searched |
 | `SEARCH_MODE` | `hybrid`, `vector`, `keyword` | Azure AI Search query type |
 | `TOP_K` | `4` | Chunks sent to the model |
+| `CHUNK_MAX_CHARS` | `1200` | Target section-body chunk size in characters |
+| `CHUNK_OVERLAP` | `150` | Characters copied from the previous chunk when splitting a section; must be non-negative and smaller than `CHUNK_MAX_CHARS` |
 | `MIN_RETRIEVAL_SCORE` | empty | Below this score, answer "I don't know" without calling the model |
 | `MAX_RETRIES` | `3` | Retries after 429 or 5xx model and Search responses; `0` disables retries |
 | `RETRY_MAX_WAIT_SECONDS` | `8` | Maximum wait per retry, in seconds |
@@ -93,6 +95,7 @@ The API reads these. Bicep sets them in Azure; `run_local.py` and `run_eval.py` 
 | `EMBEDDING_DIMENSIONS` | 1536 (Azure), 768 (local) | Must match the embedding model and the index |
 | `INGEST_ON_STARTUP` | `true` in `secure`, `local`, `free` | Build the index when the app starts if it is empty |
 | `AZURE_AI_TOKEN_SCOPE` | `https://ai.azure.com/.default` | Entra ID scope for model calls |
+| `ANSWER_FORMAT` | `text` | `text` or `json`. With `json`, the .NET app also returns `status`, `steps`, `safety_warnings` and `parsed`; if the model reply is not valid, you get the plain text and `parsed` is `false`. The Python app ignores this setting |
 
 Retries use exponential backoff with jitter. A valid `Retry-After` header takes precedence;
 if it exceeds the maximum wait, the request fails instead of retrying too early. These
@@ -107,6 +110,17 @@ between them, in addition to the time spent on each attempt. The model client's
 question; a question also calls the embedding model and Search. Several slow
 responses can therefore make a question take minutes. Set retry limits with your
 application's latency needs in mind.
+
+Chunking settings apply at ingestion, not search time. Splits happen at paragraph
+boundaries, so a long paragraph or overlap can exceed the target; section headings
+are added separately. When changing settings for a persistent index, use a fresh index
+or rebuild it: upserting does not remove chunks left from an earlier configuration.
+For Azure profiles, set them with `azd env set CHUNK_MAX_CHARS 1200` and
+`azd env set CHUNK_OVERLAP 150` before provisioning; use the same values when ingesting.
+The API only auto-ingests when the index is empty. These settings apply to both
+Python and .NET. `azd up` currently deploys the Python API; the .NET twin supports
+the same settings for local runs and tests. See the
+[chunking experiment](experiments/chunking.md).
 
 ## Switching models locally
 

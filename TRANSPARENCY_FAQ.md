@@ -16,14 +16,14 @@ Learning. It shows how to design, deploy, evaluate and secure a retrieval-augmen
 
 ## How was it evaluated?
 
-With a golden set of 27 questions in [eval/golden.jsonl](eval/golden.jsonl): 24 answerable and 3 out of scope. We measure retrieval (did it find the right document?) and answers (does it cite sources, include the key facts, and refuse out-of-scope questions?). Results and their dates are in [eval/README.md](eval/README.md). Results from the stub model only prove the pipeline works; they say nothing about answer quality. Real-model scores are added only after a real run.
+With a golden set of 37 questions in [eval/golden.jsonl](eval/golden.jsonl): 31 answerable and 6 out of scope. We measure retrieval (did it find the right document?) and answers (does it cite sources, include the key facts, and refuse out-of-scope questions?). Results and their dates are in [eval/README.md](eval/README.md). Results from the stub model only prove the pipeline works; they say nothing about answer quality. Real-model scores are added only after a real run.
 
 ## What are the limits, and how do we reduce them?
 
 | Limit | Mitigation |
 |---|---|
 | The model can still state something the sources do not say. | System prompt rules, citations shown to the user, evaluation; module 09 adds groundedness evaluation. |
-| Retrieval can miss the right passage. | Hybrid search; module 05 adds semantic ranking and retrieval experiments. |
+| Retrieval can miss the right passage. | Hybrid search in Azure; module 05 adds semantic ranking and retrieval experiments. |
 | Prompt injection through documents or questions. | Sources are marked as data in the prompt; module 09 adds Prompt Shields and red teaming. |
 | A safety question gets a confident but incomplete answer. | The prompt forbids advising to skip safety steps; the UI tells users to check the cited source. |
 

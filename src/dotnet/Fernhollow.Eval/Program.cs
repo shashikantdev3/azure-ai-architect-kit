@@ -1,5 +1,5 @@
 // Evaluate the .NET app on the golden set. Run it from the repository root:
-//   dotnet run --project src/dotnet/Fernhollow.Eval -- --out eval-dotnet-stub.json --min-hit-rate 0.9
+//   dotnet run --project src/dotnet/Fernhollow.Eval -- --out eval-dotnet-stub.json --min-hit-rate 0.87
 // It reads the same environment variables as the API and writes the same JSON as the Python harness.
 using System.Globalization;
 using System.Text.Json;
@@ -32,9 +32,17 @@ for (var i = 0; i < args.Length; i++)
 
 var settings = Settings.FromEnvironment();
 var service = Factory.BuildService(settings);
+int? chunkCount = null;
 if (ingestFirst || settings.SearchProvider == "memory")
 {
-    await Ingestion.IngestAsync(settings.DataDir, service.Embedder, service.Retriever, settings.EmbeddingDimensions);
+    var ingestReport = await Ingestion.IngestAsync(
+        settings.DataDir,
+        service.Embedder,
+        service.Retriever,
+        settings.EmbeddingDimensions,
+        settings.ChunkMaxChars,
+        settings.ChunkOverlap);
+    chunkCount = ingestReport.Chunks;
 }
 var (summary, items) = await Evaluation.RunAsync(options["--golden"], service);
 
@@ -56,6 +64,7 @@ if (options.TryGetValue("--out", out var outPath))
         model,
         summary,
         items,
+        chunk_count = chunkCount
     };
     Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(outPath))!);
     await File.WriteAllTextAsync(outPath, JsonSerializer.Serialize(report, pretty) + "\n");

@@ -1,0 +1,117 @@
+[
+  {
+    "name": "get_turbine",
+    "description": "Get one turbine by ID: status, active fault code, wind speed in m/s at hub height, last oil change and next inspection. Use it whenever the user names a turbine.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "turbine_id": {
+          "description": "Turbine ID, for example T-07",
+          "pattern": "^[Tt]-\\d{2}$",
+          "title": "Turbine Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "turbine_id"
+      ],
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true
+    }
+  },
+  {
+    "name": "find_parts",
+    "description": "Find spare parts by part number or name: price in EUR, stock and lead time in days. Does not order anything.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "search_text": {
+          "description": "Part number or part name",
+          "maxLength": 80,
+          "minLength": 2,
+          "title": "Search Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "search_text"
+      ],
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true
+    }
+  },
+  {
+    "name": "search_manuals",
+    "description": "Search the manuals, safety procedures and policies. Returns text with its source.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "query": {
+          "description": "What to look up",
+          "maxLength": 300,
+          "minLength": 3,
+          "title": "Query",
+          "type": "string"
+        }
+      },
+      "required": [
+        "query"
+      ],
+      "type": "object"
+    },
+    "annotations": {
+      "readOnlyHint": true
+    }
+  },
+  {
+    "name": "list_work_orders",
+    "description": "Work orders",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "site": {
+          "$ref": "#/$defs/Site"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "open",
+            "waiting",
+            "done"
+          ],
+          "description": "Status of the order"
+        },
+        "since": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "First day, for example 2026-12-01"
+        },
+        "limit": {
+          "type": "integer",
+          "description": "How many orders, 1 to 50",
+          "exclusiveMinimum": 0,
+          "maximum": 50
+        }
+      },
+      "required": [
+        "site"
+      ],
+      "$defs": {
+        "Site": {
+          "type": "string",
+          "description": "Name of the site, for example Harrow Fell"
+        }
+      }
+    },
+    "annotations": {
+      "readOnlyHint": true
+    }
+  }
+]

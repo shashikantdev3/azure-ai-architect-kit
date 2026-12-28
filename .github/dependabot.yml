@@ -1,17 +1,63 @@
+# Dependabot proposes updates for GitHub Actions and container images. Nothing merges by itself.
+# Python and .NET packages: security updates only (limit 0 turns off the monthly ones). Several
+# lock files must change together there, and Dependabot does not manage that. The maintainer
+# updates them once a month with a script: docs/maintainers/monthly-updates.md
+# cooldown: wait 7 days after a release, so that a bad release is usually found and removed first.
+# Security updates ignore the cooldown.
+# The workflow check (zizmor) wants a cooldown in every entry, also where the limit is 0.
 version: 2
 updates:
-  - package-ecosystem: pip
-    directory: /src/api
+  - package-ecosystem: uv
+    directories: [/, /src/api, /scripts/hooks]
     schedule:
       interval: monthly
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 0
     labels: [dependencies]
+
+  - package-ecosystem: nuget
+    directory: /src/dotnet
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 0
+    labels: [dependencies]
+
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: monthly
+    cooldown:
+      default-days: 7
     labels: [dependencies, ci]
+    groups:
+      github-actions:
+        patterns: ["*"]
+
   - package-ecosystem: docker
-    directory: /src/api
+    directories: [/src, /src/api, /src/dotnet]
     schedule:
       interval: monthly
+    cooldown:
+      default-days: 7
+    labels: [dependencies]
+    groups:
+      container-images:
+        patterns: ["*"]
+    ignore:
+      # Stay on Python 3.12 until the kit is tested on a newer version. Patches still arrive.
+      - dependency-name: python
+        update-types: [version-update:semver-major, version-update:semver-minor]
+      # Stay on .NET 10, the long term support version.
+      - dependency-name: dotnet/*
+        update-types: [version-update:semver-major]
+
+  - package-ecosystem: docker-compose
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
     labels: [dependencies]

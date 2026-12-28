@@ -1,0 +1,7 @@
+[
+  {"id": "T-03", "site": "Harrow Fell", "model": "FH-3.2", "status": "running", "fault_code": null, "last_oil_change": "2025-02-11", "commissioned": "2019-05-20", "wind_speed_ms": 9.4},
+  {"id": "T-07", "site": "Harrow Fell", "model": "FH-3.2", "status": "stopped", "fault_code": "Y-310", "last_oil_change": "2024-10-02", "commissioned": "2019-05-22", "wind_speed_ms": 9.1},
+  {"id": "T-11", "site": "Harrow Fell", "model": "FH-3.2", "status": "running", "fault_code": "Y-204", "last_oil_change": "2024-04-15", "commissioned": "2019-06-03", "wind_speed_ms": 16.2},
+  {"id": "T-21", "site": "Saltmarsh", "model": "FH-3.2", "status": "stopped", "fault_code": "Y-415", "last_oil_change": "2026-01-20", "commissioned": "2022-09-14", "wind_speed_ms": 7.8},
+  {"id": "T-22", "site": "Saltmarsh", "model": "FH-3.2", "status": "running", "fault_code": null, "last_oil_change": "2026-01-22", "commissioned": "2022-09-14", "wind_speed_ms": 8.0}
+]

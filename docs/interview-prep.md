@@ -1,6 +1,6 @@
 # Interview prep
 
-System design scenarios with model answers, and "explain it in 60 seconds" cards. Practise one scenario a week: draw the design on a whiteboard first, then compare with the answer.
+System design scenarios with model answers, and short answers to read aloud. Practise one scenario a week: draw the design on a whiteboard first, then compare with the answer.
 
 ## How to answer a design question
 
@@ -13,6 +13,8 @@ System design scenarios with model answers, and "explain it in 60 seconds" cards
 ## Scenario 1: Enterprise RAG assistant for 50,000 employees
 
 *"Design an assistant that answers HR and IT questions from 200,000 documents. People may only see documents they have access to."*
+
+Practise it first in [module 05](https://github.com/shashikantdev3/azure-ai-architect-kit/blob/main/modules/05-advanced-rag/README.md), [module 11](https://github.com/shashikantdev3/azure-ai-architect-kit/blob/main/modules/11-identity-and-security/README.md), [module 12](https://github.com/shashikantdev3/azure-ai-architect-kit/blob/main/modules/12-ai-gateway-and-cost/README.md).
 
 <details>
 <summary>Model answer</summary>
@@ -32,6 +34,8 @@ System design scenarios with model answers, and "explain it in 60 seconds" cards
 
 *"Warranty claims arrive by email. Design agents that check them and prepare a decision, with a human approving anything over 25,000 EUR."*
 
+Practise it first in [module 07](https://github.com/shashikantdev3/azure-ai-architect-kit/blob/main/modules/07-multi-agent-and-approval/README.md), [module 14](https://github.com/shashikantdev3/azure-ai-architect-kit/blob/main/modules/14-data-for-ai/README.md).
+
 <details>
 <summary>Model answer</summary>
 
@@ -45,6 +49,8 @@ System design scenarios with model answers, and "explain it in 60 seconds" cards
 </details>
 
 ## Scenario 3: Secure a GenAI app that handles personal data
+
+Practise it first in [module 09](https://github.com/shashikantdev3/azure-ai-architect-kit/blob/main/modules/09-evaluation-and-safety/README.md), [module 11](https://github.com/shashikantdev3/azure-ai-architect-kit/blob/main/modules/11-identity-and-security/README.md).
 
 <details>
 <summary>Model answer</summary>
@@ -60,6 +66,8 @@ System design scenarios with model answers, and "explain it in 60 seconds" cards
 
 ## Scenario 4: AI gateway for 30 teams sharing model capacity
 
+Practise it first in [module 12](https://github.com/shashikantdev3/azure-ai-architect-kit/blob/main/modules/12-ai-gateway-and-cost/README.md).
+
 <details>
 <summary>Model answer</summary>
 
@@ -72,16 +80,21 @@ System design scenarios with model answers, and "explain it in 60 seconds" cards
 
 ## Scenario 5: Copilot Studio front end on a pro-code back end
 
+Practise it first in [module 08](https://github.com/shashikantdev3/azure-ai-architect-kit/blob/main/modules/08-mcp-and-a2a/README.md), [module 16](https://github.com/shashikantdev3/azure-ai-architect-kit/blob/main/modules/16-bridge-to-low-code/README.md).
+
 <details>
 <summary>Model answer</summary>
 
 - Use Copilot Studio when business users own the conversation, channels are Teams and Microsoft 365 Copilot, and connectors cover most needs; use pro-code when you need custom retrieval, complex orchestration, strict evaluation or unusual hosting.
 - Fusion: Copilot Studio handles the channel and simple topics, and calls the pro-code RAG API or MCP server (secured with Entra ID) for heavy lifting.
-- Watch licensing and capacity, environment governance and ALM on the low-code side.
+- Between the two, agree on six things: whose identity arrives, how the network connects, the limits at the busiest hour, who pays for what, who looks first when an answer is wrong, and how a tool changes without breaking the agent.
+- Watch licensing and capacity, environment governance and ALM (moving agents from test to production) on the low-code side.
 
 </details>
 
 ## Scenario 6: Take a PoC to production
+
+Practise it first in [module 10](https://github.com/shashikantdev3/azure-ai-architect-kit/blob/main/modules/10-observability/README.md), [module 13](https://github.com/shashikantdev3/azure-ai-architect-kit/blob/main/modules/13-llmops/README.md), [module 15](https://github.com/shashikantdev3/azure-ai-architect-kit/blob/main/modules/15-architecture-practice/README.md).
 
 <details>
 <summary>Model answer</summary>
@@ -101,6 +114,8 @@ System design scenarios with model answers, and "explain it in 60 seconds" cards
 
 Best practised at Principal level; see [role-levels.md](role-levels.md).
 
+Practise it first in [module 12](https://github.com/shashikantdev3/azure-ai-architect-kit/blob/main/modules/12-ai-gateway-and-cost/README.md), [module 13](https://github.com/shashikantdev3/azure-ai-architect-kit/blob/main/modules/13-llmops/README.md), [module 15](https://github.com/shashikantdev3/azure-ai-architect-kit/blob/main/modules/15-architecture-practice/README.md).
+
 <details>
 <summary>Model answer</summary>
 
@@ -115,7 +130,7 @@ Best practised at Principal level; see [role-levels.md](role-levels.md).
 
 </details>
 
-## Explain it in 60 seconds
+## Short answers
 
 **RAG.** "Models do not know our documents, so before answering we search them and hand the best passages to the model with strict rules: answer only from these, cite them, and say you don't know otherwise. Quality depends mostly on retrieval, so we measure retrieval and answers separately with a fixed question set."
 
@@ -130,3 +145,7 @@ Best practised at Principal level; see [role-levels.md](role-levels.md).
 **Evaluation.** "A fixed set of questions with expected sources and facts. Every change to prompts, models or retrieval runs it, and CI blocks changes that make it worse."
 
 **Private networking.** "Each AI service gets a private IP in our network and its public access is turned off, so data never crosses the internet and only our apps can reach it."
+
+## Microsoft exams
+
+You need no exam to start, and none to finish. The modules fit these Microsoft exams: AI-103 (AI apps and agents), AI-500 (multi-agent solutions), AZ-305 (Azure architecture) and AB-100 (agentic business solutions). The architect pages say which skills they cover. AI-102 and AI-900 ended on 30 June 2026. Sources: [research notes](research-notes.md).

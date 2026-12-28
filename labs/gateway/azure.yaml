@@ -1,0 +1,15 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/Azure/azure-dev/f4b6582b40342f6e546442db8003bb3e7142da81/schemas/v1.0/azure.yaml.json
+#
+# Module 12 lab. Its own small project: it never touches the kit's resources.
+#   azd env new fh-gateway
+#   azd provision
+#   azd down --force --purge      # about 5 USD a day if you forget this
+name: fernhollow-lab-gateway
+
+requiredVersions:
+  azd: ">= 1.40.0"
+
+infra:
+  provider: bicep
+  path: infra
+  module: main

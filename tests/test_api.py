@@ -50,3 +50,21 @@ def test_unknown_provider_fails_fast(monkeypatch):
         assert "LLM_PROVIDER" in str(err)
     else:
         raise AssertionError("expected ValueError")
+
+
+def test_startup_ingestion_uses_chunk_settings(monkeypatch):
+    from app import main
+
+    original_ingest = main.ingest
+    received = {}
+
+    def capture(*args, **kwargs):
+        received.update(kwargs)
+        return original_ingest(*args, **kwargs)
+
+    monkeypatch.setattr(main, "ingest", capture)
+    monkeypatch.setenv("CHUNK_MAX_CHARS", "400")
+    monkeypatch.setenv("CHUNK_OVERLAP", "50")
+    with _client(monkeypatch):
+        pass
+    assert received == {"chunk_max_chars": 400, "chunk_overlap": 50}

@@ -29,6 +29,9 @@ public sealed record Settings
     public bool IngestOnStartup { get; init; } = true;
     public string DataDir { get; init; } = "data/docs";
     public int MaxQuestionChars { get; init; } = 2000;
+    public int ChunkMaxChars { get; init; } = 1200;
+    public int ChunkOverlap { get; init; } = 150;
+    public string AnswerFormat { get; init; } = "text";
     public int MaxRetries { get; init; } = 3;
     public double RetryMaxWaitSeconds { get; init; } = 8;
 
@@ -62,6 +65,7 @@ public sealed record Settings
 
         var llm = Env("LLM_PROVIDER", "stub");
         var search = Env("SEARCH_PROVIDER", "memory");
+        var answerFormat = Env("ANSWER_FORMAT", "text").ToLowerInvariant();
         if (!LlmProviders.Contains(llm))
         {
             throw new ArgumentException($"LLM_PROVIDER must be one of {string.Join(", ", LlmProviders)}, got '{llm}'");
@@ -70,8 +74,35 @@ public sealed record Settings
         {
             throw new ArgumentException($"SEARCH_PROVIDER must be one of {string.Join(", ", SearchProviders)}, got '{search}'");
         }
+        if (answerFormat is not ("text" or "json"))
+        {
+            throw new ArgumentException($"ANSWER_FORMAT must be one of text, json, got '{answerFormat}'");
+        }
         var defaultDims = llm switch { "stub" => "256", "azure" => "1536", _ => "768" };
         var minScore = Env("MIN_RETRIEVAL_SCORE");
+        var chunkMaxChars = int.Parse(
+            Env("CHUNK_MAX_CHARS", "1200"),
+            CultureInfo.InvariantCulture);
+
+        var chunkOverlap = int.Parse(
+            Env("CHUNK_OVERLAP", "150"),
+            CultureInfo.InvariantCulture);
+
+        if (chunkMaxChars <= 0)
+        {
+            throw new ArgumentException("CHUNK_MAX_CHARS must be greater than zero.");
+        }
+
+        if (chunkOverlap < 0)
+        {
+            throw new ArgumentException("CHUNK_OVERLAP cannot be negative.");
+        }
+
+        if (chunkOverlap >= chunkMaxChars)
+        {
+            throw new ArgumentException(
+                "CHUNK_OVERLAP must be smaller than CHUNK_MAX_CHARS.");
+        }
         var maxRetries = int.Parse(Env("MAX_RETRIES", "3"), CultureInfo.InvariantCulture);
         var maxWaitSeconds = double.Parse(Env("RETRY_MAX_WAIT_SECONDS", "8"), CultureInfo.InvariantCulture);
         if (maxRetries < 0)
@@ -104,6 +135,9 @@ public sealed record Settings
             IngestOnStartup = EnvBool("INGEST_ON_STARTUP", search == "memory"),
             DataDir = ResolveDataDir(Env("DATA_DIR", "data/docs")),
             MaxQuestionChars = int.Parse(Env("MAX_QUESTION_CHARS", "2000"), CultureInfo.InvariantCulture),
+            ChunkMaxChars = chunkMaxChars,
+            ChunkOverlap = chunkOverlap,
+            AnswerFormat = answerFormat,
             MaxRetries = maxRetries,
             RetryMaxWaitSeconds = maxWaitSeconds,
         };

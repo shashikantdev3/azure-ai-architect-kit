@@ -17,10 +17,22 @@ Note the **Application (client) ID** and **Directory (tenant) ID**.
 
 In the app: Certificates & secrets, Federated credentials, Add credential:
 
-- Scenario: **GitHub Actions deploying Azure resources**
-- Organization: `shashikantdev3`, Repository: `azure-ai-architect-kit`
-- Entity type: **Environment**, name: `azure-deploy-test`
-- Name: `deploy-test-env`
+GitHub introduces a job to Azure with a **subject**. For repositories created, renamed or transferred after 15 July 2026 it also holds the numeric IDs of the owner and the repository ([immutable subjects](https://learn.microsoft.com/entra/workload-id/workload-identities-github-immutable-subjects), page dated 2026-12-07). This repository and every new fork are in that group, so the old form without IDs fails.
+
+1. Get the two IDs. They are public:
+
+   ```powershell
+   Invoke-RestMethod https://api.github.com/repos/shashikantdev3/azure-ai-architect-kit | Select-Object id, @{n='owner_id';e={$_.owner.id}}
+   ```
+
+2. Fill in the credential:
+   - Scenario: **Other issuer**
+   - Issuer: `https://token.actions.githubusercontent.com`
+   - Subject identifier: `repo:shashikantdev3@OWNER_ID/azure-ai-architect-kit@REPO_ID:environment:azure-deploy-test`
+   - Audience: `api://AzureADTokenExchange`
+   - Name: `deploy-test-env`
+
+If the sign-in step fails with `AADSTS700213`, the error message shows the subject that GitHub really sent. Copy that one into the credential. Upper and lower case count.
 
 ## 3. Give it access to the subscription
 
@@ -52,4 +64,4 @@ If a run fails before teardown, the teardown step still runs. If you ever tick *
 
 ## Alternative
 
-`azd pipeline config --provider github` can create the app, federated credential and variables for you. It sets up a different workflow file (`azure-dev.yml`), so if you use it, delete that file and keep `deploy-test.yml`.
+`azd pipeline config --provider github` (beta) can create the identity, federated credential and variables for you. It grants Contributor and User Access Administrator, which is more than this page does. It sets up a different workflow file (`azure-dev.yml`), so if you use it, delete that file and keep `deploy-test.yml`.

@@ -1,7 +1,8 @@
 """Tests for Task 05.1.
 
-  pytest modules/05-advanced-rag/starter -q                        # tests your starter
-  STARTER_IMPL=solution pytest modules/05-advanced-rag/starter -q  # tests solution.py (CI)
+  pytest modules/05-advanced-rag/starter -x
+
+It tests your starter file. CI sets STARTER_IMPL=solution to test solution.py.
 """
 
 import importlib

@@ -26,9 +26,13 @@ var roleIds = {
 
 var hasAi = !empty(aiName)
 var hasSearch = !empty(searchName)
-var modelRoles = [
+var userModelRoles = [
   roleIds.cognitiveServicesOpenAiUser
   roleIds.foundryUser
+]
+// The app only calls /openai/v1. Foundry User would also let it read the resource's keys.
+var appModelRoles = [
+  roleIds.cognitiveServicesOpenAiUser
 ]
 var userSearchRoles = [
   roleIds.searchIndexDataContributor
@@ -45,14 +49,14 @@ var appSearchRoles = appCanWriteIndex
     ]
 
 var userAssignments = [
-  for roleId in (hasAi ? modelRoles : userSearchRoles): {
+  for roleId in (hasAi ? userModelRoles : userSearchRoles): {
     principalId: principalId
     principalType: principalType
     roleId: roleId
   }
 ]
 var appAssignments = [
-  for roleId in (hasAi ? modelRoles : appSearchRoles): {
+  for roleId in (hasAi ? appModelRoles : appSearchRoles): {
     principalId: appPrincipalId
     principalType: 'ServicePrincipal'
     roleId: roleId

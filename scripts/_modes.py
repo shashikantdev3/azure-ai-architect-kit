@@ -11,6 +11,7 @@ Mode `env` uses only 1 and 2: you choose every provider yourself in .env.
 
 from __future__ import annotations
 
+import importlib.util
 import os
 import sys
 from pathlib import Path
@@ -19,6 +20,12 @@ ROOT = Path(__file__).resolve().parents[1]
 for extra in (ROOT / "src", ROOT / "src" / "api", ROOT / "scripts" / "hooks"):
     if str(extra) not in sys.path:
         sys.path.insert(0, str(extra))
+
+PACKAGES_MISSING = """Python cannot find the kit's packages. Is the environment switched on?
+Windows: .venv\\Scripts\\activate      Mac, Linux: source .venv/bin/activate
+Still missing? Run python scripts/start.py once. It installs them."""
+if importlib.util.find_spec("httpx") is None:
+    sys.exit(PACKAGES_MISSING)
 
 MODES: dict[str, dict[str, str]] = {
     "stub": {"LLM_PROVIDER": "stub", "SEARCH_PROVIDER": "memory", "MIN_RETRIEVAL_SCORE": "0.2"},
@@ -36,7 +43,7 @@ MODES: dict[str, dict[str, str]] = {
     "payg": {"LLM_PROVIDER": "azure", "SEARCH_PROVIDER": "azure"},
     "env": {},
 }
-AZD_PREFIXES = ("AZURE_", "APPLICATIONINSIGHTS_", "EMBEDDING_DIMENSIONS")
+AZD_PREFIXES = ("AZURE_", "APPLICATIONINSIGHTS_", "EMBEDDING_DIMENSIONS", "CHUNK_")
 
 
 def apply_mode(mode: str) -> list[str]:
@@ -60,3 +67,17 @@ def apply_mode(mode: str) -> list[str]:
     os.environ.setdefault("DEPLOYMENT_PROFILE", mode)
     os.environ.setdefault("DATA_DIR", str(ROOT / "data" / "docs"))
     return from_dotenv
+
+
+def load_documents(settings, rag) -> None:
+    """Fill the in-memory index. Qdrant and Azure AI Search keep their documents themselves."""
+    from fernhollow.ingest import ingest
+
+    if settings.search_provider == "memory":
+        ingest(
+            settings.data_dir,
+            rag.embedder,
+            rag.retriever,
+            chunk_max_chars=settings.chunk_max_chars,
+            chunk_overlap=settings.chunk_overlap,
+        )

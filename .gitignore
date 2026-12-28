@@ -28,3 +28,17 @@ Thumbs.db
 bin/
 obj/
 TestResults/
+
+# Local state of the module 07 workflow
+.visits.db
+
+# Local release records of module 13
+.releases/
+
+# Ledger of scripts/sync_documents.py
+.sync/
+
+# Files that the tasks of module 16 write. They can contain IDs of your tenant.
+/my-tools.json
+/api-connector.json
+/mcp-connector.json

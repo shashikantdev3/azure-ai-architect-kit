@@ -1,0 +1,10 @@
+# Runtime dependencies for the Fernhollow Assist API container: the ranges we accept.
+# The exact versions and hashes are in requirements.txt, which is generated from this file.
+# How to update it: docs/supply-chain.md
+fastapi>=0.165,<1
+uvicorn[standard]>=0.55,<1
+httpx>=0.29,<1
+pydantic>=2.14,<3
+azure-identity>=1.27,<2
+pyjwt[crypto]>=2.15,<3
+azure-monitor-opentelemetry>=1.8,<2

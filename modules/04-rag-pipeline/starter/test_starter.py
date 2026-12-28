@@ -1,7 +1,8 @@
 """Tests for Task 04.2.
 
-  pytest modules/04-rag-pipeline/starter -q                       # tests your rag_starter.py
-  STARTER_IMPL=solution pytest modules/04-rag-pipeline/starter -q # tests solution.py (CI)
+  pytest modules/04-rag-pipeline/starter -x
+
+It tests your starter file. CI sets STARTER_IMPL=solution to test solution.py.
 """
 
 import importlib

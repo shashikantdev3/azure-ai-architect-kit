@@ -14,7 +14,8 @@ Please do **not** open a public issue for a security problem. Use GitHub's priva
 - No keys: AI Search and Foundry have local (key) auth turned off. The app uses a managed identity; people use their Entra ID sign-in.
 - Least privilege: the app can only read the search index (except in the secure profile, see ADR 0005).
 - The `secure` profile turns off public network access to Search and Foundry and uses private endpoints.
-- CI runs a secret scan (gitleaks) and a "no keys" check on every pull request.
+- CI runs a secret scan (gitleaks), a "no keys" check and a workflow check (zizmor) on every pull request.
+- Packages, container images, GitHub Actions and CI tools are pinned to hashes: [docs/supply-chain.md](docs/supply-chain.md).
 - The threat model is in [docs/architecture/threat-model.md](docs/architecture/threat-model.md).
 
 This is training material. Review it before you use any part of it in production.

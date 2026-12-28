@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/Azure/azure-dev/main/schemas/v1.0/azure.yaml.json
+# yaml-language-server: $schema=https://raw.githubusercontent.com/Azure/azure-dev/f4b6582b40342f6e546442db8003bb3e7142da81/schemas/v1.0/azure.yaml.json
 #
 # One command up, one command down:
 #   azd env set DEPLOYMENT_PROFILE payg      # or free, or secure (see docs/profiles.md)

@@ -27,7 +27,7 @@ Facts checked on 2026-12-04:
 ## Consequences
 
 - The Python app does not change. Its own Dockerfile stays the one CI smoke-tests, and a unit test checks that the Python stage in `src/Dockerfile.api` has the same steps.
-- The Python deploy route stays exactly as it was until step 2, so the first live check tests only the Python app. Step 2 adds a new route: the ACR remote build of `src/Dockerfile.api`, and azd substituting `${API_STACK=python}` in `buildArgs`, are listed as not yet proven in [verification.md](../../verification.md). If either fails after step 2, set `docker.path` back to `./Dockerfile` and remove `buildArgs`.
+- The Python deploy route stays exactly as it was until step 2, so the first live check tests only the Python app. Step 2 adds a new route: the ACR remote build of `src/Dockerfile.api`, and azd substituting `${API_STACK=python}` in `buildArgs`, are listed as not yet proven in [verification log](../../maintainers/verification-log.md). If either fails after step 2, set `docker.path` back to `./Dockerfile` and remove `buildArgs`.
 - Until step 2, .NET teams run the twin locally and in CI only.
 - The .NET side uses SDKs, unlike the Python side's plain REST ([ADR 0003](0003-models-over-plain-rest.md)). That is on purpose: .NET teams should learn the SDKs they will use in their own projects, and `Microsoft.Extensions.AI` makes swapping providers a one-file change.
 - Every feature now has two homes. New features land in Python first; porting one to .NET is a challenge, and the parity test shows when the two drift apart.

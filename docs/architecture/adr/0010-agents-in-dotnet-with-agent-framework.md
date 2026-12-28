@@ -24,5 +24,5 @@ Use Microsoft Agent Framework for agents in the .NET twin, starting in module 06
 
 - One agent library for both languages: ADR 0003 already names Agent Framework for the Python side of modules 06 to 08.
 - If agents accept an `IChatClient` (to confirm), the stub keeps working in CI with no Azure account.
-- Before module 06 is written, re-check on Learn which Agent Framework packages are stable, especially the Foundry connector, and record the dates in [research-notes.md](../../research-notes.md).
+- Modules 06 to 08 were written in Python first (2026-12-25); .NET agents are still open. Before they are built, re-check on Learn which Agent Framework packages are stable, especially the Foundry connector, and record the dates in [research-notes.md](../../research-notes.md).
 - Teams with existing Semantic Kernel code can follow the migration guide; this kit does not teach Semantic Kernel.

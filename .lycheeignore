@@ -4,6 +4,9 @@
 ^https?://localhost
 ^https?://127\.0\.0\.1
 
+# This repo's own pages. scripts/check_links.py checks them against the files, headings included.
+^https://github\.com/shashikantdev3/azure-ai-architect-kit/(blob|tree)/main/
+
 # Placeholders in examples, such as https://<name>.openai.azure.com or github.com/<you>/...
 (<|%3C)
 
