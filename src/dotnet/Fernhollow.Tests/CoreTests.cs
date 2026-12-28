@@ -233,7 +233,19 @@ public class RagTests
     }
 
     [Fact]
-    public void Structured_answer_parser_falls_back_for_invalid_unicode_surrogates()
+    public void Structured_answer_parser_accepts_valid_unicode_surrogate_pairs()
+    {
+        var parsed = RagService.ParseAnswer(
+            """{"status":"answered","answer":"Launch \uD83D\uDE80 [1].","steps":[],"safety_warnings":[],"citations":[1]}""",
+            2);
+
+        Assert.True(parsed.Parsed);
+        Assert.Equal("answered", parsed.Status);
+        Assert.Contains("\U0001F680", parsed.Answer);
+    }
+
+    [Fact]
+    public void Structured_answer_parser_falls_back_for_unpaired_unicode_surrogates()
     {
         var surrogate = RagService.ParseAnswer(
             """{"status":"answered","answer":"bad \uD800 text","steps":[],"safety_warnings":[],"citations":[1]}""",

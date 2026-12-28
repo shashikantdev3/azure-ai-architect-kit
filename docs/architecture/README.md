@@ -119,6 +119,7 @@ Each **ADR** (architecture decision record) is one page: what was decided, why, 
 | [0008](adr/0008-bring-your-own-and-no-artificial-caps.md) | Bring your own resources, and no artificial caps |
 | [0009](adr/0009-dotnet-twin-of-the-reference-app.md) | A second version of the app in C#, so far only for your own computer |
 | [0010](adr/0010-agents-in-dotnet-with-agent-framework.md) | Build .NET agents with Microsoft Agent Framework, not Semantic Kernel |
+| [0011](adr/0011-structured-answers-in-dotnet.md) | Structured answers in the .NET API |
 
 ## Reviews and models
 

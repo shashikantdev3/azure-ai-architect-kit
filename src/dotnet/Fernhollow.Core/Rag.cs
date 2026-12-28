@@ -214,7 +214,7 @@ public sealed partial class RagService(
                 return new ParsedAnswer(status, answer, steps, warnings, citations, true);
             }
         }
-        catch (JsonException)
+        catch (Exception exception) when (exception is JsonException or InvalidOperationException)
         {
         }
 
@@ -289,8 +289,8 @@ public sealed partial class RagService(
         try
         {
             text = element.GetString();
-            return text is not null && text.All(character => !char.IsSurrogate(character));
-        }
+            return text is not null;
+    }
         catch (Exception exception) when (exception is InvalidOperationException or ArgumentException)
         {
             text = null;
