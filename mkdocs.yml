@@ -65,6 +65,7 @@ nav:
           - 0008 Bring your own: architecture/adr/0008-bring-your-own-and-no-artificial-caps.md
           - 0009 .NET twin: architecture/adr/0009-dotnet-twin-of-the-reference-app.md
           - 0010 .NET agents: architecture/adr/0010-agents-in-dotnet-with-agent-framework.md
+          - 0011 Structured answers: architecture/adr/0011-structured-answers-in-dotnet.md
   - Learn:
       - Role levels: role-levels.md
       - Capstone: capstone.md

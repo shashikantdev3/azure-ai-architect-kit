@@ -83,6 +83,6 @@ public static class Factory
     public static RagService BuildService(Settings settings)
     {
         var (chat, embedder) = BuildModels(settings);
-        return new RagService(chat, embedder, BuildRetriever(settings), settings.TopK, settings.MinScore, settings.MaxQuestionChars);
+        return new RagService(chat, embedder, BuildRetriever(settings), settings.TopK, settings.MinScore, settings.MaxQuestionChars, settings.AnswerFormat);
     }
 }
