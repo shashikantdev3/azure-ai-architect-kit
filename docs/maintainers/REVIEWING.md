@@ -47,8 +47,8 @@ If the author has not replied for 14 days, comment once. After 30 days, close th
   - Examples: `feat(rag): add semantic ranker (C04.2)`, `docs(module-00): clarify teardown`, `infra(search): add replica parameter`.
 - Edit the title before merging if needed. Keep `Co-authored-by` lines GitHub adds for the contributors.
 - Delete the branch after merging.
-- After merging a challenge solution, update its entry in [docs/challenges.md](../challenges.md) with the contributor's handle and the PR link.
+- After merging a challenge solution, add the pull request to its line in [docs/all-challenges.md](../all-challenges.md). If it is one of the ten in [docs/challenges.md](../challenges.md), put another one there.
 
 ## After merging infra changes
 
-Infra changes are only proven by a real deployment. Run the **Deploy test** workflow (profile `payg`) when convenient, and record the result in [docs/verification.md](../verification.md).
+Infra changes are only proven by a real deployment. Run the **Deploy test** workflow (profile `payg`) when convenient, and record the result in the [verification log](verification-log.md).

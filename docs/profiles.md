@@ -95,6 +95,11 @@ The API reads these. Bicep sets them in Azure; `run_local.py` and `run_eval.py` 
 | `EMBEDDING_DIMENSIONS` | 1536 (Azure), 768 (local) | Must match the embedding model and the index |
 | `INGEST_ON_STARTUP` | `true` in `secure`, `local`, `free` | Build the index when the app starts if it is empty |
 | `AZURE_AI_TOKEN_SCOPE` | `https://ai.azure.com/.default` | Entra ID scope for model calls |
+| `ANSWER_FORMAT` | `text`, `json` | Default `text` preserves the existing answer and citation response. In the `.NET` implementation, `json` enables strict structured responses with `status`, `steps`, `safety_warnings`, and `parsed`; invalid or unavailable structure falls back safely to text. |
+
+## Python port scope
+
+The Python implementation has not been ported to structured answers. It remains outside the scope of the current `.NET` implementation and continues to use text responses. `ANSWER_FORMAT=json` is implemented only by the .NET API; the Python API does not currently add structured fields or require strict JSON mode.
 
 Retries use exponential backoff with jitter. A valid `Retry-After` header takes precedence;
 if it exceeds the maximum wait, the request fails instead of retrying too early. These
@@ -116,8 +121,9 @@ are added separately. When changing settings for a persistent index, use a fresh
 or rebuild it: upserting does not remove chunks left from an earlier configuration.
 For Azure profiles, set them with `azd env set CHUNK_MAX_CHARS 1200` and
 `azd env set CHUNK_OVERLAP 150` before provisioning; use the same values when ingesting.
-The API only auto-ingests when the index is empty. These settings currently apply to
-Python only; the .NET twin retains its existing defaults. See the
+The API only auto-ingests when the index is empty. These settings apply to both
+Python and .NET. `azd up` currently deploys the Python API; the .NET twin supports
+the same settings for local runs and tests. See the
 [chunking experiment](experiments/chunking.md).
 
 ## Switching models locally

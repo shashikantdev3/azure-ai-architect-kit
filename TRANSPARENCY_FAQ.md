@@ -23,7 +23,7 @@ With a golden set of 37 questions in [eval/golden.jsonl](eval/golden.jsonl): 31 
 | Limit | Mitigation |
 |---|---|
 | The model can still state something the sources do not say. | System prompt rules, citations shown to the user, evaluation; module 09 adds groundedness evaluation. |
-| Retrieval can miss the right passage. | Hybrid search; module 05 adds semantic ranking and retrieval experiments. |
+| Retrieval can miss the right passage. | Hybrid search in Azure; module 05 adds semantic ranking and retrieval experiments. |
 | Prompt injection through documents or questions. | Sources are marked as data in the prompt; module 09 adds Prompt Shields and red teaming. |
 | A safety question gets a confident but incomplete answer. | The prompt forbids advising to skip safety steps; the UI tells users to check the cited source. |
 

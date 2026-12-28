@@ -4,6 +4,7 @@
 using System.Runtime.CompilerServices;
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.Json;
 using System.Text.RegularExpressions;
 using Microsoft.Extensions.AI;
 
@@ -118,9 +119,30 @@ public sealed partial class StubChatClient : IChatClient
         ChatOptions? options = null,
         CancellationToken cancellationToken = default)
     {
-        // The stub has no structured output mode: options.ResponseFormat is ignored on purpose.
         var user = messages.Last().Text;
-        var response = new ChatResponse(new ChatMessage(ChatRole.Assistant, Answer(user))) { ModelId = ModelName };
+        var answer = Answer(user);
+        var reply = answer;
+        if (options?.ResponseFormat is not null
+            && options.ResponseFormat != ChatResponseFormat.Text)
+        {
+            var citations = Regex.Matches(answer, @"\[(\d+)\]")
+                .Select(match => int.Parse(match.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture))
+                .Distinct()
+                .OrderBy(number => number)
+                .ToArray();
+            var status = Text.NoAnswer.Equals(answer, StringComparison.OrdinalIgnoreCase)
+                ? "not_in_sources"
+                : "answered";
+            reply = JsonSerializer.Serialize(new
+            {
+                status,
+                answer = status == "not_in_sources" ? Text.NoAnswer : answer,
+                steps = Array.Empty<string>(),
+                safety_warnings = Array.Empty<string>(),
+                citations = status == "not_in_sources" ? Array.Empty<int>() : citations,
+            });
+        }
+        var response = new ChatResponse(new ChatMessage(ChatRole.Assistant, reply)) { ModelId = ModelName };
         return Task.FromResult(response);
     }
 

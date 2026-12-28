@@ -138,3 +138,13 @@ def test_eval_ingestion_uses_chunk_settings(monkeypatch):
     monkeypatch.setenv("CHUNK_OVERLAP", "50")
     assert main([]) == 0
     assert received == {"chunk_max_chars": 400, "chunk_overlap": 50}
+
+
+@pytest.mark.parametrize("bad", ['{"id": "h01" "question": "?"}', '{"id": "h01", "wrong": 1}', "5"])
+def test_a_broken_question_file_names_the_line(tmp_path, capsys, bad):
+    golden = tmp_path / "hard.jsonl"
+    golden.write_text('{"id": "a", "question": "?", "expected_docs": []}\n\n' + bad + "\n")
+    with pytest.raises(SystemExit) as stop:
+        main(["--golden", str(golden)])
+    assert stop.value.code == 2
+    assert "hard.jsonl, line 3" in capsys.readouterr().err

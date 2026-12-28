@@ -9,7 +9,6 @@ Endpoints
 from __future__ import annotations
 
 import logging
-import os
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -27,18 +26,6 @@ from fernhollow.rag import QuestionError, RagService
 
 STATIC = Path(__file__).parent / "static"
 log = logging.getLogger("fernhollow.api")
-
-
-def configure_telemetry() -> None:
-    """Send traces, logs and metrics to Application Insights when it is configured."""
-    if not os.environ.get("APPLICATIONINSIGHTS_CONNECTION_STRING"):
-        return
-    try:
-        from azure.monitor.opentelemetry import configure_azure_monitor
-    except ImportError:  # optional in local and test runs
-        log.warning("azure-monitor-opentelemetry is not installed; telemetry is off")
-        return
-    configure_azure_monitor(logger_name="fernhollow")
 
 
 class ChatRequest(BaseModel):
@@ -64,7 +51,6 @@ def create_app(settings: Settings | None = None, service: RagService | None = No
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
-        configure_telemetry()
         app.state.service = service or build_service(settings)
         if settings.ingest_on_startup:
             svc: RagService = app.state.service

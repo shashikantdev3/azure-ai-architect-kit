@@ -45,14 +45,19 @@ are currently Python-only.
 |---|---|---|---|---|---|---|---|---|
 | 2026-12-24 | stub (original 27) | stub-extractive + hashing embeddings | 0.958 | 0.938 | 0.812 | 1.0 | 0.667 | [before C04.1](results/stub-2026-12-24-C04.1-before.json) |
 | 2026-12-24 | stub (expanded 37) | stub-extractive + hashing embeddings | 0.871 | 0.855 | 0.699 | 0.968 | 0.500 | [after C04.1](results/stub-2026-12-24-C04.1-after.json); [parity reference](results/stub.json) |
-| _Sunday_ | payg | gpt-5.4-mini + text-embedding-3-small | _pending real run_ | | | | | |
+| _after the first deployment_ | payg | gpt-5.4-mini + text-embedding-3-small | _pending real run_ | | | | | |
 | _later_ | local | llama3.2:3b + nomic-embed-text | _pending real run_ | | | | | |
 
 **How to read the stub rows.** The stub copies sentences sharing words with the question and uses word-hash embeddings. These runs test the pipeline without a network; they do not measure real-model quality. Scores before and after are on different question sets, so the drop reflects harder cases rather than a pipeline change.
 
-In the expanded set, q26, q27 and q28 miss the expected document; q25 and q30 miss required answers; q29 finds only one of two expected documents and misses a required answer; x04 and x06 are not refused. These are known stub limitations, not acceptable real-world safety guidance.
+<details>
+<summary>Which questions fail, and what CI checks</summary>
+
+In the expanded set, q26, q27 and q28 miss the expected document; q25 and q30 miss required answers; q29 finds only one of two expected documents and misses a required answer; x01, x04 and x06 are not refused. So the stub answers three of the six questions that it should refuse (`refusal_accuracy` 0.500): it compares words, and these questions share words with a manual. These are known stub limitations, not acceptable real-world safety guidance.
 
 The expanded set's stub nDCG@k is 0.847. CI now gates hit rate at 0.87 and nDCG@k at 0.84 (previously 0.9 for each), reflecting the measured harder-set baseline. Another missed answerable document would fail the hit-rate gate. These are regression checks, not quality targets.
+
+</details>
 
 ## Run it
 
@@ -69,3 +74,11 @@ rounded summary nDCG falls below the threshold.
 ## Adding questions
 
 Add a line to `golden.jsonl`. Keep questions realistic, use only facts from `data/docs`, and give each a new `id`. Adding a hard question that today's pipeline fails is a great first contribution.
+
+## Other test sets (module 09)
+
+| File | What it holds | Used by |
+|---|---|---|
+| [agent_cases.jsonl](agent_cases.jsonl) | Questions for the technician agent, with the tools it must use | `python scripts/run_quality.py agent` |
+| [judge_sample.jsonl](judge_sample.jsonl) | Answers that a person has already scored, to check the judge | `python scripts/run_quality.py judge` |
+| [attacks.jsonl](attacks.jsonl) | Attacks and harmless questions that only look dangerous | `python scripts/run_quality.py attacks` |

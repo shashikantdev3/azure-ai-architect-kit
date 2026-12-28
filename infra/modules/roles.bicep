@@ -44,9 +44,13 @@ var appSearchRoles = appCanWriteIndex
   : [
       roleIds.searchIndexDataReader
     ]
-var modelRoles = [
+var userModelRoles = [
   roleIds.cognitiveServicesOpenAiUser
   roleIds.foundryUser
+]
+// The app only calls /openai/v1. Foundry User would also let it read the resource's keys.
+var appModelRoles = [
+  roleIds.cognitiveServicesOpenAiUser
 ]
 
 resource search 'Microsoft.Search/searchServices@2023-11-01' existing = if (hasSearch) {
@@ -82,7 +86,7 @@ resource appSearch 'Microsoft.Authorization/roleAssignments@2022-04-01' = [
 ]
 
 resource userModels 'Microsoft.Authorization/roleAssignments@2022-04-01' = [
-  for roleId in modelRoles: if (hasUser && hasFoundry) {
+  for roleId in userModelRoles: if (hasUser && hasFoundry) {
     scope: foundry
     name: guid(resourceGroup().id, foundryName, principalId, roleId)
     properties: {
@@ -94,7 +98,7 @@ resource userModels 'Microsoft.Authorization/roleAssignments@2022-04-01' = [
 ]
 
 resource appModels 'Microsoft.Authorization/roleAssignments@2022-04-01' = [
-  for roleId in modelRoles: if (hasApp && hasFoundry) {
+  for roleId in appModelRoles: if (hasApp && hasFoundry) {
     scope: foundry
     name: guid(resourceGroup().id, foundryName, appPrincipalId, roleId)
     properties: {

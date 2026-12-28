@@ -1,5 +1,6 @@
 # External links break when websites change. Check them weekly and on main,
-# without blocking pull requests.
+# without blocking pull requests. Links to this repo's own pages are checked against the files
+# instead (scripts/check_links.py). A busy website gets time: few requests at once, longer waits.
 name: External links
 
 on:
@@ -25,4 +26,7 @@ jobs:
       - name: Check every external link
         env:
           GITHUB_TOKEN: ${{ github.token }} # read only; avoids GitHub rate limits
-        run: lychee --no-progress --max-retries 3 --accept 200,206,403,429 --exclude-path .venv "**/*.md"
+        run: >-
+          lychee --no-progress --max-retries 5 --retry-wait-time 10
+          --host-concurrency 2 --host-request-interval 500ms
+          --accept 200,206,403,429 --exclude-path .venv "**/*.md"

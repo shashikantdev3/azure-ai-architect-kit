@@ -1,25 +1,35 @@
 # Azure AI Architect Kit
 
-**A hands-on path from AI engineer to AI architect on Azure: build, deploy and defend production AI with one `azd up`.**
+Learn to build an AI assistant for Azure, test it, and explain your design, in small steps. You start on your own computer, without an Azure account.
 
-> Community project, not affiliated with or endorsed by Microsoft.
+![The chat page of Fernhollow Assist. Somebody asked what to do when lightning is detected nearby. The answer says to move at least 300 metres away, and names the manual it comes from.](images/fernhollow-assist.png)
 
-This site holds the guides and architecture docs. The code and modules live in the [GitHub repository](https://github.com/shashikantdev3/azure-ai-architect-kit).
+The course itself is [on GitHub](https://github.com/shashikantdev3/azure-ai-architect-kit). This site holds the guides that go with it.
 
-## Start here
+**New here?** [Start on GitHub](https://github.com/shashikantdev3/azure-ai-architect-kit#start-here). After about 15 minutes the app from the picture runs on your computer.
 
-1. Read what the reference solution is: [Architecture](architecture/README.md).
-2. Pick the setup that matches what you have: [Choose your setup](choose-your-setup.md), then the [Deployment guide](deployment-guide.md).
-3. Know what it costs: [Costs](costs.md).
-4. Do modules 00 to 05 in the [repository](https://github.com/shashikantdev3/azure-ai-architect-kit/tree/main/modules).
-5. Pick a [challenge](challenges.md) at your level ([role levels](role-levels.md)) and send a pull request.
-6. Finish with the [capstone](capstone.md) at your tier.
+**You do not write code?** There is [a route for you](https://github.com/shashikantdev3/azure-ai-architect-kit/blob/main/modules/without-code.md): five stops, about two hours.
 
-## Reference
+Something does not work? [Troubleshooting](troubleshooting.md). Unknown word? [Glossary](glossary.md).
 
-- [Glossary](glossary.md): every keyword in plain English.
-- [Role levels](role-levels.md): what an AI architect, senior and principal must decide, own and prove.
-- [Capstone](capstone.md): three tiers, deliverables, the design-review rubric and mock interviews.
-- [Interview prep](interview-prep.md): system design scenarios and 60-second answers.
-- [Research notes](research-notes.md): verified product facts, limits and prices, with dates.
-- [Verification](verification.md): what is proven and what still needs a real test.
+## When you want to use Azure
+
+- [Choose your setup](choose-your-setup.md): from a free account to your own subscription.
+- [Costs](costs.md): what each setup costs, also while nobody uses it.
+- [Deployment guide](deployment-guide.md): the steps for each setup, and how to delete everything.
+
+## When you design your own system
+
+- [Architecture](architecture/README.md): how the app works in Azure, with the reasons for each decision.
+- [Challenges](challenges.md) and [role levels](role-levels.md): bigger tasks, and what is expected from an architect, a senior and a principal.
+- [Capstone](capstone.md): the final project, in three sizes.
+- [Interview prep](interview-prep.md): questions and short answers.
+
+## Look something up
+
+- [Old and new names](service-names.md): what each Microsoft service was called before.
+- [Research notes](research-notes.md): product facts, limits and prices, with sources and dates.
+- [Supply chain safety](supply-chain.md): which packages the kit installs, and how they are checked.
+- [What is tested](verification.md), and what nobody has tried yet.
+
+Community project, not affiliated with or endorsed by Microsoft.

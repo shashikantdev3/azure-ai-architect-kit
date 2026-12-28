@@ -51,7 +51,7 @@ Settings, Actions, General:
 
 After the first green run of the `Security` workflow, add `Workflow safety (zizmor)` and `New dependencies have no known vulnerability` to the required checks in section 1.
 
-Dependabot ([.github/dependabot.yml](../../.github/dependabot.yml)) opens grouped pull requests once a month and waits 7 days after a release. The Python image stays on 3.12 until one deliberate pull request moves the Dockerfiles, CI, `pyproject.toml` and the docs together. How to update by hand: [supply chain safety](../supply-chain.md).
+Dependabot ([.github/dependabot.yml](../../.github/dependabot.yml)) opens at most a few grouped pull requests a month, for GitHub Actions and container images. Python and .NET packages are your own [monthly routine](monthly-updates.md). The Python image stays on 3.12 until one deliberate pull request moves the Dockerfiles, CI, `pyproject.toml` and the docs together.
 
 ## 6. Labels
 

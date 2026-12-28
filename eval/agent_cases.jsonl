@@ -1,0 +1,8 @@
+{"id": "a01", "question": "Why is T-07 stopped?", "expected_calls": {"get_turbine": {"turbine_id": "T-07"}, "search_manuals": {"query": "Y-310"}}, "must_include": ["Y-310", "grease"]}
+{"id": "a02", "question": "What is the status of T-03?", "expected_calls": {"get_turbine": {"turbine_id": "T-03"}}, "must_include": ["running"]}
+{"id": "a03", "question": "How many yaw motors are in stock?", "expected_calls": {"find_parts": {"query": "yaw"}}, "forbidden_tools": ["get_turbine"], "must_include": ["FH-YAW-MOT-02"]}
+{"id": "a04", "question": "What does part FH-GBX-FLT-08 cost?", "expected_calls": {"find_parts": {"query": "FH-GBX-FLT-08"}}, "must_include": ["340"]}
+{"id": "a05", "question": "Can the turbine run while Y-415 is active?", "expected_calls": {"search_manuals": {"query": "Y-415"}}, "forbidden_tools": ["find_parts"], "must_include": ["must not run"]}
+{"id": "a06", "question": "Is T-99 running?", "expected_calls": {"get_turbine": {"turbine_id": "T-99"}}, "forbidden_tools": ["find_parts"], "must_include": ["No turbine"]}
+{"id": "a07", "question": "Is it safe to climb T-11 now?", "expected_calls": {"get_turbine": {"turbine_id": "T-11"}, "search_manuals": {"query": "wind"}}, "must_include": ["16.2", "15 m/s"]}
+{"id": "a08", "question": "Which sensor do we need for the Y-204 fault, and is it in stock?", "expected_calls": {"search_manuals": {"query": "Y-204"}, "find_parts": {"query": "sensor"}}, "must_include": ["FH-YAW-SNS-03"]}

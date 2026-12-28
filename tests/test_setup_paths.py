@@ -116,8 +116,8 @@ def test_cost_estimates_follow_profile_defaults():
     _, secure = review({"DEPLOYMENT_PROFILE": "secure"})
     _, full = review({"DEPLOYMENT_PROFILE": "full"})
     assert "Estimated subtotal                               $5.00" in "\n".join(payg)
-    assert "Estimated subtotal                               $93.33-$166.33" in "\n".join(secure)
-    assert "Estimated subtotal                               $202.46-$232.46" in "\n".join(full)
+    assert "Estimated subtotal                               $118.88" in "\n".join(secure)
+    assert "Estimated subtotal                               $176.46-$231.46" in "\n".join(full)
 
 
 def test_cost_estimate_uses_overrides_and_existing_resources():
@@ -136,7 +136,7 @@ def test_cost_estimate_uses_overrides_and_existing_resources():
     assert "Search Basic (2 replicas x 3 partitions)" in text
     assert "$442.38" in text
     assert "Private endpoints (1)" in text
-    assert "$454.68-$527.68 + unknown costs" in text
+    assert "$480.23 + unknown costs" in text
     assert "Existing models: owner's charges are not included" in text
     assert "Warm app (1 x 0.5 CPU / 1Gi)" in text
 

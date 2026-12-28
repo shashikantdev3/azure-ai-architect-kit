@@ -123,6 +123,7 @@ class OpenAICompatibleClient:
             raise ModelError(
                 f"{path} returned {response.status_code}: {response.text[:300]}",
                 status_code=response.status_code,
+                code=_error_code(response),
             )
         return response.json()
 
@@ -141,8 +142,16 @@ class OpenAICompatibleClient:
         # when the caller asks for something other than the default.
         if temperature:
             body["temperature"] = temperature
-        data = self._post("/chat/completions", body)
-        text = data["choices"][0]["message"].get("content") or ""
+        try:
+            data = self._post("/chat/completions", body)
+        except ModelError as err:
+            if err.code == "content_filter":  # Foundry blocked the prompt: not an outage
+                return ChatResult(text=FILTERED_ANSWER, model=self.chat_model)
+            raise
+        choice = data["choices"][0]
+        text = choice["message"].get("content") or ""
+        if choice.get("finish_reason") == "content_filter":  # HTTP 200, but the answer is cut
+            text = FILTERED_ANSWER
         return ChatResult(
             text=text, model=data.get("model", self.chat_model), usage=data.get("usage", {})
         )
@@ -156,9 +165,17 @@ class OpenAICompatibleClient:
 
 
 class ModelError(RuntimeError):
-    def __init__(self, message: str, status_code: int | None = None) -> None:
+    def __init__(self, message: str, status_code: int | None = None, code: str = "") -> None:
         super().__init__(message)
         self.status_code = status_code
+        self.code = code
+
+
+def _error_code(response: httpx.Response) -> str:
+    try:
+        return str(response.json()["error"]["code"])
+    except (ValueError, KeyError, TypeError):
+        return ""
 
 
 # --------------------------------------------------------------------------------------
@@ -268,3 +285,7 @@ class StubChat:
 
 
 NO_ANSWER = "I don't know. The Fernhollow documents I can search do not cover that question."
+FILTERED_ANSWER = (
+    "The safety filter stopped this question or its answer. Please ask it in another way, "
+    "or contact the engineering duty manager."
+)

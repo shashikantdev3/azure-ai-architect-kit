@@ -32,9 +32,17 @@ for (var i = 0; i < args.Length; i++)
 
 var settings = Settings.FromEnvironment();
 var service = Factory.BuildService(settings);
+int? chunkCount = null;
 if (ingestFirst || settings.SearchProvider == "memory")
 {
-    await Ingestion.IngestAsync(settings.DataDir, service.Embedder, service.Retriever, settings.EmbeddingDimensions);
+    var ingestReport = await Ingestion.IngestAsync(
+        settings.DataDir,
+        service.Embedder,
+        service.Retriever,
+        settings.EmbeddingDimensions,
+        settings.ChunkMaxChars,
+        settings.ChunkOverlap);
+    chunkCount = ingestReport.Chunks;
 }
 var (summary, items) = await Evaluation.RunAsync(options["--golden"], service);
 
@@ -56,6 +64,7 @@ if (options.TryGetValue("--out", out var outPath))
         model,
         summary,
         items,
+        chunk_count = chunkCount
     };
     Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(outPath))!);
     await File.WriteAllTextAsync(outPath, JsonSerializer.Serialize(report, pretty) + "\n");

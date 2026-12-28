@@ -1,12 +1,14 @@
 # Deployment guide
 
-Follow the section for your profile. Every section ends with how to check it worked and how to remove it.
+How to run the app in each setup, how to check that it works, and how to remove it. **First time here? Begin with [Start here](https://github.com/shashikantdev3/azure-ai-architect-kit#start-here)** on the front page. This page is for the step after that.
+
+A **profile** is the name of a setup, such as `stub` or `payg`. [Choose your setup](choose-your-setup.md) helps you pick one.
 
 ## Step 1: tools
 
 | Tool | Needed for | Install |
 |---|---|---|
-| Python 3.12+ | all profiles | [python.org](https://www.python.org/downloads/) |
+| Python 3.12 | all profiles | [python.org](https://www.python.org/downloads/release/python-31210/) |
 | Git | all | [git-scm.com](https://git-scm.com/) |
 | Docker Desktop | `local` | [docker.com](https://www.docker.com/products/docker-desktop/) (on Windows, with WSL 2) |
 | Ollama | `free` (or use Docker) | [ollama.com](https://ollama.com/) |
@@ -14,15 +16,26 @@ Follow the section for your profile. Every section ends with how to check it wor
 
 azd brings its own Bicep. You do **not** need Docker for `payg` or `secure`: the image is built in Azure Container Registry.
 
-Then:
+Did you start the app with `python scripts/start.py`? Then the kit and its packages are ready. Open a terminal in the kit's folder and switch on the environment:
+
+```powershell
+.venv\Scripts\activate
+```
+
+On a Mac or Linux: `source .venv/bin/activate`. If Windows says that running scripts is disabled, see [troubleshooting](troubleshooting.md#on-your-computer).
+
+<details>
+<summary>The same by hand, without the start script</summary>
 
 ```bash
-git clone https://github.com/<you>/azure-ai-architect-kit.git
+git clone https://github.com/shashikantdev3/azure-ai-architect-kit.git
 cd azure-ai-architect-kit
 python -m venv .venv
 # Windows: .venv\Scripts\activate    macOS/Linux: source .venv/bin/activate
 pip install --only-binary :all: -r requirements-dev.txt
 ```
+
+</details>
 
 ## Step 2: Azure access (free, payg, secure)
 
@@ -36,13 +49,13 @@ azd auth login
 
 ---
 
-## Profile: stub (2 minutes, no downloads)
+## Profile: stub (no Azure, no AI model)
 
 ```bash
 python scripts/run_local.py --mode stub
 ```
 
-Open <http://localhost:8000>. The "model" copies matching sentences from the documents. It proves the plumbing, not the AI.
+Open <http://localhost:8000>. The "model" copies matching sentences from the documents. So it shows that all parts work together. It does not show how good a real model is.
 
 **Check:** ask "What is the wind speed limit for climbing the tower?" The answer mentions 15 m/s and cites `climbing-and-weather-limits.md`.
 

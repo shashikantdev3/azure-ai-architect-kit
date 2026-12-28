@@ -17,7 +17,8 @@ When you run this kit you also run other people's code: Python and .NET packages
 Two more habits from the same advice:
 
 - **Wheels only.** Packages install with `--only-binary :all:`, so installing never runs a package's own build script. pip also compares every file with the hash in the lock file and stops if one differs.
-- **Cooldown.** Dependabot and the lock script ignore releases younger than 7 days. Most bad releases are found and removed before that. Security updates skip the wait.
+- **Cooldown.** The lock script ignores Python releases younger than 7 days, and so does Dependabot for GitHub Actions and container images. Most bad releases are found and removed before that. For .NET packages the maintainer checks the release date by hand. Security updates skip the wait.
+- **One person updates the packages, once a month.** Dependabot opens no monthly pull requests for Python and .NET packages. On 25 December 2026 it opened six, and four of them left lock files that did not fit together. One also contained a release that was less than 4 days old, although its settings say 7 days. The routine is in [monthly updates](maintainers/monthly-updates.md).
 
 ## Checks that run by themselves
 
@@ -50,7 +51,15 @@ Two more habits from the same advice:
 | Script | Your computer | Your Azure subscription |
 |---|---|---|
 | `scripts/check*.py`, `run_eval.py --profile stub` | Reads files; the eval writes one result file | Nothing |
+| `scripts/start.py` | Makes the folder `.venv` in the kit, installs the packages of `requirements-dev.txt` into it, starts the API on 127.0.0.1 and opens your browser | Nothing |
 | `scripts/run_local.py` | Starts the API on 127.0.0.1 | Nothing in `stub` and `local` mode. In `free` and `payg` mode it calls your search service and models |
+| `run_agent.py`, `run_visit.py`, `run_quality.py`, `show_trace.py` | Print results. `run_visit.py` keeps a small file, `.visits.db` | Nothing in `stub` and `local` mode. In `payg` mode they use your search service and pay for tokens |
+| `release.py` | Keeps a small record in `.releases` | As above |
+| `sync_documents.py` | Keeps a ledger in `.sync` | With `--profile payg` it adds, changes **and deletes** documents in your search index |
+| `run_mcp_server.py` | Listens on 127.0.0.1, port 8001 | Nothing in `stub` mode |
+| `lowcode.py` | Asks the server that you name, or reads a file. With `--out` or `--save` it writes one file, without secrets | Nothing |
+| `simulate_gateway.py` | Prints results | Nothing |
+| `failure_drill.py` | Prints results | Nothing |
 | `scripts/hooks/preprovision.py` | Prints what will be created and the cost. If `httpx` or `azure-identity` is missing, it installs both and everything they need (18 packages) | Nothing |
 | `scripts/hooks/postprovision.py` | Installs the same packages, if they are still missing | Writes the sample documents to your search index; pays for a few embeddings |
 | `scripts/hooks/check_profile_for_deploy.py`, `predown.py` | Print a message | Nothing |
@@ -71,15 +80,7 @@ Do not take an older version instead: 48.0.1 has known vulnerabilities. With the
 
 ## Update something
 
-**A Python package.** Change the range in the `.in` file if you need to, then write the lock files again. You need [uv](https://docs.astral.sh/uv/).
-
-```bash
-python scripts/lock_requirements.py            # after editing a .in file
-python scripts/lock_requirements.py --upgrade  # move everything to the newest allowed version
-python scripts/check.py
-```
-
-**A .NET package.** Change `src/dotnet/Directory.Packages.props`, run `dotnet restore src/dotnet/Fernhollow.slnx --force-evaluate`, and commit the changed `packages.lock.json` files.
+**A Python or .NET package.** The commands are in [monthly updates](maintainers/monthly-updates.md). After you change a `.in` file, run `python scripts/lock_requirements.py`. It writes all lock files again.
 
 **An image or an action.** Take the Dependabot pull request. It changes the tag and the digest together.
 
