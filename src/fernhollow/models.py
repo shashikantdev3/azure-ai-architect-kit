@@ -26,6 +26,8 @@ from typing import Protocol
 
 import httpx
 
+from .retry import RetryPolicy, request_with_retry
+
 Message = dict[str, str]
 TokenProvider = Callable[[], str]
 
@@ -92,6 +94,7 @@ class OpenAICompatibleClient:
         token_provider: TokenProvider | None = None,
         http: httpx.Client | None = None,
         timeout: float = 60.0,
+        retry_policy: RetryPolicy | None = None,
     ) -> None:
         self.base_url = base_url.rstrip("/")
         self.chat_model = chat_model
@@ -99,6 +102,7 @@ class OpenAICompatibleClient:
         self.dimensions = dimensions
         self._token_provider = token_provider
         self._http = http or httpx.Client(timeout=timeout)
+        self._retry_policy = retry_policy or RetryPolicy()
 
     def _headers(self) -> dict[str, str]:
         headers = {"Content-Type": "application/json"}
@@ -107,11 +111,19 @@ class OpenAICompatibleClient:
         return headers
 
     def _post(self, path: str, body: dict) -> dict:
-        response = self._http.post(f"{self.base_url}{path}", json=body, headers=self._headers())
+        response = request_with_retry(
+            self._http,
+            "POST",
+            f"{self.base_url}{path}",
+            self._retry_policy,
+            json=body,
+            headers=self._headers(),
+        )
         if response.status_code >= 400:
             raise ModelError(
                 f"{path} returned {response.status_code}: {response.text[:300]}",
                 status_code=response.status_code,
+                code=_error_code(response),
             )
         return response.json()
 
@@ -130,8 +142,16 @@ class OpenAICompatibleClient:
         # when the caller asks for something other than the default.
         if temperature:
             body["temperature"] = temperature
-        data = self._post("/chat/completions", body)
-        text = data["choices"][0]["message"].get("content") or ""
+        try:
+            data = self._post("/chat/completions", body)
+        except ModelError as err:
+            if err.code == "content_filter":  # Foundry blocked the prompt: not an outage
+                return ChatResult(text=FILTERED_ANSWER, model=self.chat_model)
+            raise
+        choice = data["choices"][0]
+        text = choice["message"].get("content") or ""
+        if choice.get("finish_reason") == "content_filter":  # HTTP 200, but the answer is cut
+            text = FILTERED_ANSWER
         return ChatResult(
             text=text, model=data.get("model", self.chat_model), usage=data.get("usage", {})
         )
@@ -145,9 +165,17 @@ class OpenAICompatibleClient:
 
 
 class ModelError(RuntimeError):
-    def __init__(self, message: str, status_code: int | None = None) -> None:
+    def __init__(self, message: str, status_code: int | None = None, code: str = "") -> None:
         super().__init__(message)
         self.status_code = status_code
+        self.code = code
+
+
+def _error_code(response: httpx.Response) -> str:
+    try:
+        return str(response.json()["error"]["code"])
+    except (ValueError, KeyError, TypeError):
+        return ""
 
 
 # --------------------------------------------------------------------------------------
@@ -257,3 +285,7 @@ class StubChat:
 
 
 NO_ANSWER = "I don't know. The Fernhollow documents I can search do not cover that question."
+FILTERED_ANSWER = (
+    "The safety filter stopped this question or its answer. Please ask it in another way, "
+    "or contact the engineering duty manager."
+)

@@ -24,4 +24,4 @@ Use Container Apps on the Consumption workload profile, with a user-assigned man
 
 - Idle cost is close to zero, but the first request after idle has a cold start of a few seconds. A challenge covers measuring and reducing it.
 - The same container runs locally with Docker, so local and cloud match.
-- Revisit AKS when Fernhollow runs many services that need shared networking policy, GPU nodes or a service mesh. Module 15 compares them in depth.
+- Revisit AKS when Fernhollow runs many services that need shared networking policy, GPU nodes or a service mesh. Module 15 compares them briefly, and its challenge C15.1 goes into depth.

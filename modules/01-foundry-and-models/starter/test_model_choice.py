@@ -1,7 +1,8 @@
 """Tests for Task 01.3.
 
-  pytest modules/01-foundry-and-models/starter -q                        # your starter
-  STARTER_IMPL=solution pytest modules/01-foundry-and-models/starter -q  # solution.py (CI)
+  pytest modules/01-foundry-and-models/starter -x
+
+It tests your starter file. CI sets STARTER_IMPL=solution to test solution.py.
 """
 
 import importlib

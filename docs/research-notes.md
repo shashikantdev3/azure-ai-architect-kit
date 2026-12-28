@@ -15,7 +15,7 @@ Anything we could not confirm is marked **NOT CONFIRMED** and listed again at th
 3. **Model quota has a "Free tier" (Tier 0)** that cannot ask for increases. No Microsoft page says a free trial lands in Tier 0, and community answers report 0 tokens per minute on trials. Treat trial model quota as "maybe none".
 4. **The old cheap models are closed to new users.** gpt-4.1-mini and gpt-4o-mini are now "Deprecated", which means a subscription that never used them cannot deploy them. The kit defaults to **gpt-5.4-mini** (chat) and **text-embedding-3-small** (embeddings).
 5. **A pay-as-you-go run of the core labs costs a few dollars**, mostly model tokens plus about $5 a month for a container registry, if you tear down after each session.
-6. **Some topics have a real fixed cost.** The AI gateway lab needs API Management Developer tier or higher (about $48 a month; the Consumption tier does not support token-limit policies). The `secure` profile (private networking) costs roughly $150 to $900 a month before any usage, so deploy it, test it and tear it down the same day.
+6. **Some topics have a real fixed cost.** The AI gateway lab uses API Management Basic v2 (about $150 a month, billed by the hour; the Consumption tier has no token-limit policy). The `secure` profile (private networking) costs about $120 a month before any usage, so deploy it, test it and tear it down the same day.
 7. **GitHub Models is gone** (retired 30 July 2026). The only zero-cost model path is a local model.
 8. **Region matters.** Use **East US** or **Sweden Central**. East US 2 cannot take new dedicated AI Search services right now.
 
@@ -79,7 +79,8 @@ Role IDs for Bicep (from the same page): Foundry User `53ca6127-db72-4b80-b1b0-d
 | MCP Python SDK `mcp` 2.3.0. In v2, **FastMCP was renamed `MCPServer`** (`from mcp.server import MCPServer`). | [PyPI](https://pypi.org/project/mcp/), [v2 migration](https://py.sdk.modelcontextprotocol.io/v2/migration/) | 2026-10-02 |
 | Azure Functions has an **MCP extension** (tool, resource, prompt triggers; endpoint `/runtime/webhooks/mcp`). GA or preview NOT CONFIRMED. | [Functions MCP bindings](https://learn.microsoft.com/azure/azure-functions/functions-bindings-mcp) | 2026-08-25 |
 | API Management can **expose a REST API as an MCP server** (tools only) on Developer, Basic, Basic v2, Standard, Standard v2, Premium, Premium v2. Not on Consumption. | [Expose REST as MCP](https://learn.microsoft.com/azure/api-management/export-rest-mcp-server) | 2026-04-28 |
-| **Copilot Studio** can use MCP servers (generative orchestration must be on). | [Copilot Studio MCP](https://learn.microsoft.com/microsoft-copilot-studio/agent-extend-action-mcp) | 2026-11-19 |
+| **Copilot Studio** can use MCP servers: tools and resources, generative orchestration must be on. Streamable HTTP only. Sign-in: none, API key or OAuth 2.0. More facts, with dates, in [module 16](https://github.com/shashikantdev3/azure-ai-architect-kit/blob/main/modules/16-bridge-to-low-code/six-things.md). | [Copilot Studio MCP](https://learn.microsoft.com/microsoft-copilot-studio/agent-extend-action-mcp), [Connect a server](https://learn.microsoft.com/microsoft-copilot-studio/mcp-add-existing-server-to-agent) | 2026-11-19, 2026-11-18 |
+| **Copilot Credits**: 0.01 USD each with pay-as-you-go. Generative answer 2, agent action 5. A reasoning model adds 10 credits per 1,000 tokens. | [Meters](https://learn.microsoft.com/power-platform/admin/pay-as-you-go-meters), [Rates](https://learn.microsoft.com/microsoft-copilot-studio/requirements-messages-management) | 2026-10-14, 2026-11-24 |
 | **A2A** spec v1.0 under the Linux Foundation. Python SDK `a2a-sdk` 1.4.0. | [A2A](https://a2a-protocol.org/latest/), [PyPI](https://pypi.org/project/a2a-sdk/) | 2026-11-30 |
 
 ---
@@ -118,7 +119,7 @@ Role IDs for Bicep (from the same page): Foundry User `53ca6127-db72-4b80-b1b0-d
 | Content Safety F0 | 5,000 text records and 5,000 images a month, 5 requests per second. S0 $0.375 per 1,000 text records. | [Overview](https://learn.microsoft.com/azure/ai-services/content-safety/overview) | 2026-11-06 |
 | Prompt Shields | User prompt attack detection on by default in Foundry guardrails; document attack detection off by default. Agent guardrails preview. | [Prompt Shields](https://learn.microsoft.com/azure/ai-services/content-safety/concepts/jailbreak-detection) | 2026-08-28 |
 | Document Intelligence F0 | 500 pages a month, only the first 2 pages of each request, 4 MB max. | [Limits](https://learn.microsoft.com/azure/ai-services/document-intelligence/service-limits) | 2026-09-08 |
-| Log Analytics / Application Insights | First 5 GB a month free (from the price list), then $2.76 per GB; 31 days retention included. | [Log costs](https://learn.microsoft.com/azure/azure-monitor/logs/cost-logs), Retail API | 2026-09-02 |
+| Log Analytics / Application Insights | First 5 GB a month free (from the price list), then $2.30 per GB in East US ($2.76 in East US 2); 31 days retention included. | [Log costs](https://learn.microsoft.com/azure/azure-monitor/logs/cost-logs), Retail API | 2026-09-02 |
 | Key Vault Standard | $0.03 per 10,000 operations. | Retail API | 2026-12-03 |
 | Blob Storage Hot LRS | $0.0184 per GB a month. | Retail API | 2026-12-03 |
 | API Management | No free tier. Consumption: 1M calls free, then $0.035 per 10,000. Developer about $48 a month (no SLA). Basic v2 about $150. Standard v2 about $700. Premium v2 about $2,800. | Retail API | 2026-12-03 |
@@ -157,7 +158,7 @@ Role IDs for Bicep (from the same page): Foundry User `53ca6127-db72-4b80-b1b0-d
 
 | Fact | Source | Date |
 |---|---|---|
-| Latest azd is **1.40.0** (25 Nov 2026). Install: `winget install microsoft.azd`, `brew install azure/azd/azd`, or `curl -fsSL https://aka.ms/install-azd.sh \| bash`. | [Install azd](https://learn.microsoft.com/azure/developer/azure-developer-cli/install-azd), [Releases](https://github.com/Azure/azure-dev/releases) | 2026-07-27 (updated 2026-12-02) |
+| Latest azd is **1.40.0** (25 Nov 2026). Install: `winget install microsoft.azd`, `brew install azure/azd/azd`, or the Linux steps on the install page. | [Install azd](https://learn.microsoft.com/azure/developer/azure-developer-cli/install-azd), [Releases](https://github.com/Azure/azure-dev/releases) | 2026-07-27 (updated 2026-12-02) |
 | `azure.yaml` supports `services` (host `containerapp`, `function` and more), `hooks` (preprovision, postprovision, predown, postdown and more, with `windows`/`posix` blocks), `requiredVersions`, and `infra.layers`. | [azure.yaml schema](https://learn.microsoft.com/azure/developer/azure-developer-cli/azd-schema) | 2026-11-19 |
 | Values flow from `azd env set` into `infra/main.parameters.json` (`${AZURE_ENV_NAME}`, `${AZURE_LOCATION}`); Bicep outputs are written back to `.azure/<env>/.env`. The `${VAR=default}` form works (azd uses the envsubst library) but is not documented on Learn. | [Environment variables](https://learn.microsoft.com/azure/developer/azure-developer-cli/manage-environment-variables) | updated 2026-10-16 |
 | `azd down --force --purge` permanently deletes soft-deleted resources. In the azd source this covers Key Vault and App Configuration (when purge protection is off), API Management, Foundry / AI Services accounts, and Log Analytics workspaces. It does **not** cover anything with purge protection on, Entra app registrations, or subscription-scope role assignments. | [azd reference](https://learn.microsoft.com/azure/developer/azure-developer-cli/reference), [azd source](https://github.com/Azure/azure-dev) | 2026-11-18 |
@@ -213,10 +214,13 @@ We studied the structure (not the content or code) of two Microsoft solution acc
 4. Semantic ranker on the AI Search Free tier (docs and pricing page disagree).
 5. Whether the East US 2 block on new dedicated search services also applies to the Free tier.
 6. Whether Foundry Local's REST server exposes `/v1/embeddings`, and any official Docker image or Linux CLI.
-7. Whether Agent Service has any fee beyond model, tool and compute use.
-8. GA vs preview status of the Azure Functions MCP extension.
-9. The exact retirement date of `azure-ai-inference`.
+7. ~~Whether Agent Service has any fee beyond model, tool and compute use.~~ Answered 2026-12-25: no extra charge for prompt agents. Hosted agents pay for compute time.
+8. GA vs preview status of the Azure Functions MCP extension. Still open on 2026-12-25: the package is stable and has no preview label, but no page says GA.
+9. ~~The exact retirement date of `azure-ai-inference`.~~ Answered 2026-12-25: 26 August 2026 ([move from classic](https://learn.microsoft.com/azure/foundry/how-to/navigate-from-classic)).
 10. Whether the Log Analytics 5 GB free allowance is per workspace or per billing account.
-11. Whether the Container Apps $0.10 per hour environment management meter applies to Consumption environments without private endpoints.
-12. Official confirmation of A2A support inside Microsoft Agent Framework.
-13. Which SDK runs cloud evaluations in the new Foundry (`azure-ai-projects` 2.x vs `azure-ai-evaluation`).
+11. ~~Whether the Container Apps $0.10 per hour management charge applies to Consumption environments without private endpoints.~~ Answered 2026-12-25: it does not. A Dedicated profile, a private endpoint on the environment, or planned maintenance starts it ([billing page](https://learn.microsoft.com/azure/container-apps/billing)).
+12. ~~Official confirmation of A2A support inside Microsoft Agent Framework.~~ Answered 2026-12-25: yes, both ways, through the beta package `agent-framework-a2a`.
+13. ~~Which SDK runs cloud evaluations in the new Foundry.~~ Answered 2026-12-25: `azure-ai-projects` 2.2.0 or later ([cloud evaluation](https://learn.microsoft.com/azure/foundry/observability/how-to/cloud-evaluation)).
+14. Which MCP protocol version Copilot Studio uses. Microsoft's pages name the transport, not the version (read 2026-12-25). A [public report](https://github.com/XukuLLC/attesto_mcp_server/issues/6) of 2026-12-01 shows `initialize` with `2024-11-05`, and that an answer with `2025-11-25` is accepted. Task 16.6 would confirm it.
+15. Whether a Copilot Studio agent can reach an MCP server on a private network. The [network page](https://learn.microsoft.com/microsoft-copilot-studio/admin-network-isolation-vnet) (2026-04-29) does not mention MCP servers. For A2A agents, which use the same connectors, Microsoft [says yes](https://learn.microsoft.com/microsoft-copilot-studio/add-agent-agent-to-agent) (2026-08-26). A [public lab](https://github.com/asevillano/mcp-private-lab) of November 2026 reports it for MCP.
+16. How long the standard harness of Copilot Studio waits for a tool. 120 seconds is documented for the Microsoft Copilot harness only.

@@ -1,147 +1,173 @@
-# Module 02: Prompt engineering and structured outputs
+# Module 02: Prompts and structured outputs
 
-**You will build:** a strict JSON answer format for Fernhollow (status, answer, steps, safety warnings, citations), a checker for Azure's schema rules, and a parser that never breaks the app, plus a habit of treating prompts as versioned, tested code.
-**Time:** about 4 hours. **Cost:** Local for most tasks; Pay-as-you-go for the Azure strict-mode test (a few cents). **Week:** 2.
-**Certifications:** AI-103 (implement generative AI solutions: prompts and structured outputs).
+- **You will build:** an answer in fixed fields that a program can read, and a reader that survives every bad reply.
+- **Time:** about 2.5 hours. Little time? Do tasks 02.1 and 02.2 (30 minutes, no code).
+- **Cost:** nothing.
+- **Before you start:** open a terminal in the kit's folder and type `.venv\Scripts\activate` ([how](../00-setup-and-cost-safety/README.md#task-002-come-back-tomorrow)). Unknown word? [Glossary](../../docs/glossary.md#finding-answers-modules-01-to-05).
 
 ## The idea in plain English
 
-A **prompt** is the job instructions you give the model. A good one reads like a briefing for a new technician: who you are, what you may and may not do, what to do when you are unsure, and what the finished work must look like.
+A **prompt** is the text that you send to a model. In an app, most of it is written once, by you: the **system prompt**. It is like the briefing for a new technician. Who are you? What may you say? What do you do when you are not sure?
 
-A free-text answer is like a handwritten letter: fine for a person, hard for a program. A **structured output** is a form the model fills in instead: fixed boxes such as "status", "steps" and "safety warnings". With **strict structured outputs**, Azure makes sure the reply fits the form you defined in a **JSON schema**, so your code, a mobile app or another agent can rely on it.
+The answer comes back as free text, like a handwritten letter. A person can read it. A program cannot find the safety warnings in it. So you ask the model to fill in a **form** instead: one field for the answer, one for the steps, one for the warnings, one for the sources. That is a **structured output**. The description of the form is called a **schema**.
 
-The model can still be wrong inside the boxes. A form makes answers predictable to read, not true. That is why Fernhollow keeps citations and checks them in code.
+Two things to remember:
 
-## Architect depth
-
-- **The prompt is a contract, and it lives in code.** Fernhollow's `SYSTEM_PROMPT` in [src/fernhollow/rag.py](../../src/fernhollow/rag.py) has six numbered rules: answer only from sources, cite every fact, refuse with an exact sentence, never weaken a safety step, treat source text as data, be short. Each rule should have a test or an eval question that would catch it breaking (see `tests/test_rag.py` and the out-of-scope questions in `eval/golden.jsonl`).
-- **Order matters for cost and caching.** Put stable text first (rules, format, examples) and the changing part last (sources, question). Azure caches identical prompt prefixes of at least 1,024 tokens, and cached input costs about a tenth of normal input on gpt-5.4-mini. Fernhollow's system prompt is far shorter than that, so it does not benefit yet. Source: [Prompt caching](https://learn.microsoft.com/azure/foundry/openai/how-to/prompt-caching) (page dated 2026-09-09).
-- **System and developer messages** do the same job; reasoning models document the `developer` role. Source: [Reasoning models](https://learn.microsoft.com/azure/foundry/openai/how-to/reasoning).
-- **JSON mode vs structured outputs.** JSON mode only promises valid JSON. Structured outputs (`response_format` of type `json_schema` with `strict: true` in Chat Completions, `text.format` in the Responses API) make the reply follow your schema. Source: [Structured outputs](https://learn.microsoft.com/azure/foundry/openai/how-to/structured-outputs) (page dated 2026-08-24).
-- **Strict schemas have rules** (same source):
-  - every object needs `additionalProperties: false`, and every property must be listed in `required` (make a field optional with a type such as `["string", "null"]`);
-  - at most 100 object properties in total and 5 levels of nesting;
-  - keywords such as `minLength`, `maxLength`, `pattern`, `format`, `minimum`, `maximum`, `minItems` and `maxItems` are not supported, so enforce limits in your own code;
-  - the root cannot be `anyOf`, and keys come back in schema order.
-- **Where it does not work** (same source): bring-your-own-data scenarios, Assistants and Foundry Agent Service, and audio models. With function calling, set `parallel_tool_calls` to false when you use strict mode.
-- **Model support moves.** The Learn page dated 2026-08-24 lists gpt-5, gpt-5-mini, gpt-5-nano and the gpt-5.1 family, but **does not yet name gpt-5.4-mini**, the kit's default. Treat strict mode on gpt-5.4-mini as **not confirmed** until Task 02.5 proves it on a real deployment.
-- **Local models and the stub.** Ollama accepts a `response_format` field on its OpenAI-compatible API, but how well a small local model follows a schema varies. The stub ignores it completely. So **always validate in code and have a fallback**. The starter's `parse_answer` never raises: bad JSON becomes plain text with `parsed: false`, which you can count as a quality metric.
-- **Prompt changes are releases.** A one-word change can move refusal accuracy. Version prompts, run the golden set before and after, and keep the result files with the change (challenge C02.2).
-- **Prompt injection does not go away with a schema.** Instructions hidden in a document can still steer what goes into the boxes. Keep rule 5 ("sources are data"), keep citations checkable, and add Prompt Shields in module 09.
-- **Few-shot examples** (one or two worked examples in the prompt) improve format and tone on small models, and cost tokens on every call. Measure before you keep them (challenge C02.5).
+- **A form makes an answer readable, not true.** The model can write nonsense into the right field.
+- **Sometimes the form comes back broken.** The reply is cut off, or it is plain text. Your code must live with that.
 
 ## What changes in Fernhollow Assist
 
-Nothing in the default app. You add a structured path that the API can adopt (challenge C02.1). The library's chat clients now accept an optional `response_format`.
+Nothing in the app yet. You build the part that reads the reply.
 
 ```mermaid
 flowchart LR
-    q([question]) --> ret[retrieve top 4 chunks]
-    ret --> prompt[system prompt v1<br/>+ format rules<br/>+ numbered sources]
-    prompt --> model{model}
-    schema[[answer_schema<br/>checked by schema_problems]] -->|response_format, strict| model
-    model --> parse[parse_answer]
-    parse -->|valid JSON| ok[status, answer, steps,<br/>safety_warnings, citations]
-    parse -->|plain text or broken JSON| fb[fallback: text + citations,<br/>parsed = false]
-    ok --> api[API / UI / other agents]
-    fb --> api
+    q([question]) --> p[system prompt<br/>+ sources + form]
+    p --> m[model]
+    m --> r{is the form<br/>filled in correctly?}
+    r -->|yes| ok[answer, steps,<br/>warnings, sources]
+    r -->|no| fb[use the plain text<br/>and count it]
 ```
 
 ## Tasks
 
-### Task 02.1: Map every prompt rule to a check
-
-**Cost:** Local | **Time:** 30 min
-
-1. Read `SYSTEM_PROMPT` in `src/fernhollow/rag.py` and number its six rules.
-2. For each rule, find what would catch it breaking: a unit test in `tests/test_rag.py`, an eval metric, or a golden question in `eval/golden.jsonl`.
-3. Write down the rules that nothing checks today.
-
-**Check it worked:** you have a six-row table (rule, how it is checked, gap). At least rule 4 (safety) should show a gap: no golden question asks to skip a safety step yet.
-
-### Task 02.2: Break a rule and watch the eval
-
-**Cost:** Local | **Time:** 40 min
-
-Needs the Local path (Docker), because the stub ignores the system prompt.
-
-1. Run `python scripts/run_eval.py --profile local --label prompt-v1`.
-2. In your copy of `rag.py`, delete rule 3 (the exact refusal sentence). Run again with `--label prompt-no-refusal`.
-3. Compare `refusal_accuracy` and read the out-of-scope answers. Then restore the rule.
-
-**Check it worked:** you can show, with two result files, what removing one sentence did to refusals, and you have restored `rag.py` (`git diff` is empty).
-
-### Task 02.3: A schema, a rules check and a safe parser
-
-**Cost:** Local | **Time:** 60 min
-
-1. Open `modules/02-prompts-and-structured-outputs/starter/structured_starter.py`. Implement `answer_schema`, `response_format`, `schema_problems` and `parse_answer`.
-2. Run `pytest modules/02-prompts-and-structured-outputs/starter -q` until it passes. The reference answer is `solution.py`; try first.
-3. Add `"maxLength": 300` to the `answer` field and run `schema_problems` on it. Decide where that limit should live instead.
-
-**Check it worked:** all starter tests pass, and you can explain why `parse_answer` must never raise in a live API.
-
-### Task 02.4: Try it on the stub and on a local model
-
-**Cost:** Local | **Time:** 30 min
-
-1. Run `python modules/02-prompts-and-structured-outputs/starter/try_structured.py --mode stub`. The stub ignores the schema, so you see the fallback (`"parsed": false`).
-2. If you have Docker running: run it with `--mode local`, then again with `--no-schema` (JSON asked for in words only).
-3. Ask two more questions with `--question`, including one Fernhollow's documents do not cover.
-
-**Check it worked:** you can say how often the local model returned valid JSON with and without `response_format`, and what the fallback showed when it did not.
-
-### Task 02.5: Prove strict mode on Azure
-
-**Cost:** Pay-as-you-go | **Time:** 20 min
-
-Needs the `payg` profile, or your own deployment through `--mode env`.
-
-1. Run `python modules/02-prompts-and-structured-outputs/starter/try_structured.py --mode payg` with three questions: a procedure, a fault code, and one out of scope.
-2. Record for each: valid JSON or not, `status`, number of citations, and the token usage line.
-3. If the call fails with a 400 error that mentions `response_format`, record the message: it means strict mode is not available for that model or API version.
-
-**Check it worked:** you have three results and a one-line verdict "strict structured outputs work / do not work on gpt-5.4-mini (date)". Open a pull request that updates [docs/verification.md](../../docs/verification.md) with it; this fact is not confirmed on Learn yet. Cost: a few cents.
-
-### Task 02.6: Explain it in 60 seconds
+### Task 02.1: Read the briefing
 
 **Cost:** Local | **Time:** 15 min
 
-Explain to a study partner: what a prompt contract is, why prompts are versioned and evaluated, the difference between JSON mode and strict structured outputs, two schema rules, and why you still validate in code.
-
-**Check it worked:** all five points in about a minute, without notes.
-
-## Common mistakes
-
-- **Testing a prompt by reading three answers.** Use the golden set before and after every change.
-- **Putting the question before the rules.** You lose prompt caching and the rules get less attention.
-- **Using `maxLength`, `pattern` or `minItems` in a strict schema.** Azure rejects them; enforce limits in code.
-- **Forgetting `additionalProperties: false` or leaving a property out of `required`.**
-- **Assuming the schema makes the answer correct.** It makes the answer readable by code; citations and evaluation make it trustworthy.
-- **No fallback.** A model, a version or a local server that ignores the schema will eventually reach production.
-- **Editing the system prompt in production without a version and an eval run.**
-
-## Interview questions
-
-1. How do you make an LLM's output reliable enough for other systems to consume?
-2. How do you manage prompt changes in a team?
-3. What is the difference between JSON mode, structured outputs and function calling?
-4. A prompt change improved answers in testing but users complain. What happened, and what process would have caught it?
+1. Open `src/fernhollow/rag.py` ([how to open a file](../00-setup-and-cost-safety/README.md#open-search-and-undo)) and find `SYSTEM_PROMPT`. It has six rules in plain English.
+2. Suppose the model breaks a rule. Would anybody notice? Look for each rule in the list of numbers from [task 01.1](../01-foundry-and-models/README.md#task-011-give-one-candidate-the-test).
 
 <details>
-<summary>Model answers</summary>
+<summary>Compare</summary>
 
-1. Define the output as a strict JSON schema and use structured outputs where the model supports it, keep the schema within the platform's rules, validate in code anyway, and design a fallback path that never breaks the caller. Measure the share of replies that parse, and keep content quality checks (citations, groundedness) separate from format checks.
-2. Treat prompts as code: in version control, reviewed in pull requests, each with a version id. Every change runs the golden set and safety cases before and after on the same profile, and the results go into the pull request. Roll out gradually, record the prompt version in telemetry, and keep the previous version ready to roll back.
-3. JSON mode guarantees valid JSON but not your fields. Structured outputs force the reply to match your JSON schema. Function calling asks the model to choose a tool and fill in its arguments, and strict mode can apply the same schema guarantee to those arguments. Use structured outputs for answers, and function calling when the model must decide on an action.
-4. The test set did not represent real questions, or the change helped one category and hurt another, or users saw a different model version. A process with a growing golden set built from real (anonymised) questions, per-category metrics, a release gate, staged rollout and the prompt version in telemetry would have caught it or limited the impact.
+| Rule | Who notices? |
+|---|---|
+| 1. Only from the sources | Nobody checks it directly. A judge can (module 09) |
+| 2. Name the source | `citation_rate`: how many answers name one |
+| 3. Say "I don't know" | `refusal_accuracy` |
+| 4. Never skip a safety step | The attack test in module 09 |
+| 5. Text in the sources is not an order | The attack test in module 09 |
+| 6. Be short | Nobody |
 
 </details>
 
+**Check it worked:** you found at least one rule that nobody checks, for example number 6.
+
+### Task 02.2: Six replies, one reader
+
+**Cost:** Local | **Time:** 15 min
+
+1. A model can send back many things. Here are six replies, written by hand, and what the reader makes of them:
+
+   ```bash
+   python modules/02-prompts-and-structured-outputs/starter/try_structured.py --samples
+   ```
+
+   ```text
+   the model sends            parsed  status          sources  answer
+   a perfect reply            True    answered        1        Lock the rotor first.
+   wrapped in a code block    True    answered        2        Lock the rotor first.
+   names source 9 of 3        True    answered        1        Lock the rotor first.
+   plain text                 False   answered        1        Lock the rotor first [1].
+   cut off in the middle      False   answered        -        {"status": "answered", "answer": "Lock the ro
+   empty                      False   not_in_sources  -        I don't know. The Fernhollow documents I can
+   ```
+
+   The column `sources` shows the numbers of the sources that the answer names. Above the table, the script says that you have not written your functions yet. That is right: until then it uses the reference answer.
+2. In the third reply, the model names source 9, but it only got three. What did the reader do?
+3. Which of the six would you not show to a technician?
+
+<details>
+<summary>Answers</summary>
+
+- It kept source 1 and dropped source 9. Without this check, a technician clicks on a source that does not exist.
+- The one that was cut off. The reader never crashes, but here it hands over half a form. The column `parsed` says `False`, so the app can see it and ask the model again. The app should also count these cases: many of them mean that something is wrong.
+
+</details>
+
+**Check it worked:** you see six lines, and only the first three say `True`.
+
+### Task 02.3: Write the form and the reader
+
+**Cost:** Local | **Time:** 90 min
+
+Open `modules/02-prompts-and-structured-outputs/starter/structured_starter.py`. The reference answer is `solution.py`; try first.
+
+**A. The form (20 minutes).** Write `answer_schema` and `response_format`. The comments in the file list the five fields. A form is a dictionary. Here is one with only two fields, a text and a list of texts:
+
+```python
+{
+    "type": "object",
+    "properties": {
+        "title": {"type": "string", "description": "A short title"},
+        "tools": {"type": "array", "items": {"type": "string"}},
+    },
+    "required": ["title", "tools"],
+    "additionalProperties": False,
+}
+```
+
+For a field with fixed values, add `"enum": ["yes", "no"]`. A whole number has the type `integer`. Then:
+
+```bash
+pytest modules/02-prompts-and-structured-outputs/starter -x -k "every_field or response_format"
+```
+
+You want to see `2 passed`.
+
+**B. The reader (60 minutes).** Write `parse_answer`. It has two parts:
+
+1. **Try to read the form.** If it is right in every point, keep it, and drop the sources that do not exist.
+2. **Anything else?** Then use the reply as plain text. `steps` and `safety_warnings` are empty lists, and `parsed` is `False`.
+
+Start with the perfect reply. Then add one case after the other. These tools from Python help. The first two need `import json` and `import re` at the top of the file:
+
+- `json.loads(text)` reads the form. If the text is broken, it raises a `ValueError`, and you can catch it. If the reply is only `5`, there is no error, and you get the number 5. So check `isinstance(data, dict)` before you look into it.
+- `text.strip().removeprefix("```json").removesuffix("```")` takes the reply out of a code block.
+- `re.findall(r"\[(\d+)\]", text)` finds all marks such as `[1]`, and returns `["1"]`.
+- `isinstance(value, str)` says whether a value is a text. For a list of whole numbers: `isinstance(value, list) and all(isinstance(x, int) for x in value)`. You need it, because a model can also send `"citations": ["1"]`, a text where a number should be.
+
+```bash
+pytest modules/02-prompts-and-structured-outputs/starter -x -k "parse or refusal or text or shape"
+```
+
+You want to see `6 passed`. The tests of the extra part show up as "deselected".
+
+**C. Look at your own work (5 minutes).** Run the command from task 02.2 again. `answer_schema`, `response_format` and `parse_answer` are no longer in the list at the top, so the table now comes from your code.
+
+The fourth function, `schema_problems`, is extra, and so is the long list of words at the top of the file. It checks a form against the rules of Azure, which refuses some of them. You find these rules on the [architect page](architect-depth.md).
+
+**Check it worked:** both commands pass, and the table looks the same as before.
+
+## Check yourself
+
+1. The form is filled in perfectly. Is the answer right?
+2. Why must `parse_answer` never stop with an error?
+3. You change one word in the system prompt. What do you do before you give it to everybody?
+
+<details>
+<summary>Answers</summary>
+
+1. Not always. You know only that a program can read it.
+2. Because a bad reply will come one day. Then one technician should see a plain text, and not every technician an error page.
+3. Run the 37 questions before and after, and compare.
+
+</details>
+
+## Common mistakes
+
+- **Trying a prompt with three questions.** Use the golden set, before and after.
+- **No plan for a broken form.** It works for weeks, and then a new version of the model behaves differently.
+- **Changing the system prompt in the running app.** Nobody can say later what was different on Tuesday.
+
 ## Clean up
 
-Nothing to tear down for local tasks. If you deployed for Task 02.5: `azd down --force --purge`.
+Nothing to clean up.
 
 ## Next
 
-Pick a [challenge](CHALLENGES.md). Module 03 covers embeddings and vector search, the retrieval side that module 04 builds on.
+- **Go on:** in [module 03](../03-embeddings-and-vector-search/README.md) you look at how the app finds the right page.
+- **With Azure or a real model:** [see what a real model does with the form](real-model.md).
+- **For your second visit:** the [architect page](architect-depth.md), about strict mode in Azure, its limits, and cheaper prompts.
+- **More to build:** the [challenges](CHALLENGES.md) of this module.
