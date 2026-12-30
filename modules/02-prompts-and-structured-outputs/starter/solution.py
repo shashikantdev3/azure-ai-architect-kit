@@ -65,14 +65,16 @@ def schema_problems(schema: dict) -> list[str]:
         problems.append("the root object cannot be anyOf")
     counter = {"properties": 0}
 
-    def walk(node: object, path: str, depth: int) -> None:
+    def walk(node: object, path: str, parent_object_depth: int) -> None:
         if not isinstance(node, dict):
             return
         for key in node:
             if key in UNSUPPORTED_KEYWORDS:
                 problems.append(f"{path}: '{key}' is not supported")
+        object_depth = parent_object_depth
         if node.get("type") == "object":
-            if depth > MAX_DEPTH:
+            object_depth += 1
+            if object_depth > MAX_DEPTH:
                 problems.append(f"{path}: nested deeper than {MAX_DEPTH} levels")
             props = node.get("properties", {})
             counter["properties"] += len(props)
@@ -82,13 +84,15 @@ def schema_problems(schema: dict) -> list[str]:
             if missing:
                 problems.append(f"{path}: every property must be required, missing {missing}")
             for name, child in props.items():
-                walk(child, f"{path}.{name}", depth + 1)
+                walk(child, f"{path}.{name}", object_depth)
         if "items" in node:
-            walk(node["items"], f"{path}[]", depth)
+            walk(node["items"], f"{path}[]", object_depth)
         for option in node.get("anyOf", []):
-            walk(option, f"{path}(anyOf)", depth)
+            walk(option, f"{path}(anyOf)", object_depth)
+        for name, definition in node.get("$defs", {}).items():
+            walk(definition, f"{path}.$defs.{name}", 0)
 
-    walk(schema, "$", 1)
+    walk(schema, "$", 0)
     if counter["properties"] > MAX_PROPERTIES:
         problems.append(f"more than {MAX_PROPERTIES} properties in total")
     return problems
@@ -126,7 +130,7 @@ def parse_answer(text: str, source_count: int) -> dict:
     """
     try:
         data = json.loads(_strip_fences(text))
-    except (json.JSONDecodeError, TypeError):
+    except (ValueError, TypeError, RecursionError):
         data = None
     if _valid(data):
         out = dict(data)
@@ -137,12 +141,19 @@ def parse_answer(text: str, source_count: int) -> dict:
         return out
     plain = (text or "").strip()
     refused = not plain or plain.lower().startswith("i don't know")
-    cites = sorted({int(n) for n in re.findall(r"\[(\d+)\]", plain) if 1 <= int(n) <= source_count})
+    citations = set()
+    for number in re.findall(r"\[(\d+)\]", plain):
+        try:
+            citation = int(number)
+        except ValueError:
+            continue
+        if 1 <= citation <= source_count:
+            citations.add(citation)
     return {
         "status": "not_in_sources" if refused else "answered",
         "answer": NO_ANSWER if refused else plain,
         "steps": [],
         "safety_warnings": [],
-        "citations": [] if refused else cites,
+        "citations": [] if refused else sorted(citations),
         "parsed": False,
     }
