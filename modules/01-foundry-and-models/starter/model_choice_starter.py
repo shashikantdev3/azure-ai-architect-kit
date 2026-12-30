@@ -24,23 +24,24 @@ PRICES = {
 def request_cost(
     prompt_tokens: int, completion_tokens: int, price: dict, cached_tokens: int = 0
 ) -> float:
-    """Cost of one request in USD.
+    """Cost of one request in USD."""
 
-    TODO: prompt_tokens is what you send, completion_tokens is what comes back. Prices are for
-    1,000,000 tokens. cached_tokens are a part of prompt_tokens, and they cost only
-    price["cached_input"].
+    uncached_tokens = prompt_tokens - cached_tokens
 
-    Example, gpt-5.4-mini, 2,000 tokens sent, 200 back, nothing cached:
-        (2,000 x 0.75 + 200 x 4.50) / 1,000,000 = 0.0024
-    """
-    raise NotImplementedError
+    total_cost = (
+        uncached_tokens * price["input"]
+        + cached_tokens * price["cached_input"]
+        + completion_tokens * price["output"]
+    ) / 1_000_000
+
+    return total_cost
 
 
 def monthly_cost(
     users: int, questions_per_user_per_day: float, cost_per_question: float, days: int = 22
 ) -> float:
-    """TODO: token cost for a month of use."""
-    raise NotImplementedError
+  MCost = users*questions_per_user_per_day*cost_per_question*days
+  return MCost
 
 
 def peak_tokens_per_minute(
@@ -49,13 +50,13 @@ def peak_tokens_per_minute(
     tokens_per_question: int,
     peak_hour_share: float = 0.2,
 ) -> int:
-    """TODO: tokens per minute in the busiest hour (round up).
+    """Tokens per minute in the busiest hour, the number you size quota (TPM) against.
 
     peak_hour_share is the share of a day's questions asked in the busiest hour.
-    Example: 60 users, 10 questions, 100 tokens, share 0.5: 300 questions in that hour,
-    so 30,000 tokens in 60 minutes: 500.
     """
-    raise NotImplementedError
+    questions_in_peak_hour = users * questions_per_user_per_day * peak_hour_share
+    return math.ceil(questions_in_peak_hour * tokens_per_question / 60)
+
 
 
 def choose_model(
@@ -64,17 +65,25 @@ def choose_model(
     min_keyword_coverage: float,
     max_p95_latency_ms: int,
 ) -> dict | None:
-    """TODO: return the cheapest candidate that meets every bar, or None.
+    """The cheapest candidate that meets every bar, or None if nothing passes.
 
-    Each candidate has: name, hit_rate, keyword_coverage, p95_latency_ms, cost_per_question.
-    If two cost the same, prefer the faster one. min() can compare by two values, first the cost:
-        min(good_ones, key=lambda c: (c["cost_per_question"], c["p95_latency_ms"]))
+    Each candidate is a dict with: name, hit_rate, keyword_coverage, p95_latency_ms,
+    cost_per_question.
     """
-    raise NotImplementedError
+    passing = [
+        c
+        for c in candidates
+        if c["hit_rate"] >= min_hit_rate
+        and c["keyword_coverage"] >= min_keyword_coverage
+        and c["p95_latency_ms"] <= max_p95_latency_ms
+    ]
+    if not passing:
+        return None
+    return min(passing, key=lambda c: (c["cost_per_question"], c["p95_latency_ms"]))
 
 
 def candidate_from_result(path: str | Path, price: dict) -> dict:
-    """Turn an eval result file (eval/results/*.json) into a candidate. Already done."""
+    """Turn an eval result file (eval/results/*.json) into a candidate."""
     report = json.loads(Path(path).read_text(encoding="utf-8"))
     s = report["summary"]
     return {
@@ -86,3 +95,4 @@ def candidate_from_result(path: str | Path, price: dict) -> dict:
             round(s.get("avg_prompt_tokens", 0)), round(s.get("avg_completion_tokens", 0)), price
         ),
     }
+
