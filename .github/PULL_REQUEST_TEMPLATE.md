@@ -25,6 +25,7 @@ Closes #
 - [ ] **Eval:** if I changed retrieval, prompts or models, I ran the eval and pasted the scores.
 - [ ] **Teardown:** if I deployed to Azure, I ran `azd down --force --purge` and checked nothing is left.
 - [ ] **Docs:** I updated the module README, diagram, `docs/costs.md` or ADRs if my change affects them.
+- [ ] **No exercise answers:** the `starter` files do not hold my own answers.
 - [ ] **Scope:** this PR does one thing.
 
 Tested on profile: <!-- local / free / payg / secure / not deployed -->

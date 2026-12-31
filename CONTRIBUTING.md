@@ -4,6 +4,10 @@ Thank you for helping. This kit grows through the features learners build. Most 
 
 New to this? A **fork** is your own copy of the repo on GitHub, and a **pull request** is your proposal to take a change over. The [glossary](docs/glossary.md) has the other words.
 
+**Keep your exercise answers.** The files in the `starter` folders are exercises for every learner. Fill them in on your computer or in your fork, but do not send them as a pull request. With the answers inside, the next person has nothing left to solve. The same goes for the files that a task writes to `eval/results`, unless a challenge asks for them.
+
+Did you find a mistake in an exercise or in a `solution.py`? Please send that. It is a bug fix.
+
 ## The challenge workflow
 
 1. **Pick a challenge** from [these ten](docs/challenges.md) or from the [full list](docs/all-challenges.md). Check the open pull requests, and the open issues with the `challenge` label, so that nobody builds the same thing twice.
